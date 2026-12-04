@@ -45,6 +45,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
+| dragon caustic vs independent tracer | **r = 0.960 / 0.994 / 0.998** at 11.5/23.1/46.1 mm; energy **1.001** | separately written two-interface tracer (shared BVH library only) | 53 |
 | cusp divergence exponents | **-0.2434** fold, **-0.3333** cusp | Pearcey integral against closed form | 14.5l |
 
 ### 0.2 What did not survive, and is no longer claimed
@@ -4280,3 +4281,116 @@ assemblies. Then the referee is either fixed or shown right.
 
 Artefacts: `out/referee/{dragon512s8/,ours_field.npy,_dragon_ref_view.png,
 _dragon_ours_view.png}`.
+
+--------------------------------------------------------------------------------
+## 53. Section 52's MISS explained and closed: three instrument faults, then PASS (2026-12-04)
+--------------------------------------------------------------------------------
+
+Section 52 recorded a MISS and left it unexplained. The cause was three faults in
+the comparison instrument, not a disagreement between the tracers. Each is
+independently checkable, and none of the pre-registered thresholds was changed.
+
+**Fault 1: the bake was fed object-space geometry against a world-space field.**
+`blender_addon/caustic_injector.py::_mesh_tris` documents that it returns
+object-space vertices and normals (its callers bake a mesh at the scene origin).
+`audit/compare_referee.py` passed that straight into a world-space comparison.
+On `out/dragon_clean.blend` the dragon carries a -90 deg X object rotation, so
+section 52 compared a lying dragon to an upright referee fan. Total deposited
+power is insensitive to pose (hence the 1.050 energy agreement) but the patterns
+cannot correlate. Fix: apply `matrix_world` to the vertices and the
+inverse-transpose to the normals in the comparison itself, so the authored blend
+is valid. (An intermediate attempt used the transpose instead of the inverse for
+the normals and was caught immediately: hit rate 4.3% instead of 9.6%.)
+
+**Fault 2: every oblique exit refracted the wrong way.**
+`audit/referee_dragon.py::refract_vec` flipped the normal into the incident
+medium and then also swapped `n1, n2`. Flipping the normal is correct; swapping
+the physical medium indices is not. On a 30 deg inside ray at a flat exit the
+function returned 19.1 deg where Snell requires 49.7 deg -- the refraction of the
+reversed entry path. Unit check:
+
+```
+inside d=(0.5, 0, 0.866), outward n=(0,0,1), n_glass=1.525
+referee (before): 19.14 deg   expected/correct: 49.69 deg
+```
+
+This changed the fan structure and the deposited energy. It also invalidates the
+sphere referee field from section 49: section 51 already withdrew the 28 cm
+displacement on other grounds, and that withdrawal stands, but the claim in
+section 51 that the referee is a "validated instrument" is withdrawn -- it was
+validated on entry face, exit face and landing positions, not on the exit angle.
+The 300-ray script that made that claim is not in the repository, so its exact
+conventions cannot be re-checked.
+
+**Fault 3: the sun-disk strata were coupled to the origin substeps.**
+The referee used the same `(si, sj)` to index both the origin sub-cell and the
+sun disk (`rr = sqrt((si+u)/SUB)`, `aa = 2*pi*(sj+v)/SUB`). The 4-D product was
+therefore sampled only on its diagonal: launch position and sun direction were
+correlated, which biases the convolution. Fix: a random permutation of the
+`SUB x SUB` disk strata per grid cell. Both stratifications are preserved and
+the pairing is unbiased.
+
+**Bookkeeping and orientation.** The comparison computed the referee's energy
+with the bake's launch radius instead of the referee's origin cell; the referee
+now writes `origin_cell_area` into `referee_stats.json` and the comparison uses
+it. The field mapping is also fixed by construction -- bake `flipud(hist.T)`
+(row 0 = +Y) vs referee `histogram2d` `(x, y)` -- so the comparison now uses
+`flipud(ref.T)` and keeps the seven-way scan only as a check. The earlier
+max-over-orientations selection inflated `r` and helped mask Fault 1; the scan
+now agrees with the geometry by a wide margin.
+
+**Rerun at the pre-registered budget** (512^2, 64 sun subsamples, bake 16.8 M
+rays with `--ray-mult 8`, same frame, same mesh, physical units):
+
+| test | result | threshold | verdict |
+|---|---|---|---|
+| energy ratio (ours 3.150 W / referee 3.147 W) | **1.001** | 0.85-1.18 | PASS |
+| band r at 11.5 mm | **0.960** | 0.80 | PASS |
+| band r at 23.1 mm | **0.994** | 0.85 | PASS |
+| band r at 46.1 mm | **0.998** | 0.85 | PASS |
+
+The orientation check on the corrected fields: `T+flipud` r(23.1 mm) = 0.994;
+every other dihedral transform is <= 0.052. Mean interface weight is 0.862 on
+both sides, and the in-frame hit rates agree (bake 1,672,978 unique rays of
+16.78 M = 9.97%; referee 1,632,566 = 9.73%).
+
+**The pre-registered brightest-texel diagnostic, now on the corrected fields**
+(`audit/referee_cores.py dragon512fix`): the top-20 raw and box-smoothed core
+texels agree at a median nearest-neighbour distance of **0.00 mm**. The rank
+tails differ (max 217 mm smoothed) because the 20th-ranked texel is noise; the
+raw core centroid differs by (-0.3, -8.4) mm and the 3x3-smoothed one by
+(-24.5, -4.2) mm. The band correlation holds down to the 5.8 mm band
+(r = 0.829, best shift (0,0)), i.e. below the 2.4 deg sun's 15 mm PSF radius, so
+the fan's fine structure is shared, not a sampling artefact.
+
+**What is withdrawn.** Section 52's conclusion that two bit-identical transports
+"do NOT produce correlating spatial structures" is withdrawn: they were not
+tracing the same geometry, and the referee's exit was inverted. Section 52's
+MISS remains the correct record of the broken instrument, not of the caustic.
+The pre-registered criteria are unchanged, and the corrected instrument passes
+all four.
+
+**Scope.** This is simulation against simulation, one scene, one sun angle. The
+referee shares only `mathutils.bvhtree` with the bake; its transport, Fresnel,
+sun sampling and binning are separate. It is now an independent confirmation of
+the dragon caustic's spatial structure, in addition to section 45's
+renderer-vs-renderer 0.9995.
+
+Reproduce:
+
+```
+python tools/run_blender.py --background --factory-startup \
+    --python audit/referee_dragon.py -- --res 512 --sub 8 \
+    --out D:/ValueProjects/caustics/out/referee/dragon512fix
+python tools/run_blender.py --background --factory-startup \
+    --python audit/compare_referee.py -- --refdir dragon512fix --ray-mult 8
+python audit/referee_cores.py dragon512fix
+```
+
+Artefacts: `out/referee/dragon512fix/{referee_field.npy,
+referee_stats.json,ours_field.npy,compare.json}` and the two logs
+`out/referee/_ref_512fix.log`, `out/referee/_compare_512fix.log`. The section-52
+log `out/referee/_compare_s8.log` still holds its 1.050/MISS numbers; its
+`dragon512s8/compare.json` was overwritten by an intermediate world-blend
+diagnostic before the fixes, which is why the new run writes `ours_field.npy`
+into its own `--refdir`.

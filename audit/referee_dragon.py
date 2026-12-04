@@ -59,9 +59,12 @@ def refract_vec(dvec, nvec, n1, n2):
     """Vector Snell form with explicit indices; None on TIR."""
     cosi = -(dvec @ nvec)
     if cosi < 0.0:
+        # Flip the normal into the incident medium. The medium indices do NOT
+        # swap: n1/n2 are physical incident/transmitted indices, and swapping
+        # them inverted every oblique exit (49.7 deg expected, 19.1 returned
+        # on a 30 deg exit -- caught by the 2026-12-04 rerun).
         nvec = -nvec
         cosi = -cosi
-        n1, n2 = n2, n1
     eta = n1 / n2
     sin2t = eta * eta * (1.0 - cosi * cosi)
     if sin2t > 1.0:
@@ -160,6 +163,12 @@ hits = []
 total = 0
 for gx in grid:
     for gy in grid:
+        # Pair the origin substeps with the sun-disk strata through a random
+        # permutation. Sharing (si,sj) with the disk (the earlier code) only
+        # visited the diagonal of the 4-D product, coupling launch position to
+        # sun direction and biasing the convolution. The permutation keeps both
+        # SUBxSUB stratifications and makes the pairing unbiased.
+        perm = rng.permutation(SUB * SUB)
         for si in range(SUB):
             for sj in range(SUB):
                 total += 1
@@ -167,8 +176,9 @@ for gx in grid:
                 oy = (gy + (sj + rng.random()) / SUB * cell - 0.5 * cell)
                 o = plane_ctr + ox * right + oy * up
                 # stratified disk sample (sqrt radius for uniform area)
-                rr = tan_half * math.sqrt((si + rng.random()) / SUB)
-                aa = 2.0 * math.pi * ((sj + rng.random()) / SUB)
+                di, dj = divmod(int(perm[si * SUB + sj]), SUB)
+                rr = tan_half * math.sqrt((di + rng.random()) / SUB)
+                aa = 2.0 * math.pi * ((dj + rng.random()) / SUB)
                 dd = sun_dir + rr * (math.cos(aa) * right + math.sin(aa) * up)
                 dd /= np.linalg.norm(dd)
                 r = trace_one(o, dd)
@@ -188,7 +198,8 @@ os.makedirs(OUTDIR, exist_ok=True)
 np.save(os.path.join(OUTDIR, "referee_field.npy"), field)
 stats = {"res": RES, "sub": SUB, "rays": total, "hits": int(len(h)),
          "frame": [CX, CY, HALF], "sum": float(field.sum()),
-         "max": float(field.max()) if field.size else 0.0}
+         "max": float(field.max()) if field.size else 0.0,
+         "origin_cell_area": float(cell * cell)}
 with open(os.path.join(OUTDIR, "referee_stats.json"), "w") as f:
     json.dump(stats, f, indent=2)
 print("REFEREE_STATS", json.dumps(stats))
