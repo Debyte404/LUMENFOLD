@@ -4370,7 +4370,13 @@ MISS remains the correct record of the broken instrument, not of the caustic.
 The pre-registered criteria are unchanged, and the corrected instrument passes
 all four.
 
-**Scope.** This is simulation against simulation, one scene, one sun angle. The
+**Scope.** This is simulation against simulation, one scene, one sun angle.
+It validates the bake with per-ray sun-disk sampling (`sun_jitter=True`, post
+blur skipped), which is NOT the addon default (`mesh_sun_jitter` defaults to
+False, which uses the post-hoc Gaussian sun blur instead); the default path is
+not covered by this test. It validates geometric transport only: at a 2.9 mm
+texel the 6.77 um Airy band is unresolved, so the wave correction is skipped by
+design (`airy_resolved = False`) and is not tested here. The
 referee shares only `mathutils.bvhtree` with the bake; its transport, Fresnel,
 sun sampling and binning are separate. It is now an independent confirmation of
 the dragon caustic's spatial structure, in addition to section 45's
