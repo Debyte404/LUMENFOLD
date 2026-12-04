@@ -85,8 +85,8 @@ python tools/check_dual_format.py
 
 Both editions exist. Every command above must exit 0; each build must report `0`
 overfull boxes; the page count is printed for both editions; and
-`tools/check_dual_format.py` must print `DUAL-FORMAT OK`. Both builds currently
-report 27 pages with pdfLaTeX in this environment; do not hardcode a page count
+`tools/check_dual_format.py` must print `DUAL-FORMAT OK`. With pdfLaTeX in this
+environment the CGF build reports 26 pages and the IEEE build 27 (2026-12-05); do not hardcode a page count
 in prose without rebuilding.
 
 `python tools/verify_refs.py` needs network access. HTTP 429 is rate limiting,
