@@ -1,7 +1,7 @@
 # Referee coverage: default bake path, Snell audit, sphere ground truth
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans
-> (inline execution). Steps use checkbox (`- [ ]`) syntax.
+> (inline execution). Steps use checkbox (`- [x]`) syntax.
 
 **Goal:** close the three gaps EVIDENCE §53 left open. This plan was written and
 committed (2026-12-05) BEFORE any of the runs below. A miss is recorded as a
@@ -28,8 +28,8 @@ the per-ray mode at the scales that failed. That gets recorded and the addon
 default is reconsidered in a separate change. The per-ray result is reported
 side by side.
 
-- [ ] add `--no-sun-jitter` and `--out-name` to `audit/compare_referee.py`
-- [ ] run and record in EVIDENCE §54
+- [x] add `--no-sun-jitter` and `--out-name` to `audit/compare_referee.py`
+- [x] run and record in EVIDENCE §54
 
 ### Task 4: A permanent Snell check in the audit
 
@@ -41,7 +41,7 @@ set against closed-form Snell. **Pass:** max error < 1e-9 for both, and TIR
 counts equal to the analytic count. A red check against the 1915c25 referee
 must FAIL (recorded once, here and in EVIDENCE).
 
-- [ ] add C12; verify red on the old referee, green on the current one
+- [x] add C12; verify red on the old referee, green on the current one
 
 ### Task 3: Sphere, against a mesh-free exact ground truth
 
@@ -65,8 +65,8 @@ The 4,608-quad (9,024-tri) mesh is faceted, so a mesh-vs-sphere difference is a
 geometry-approximation finding and is reported as such. It does not count
 against the transport unless R and B disagree with each other.
 
-- [ ] write `audit/sphere_truth.py`
-- [ ] run R and B; compare all three; record in EVIDENCE §55
+- [x] write `audit/sphere_truth.py`
+- [x] run R and B; compare all three; record in EVIDENCE §55
 
 ### Task 5: Remaining gaps
 

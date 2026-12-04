@@ -318,6 +318,76 @@ def c11_referee():
            f"compare {name}")
 
 
+# --- C12: both refraction routines obey closed-form Snell ---------------------
+def _load_func(path, name):
+    """Compile one top-level function from a file without importing the module
+    (the referee imports bpy; the tracer has package side effects)."""
+    import ast
+    import math
+    src = open(path, encoding="utf-8").read()
+    node = next((n for n in ast.parse(src).body
+                 if isinstance(n, ast.FunctionDef) and n.name == name), None)
+    if node is None:
+        raise LookupError(f"{name} not found in {path}")
+    ns = {"math": math, "np": np}
+    exec(compile(ast.Module([node], []), path, "exec"), ns)
+    return ns[name]
+
+
+def snell_check(ref_path, bake_path, n_glass=1.52514, rays=20000, seed=1):
+    """Max Snell error and TIR counts for the referee's refract_vec and the
+    tracer's _refract on seeded random entry/exit rays. Returns a dict."""
+    import math
+    ref = _load_func(ref_path, "refract_vec")
+    bake = _load_func(bake_path, "_refract")
+    rng = np.random.default_rng(seed)
+    worst = {"ref": 0.0, "bake": 0.0}
+    tir = {"ref": 0, "bake": 0, "expected": 0}
+    for _ in range(rays):
+        n = rng.normal(size=3)
+        n /= np.linalg.norm(n)                 # outward normal
+        entering = rng.random() < 0.5
+        d = rng.normal(size=3)
+        d /= np.linalg.norm(d)
+        if (d @ n > 0) == entering:
+            d = -d
+        n1, n2 = (1.0, n_glass) if entering else (n_glass, 1.0)
+        cosi = abs(float(d @ n))
+        sint = n1 / n2 * math.sqrt(max(0.0, 1.0 - cosi * cosi))
+        tir["expected"] += sint > 1.0
+        tr, _ = ref(d.copy(), n.copy(), n1, n2)     # physical indices
+        nb = -n if d @ n > 0 else n                 # tracer's convention
+        tb = bake(d.copy(), nb.copy(), n1 / n2)
+        for k, t in (("ref", tr), ("bake", tb)):
+            if t is None:
+                tir[k] += 1
+                continue
+            if sint > 1.0:                          # transmitted past TIR
+                worst[k] = max(worst[k], 99.0)
+                continue
+            tu = t / np.linalg.norm(t)
+            err = (abs(float(np.linalg.norm(np.cross(tu, n))) - sint)
+                   + abs(float(np.cross(d, n) @ t))
+                   + (0.0 if (t @ n) * (d @ n) > 0 else 9.0))
+            worst[k] = max(worst[k], err)
+    ok = (worst["ref"] < 1e-9 and worst["bake"] < 1e-9
+          and tir["ref"] == tir["bake"] == tir["expected"])
+    return {"ok": ok, "worst": worst, "tir": tir}
+
+
+def c12_snell():
+    """The referee and the tracer refract independently; both must match
+    closed-form Snell (angle, plane, side, TIR set). The 1915c25 referee
+    swapped the medium indices on exit and fails this check."""
+    r = snell_check(os.path.join(ROOT, "audit", "referee_dragon.py"),
+                    os.path.join(ROOT, "tools", "mesh_caustic", "trace.py"))
+    record("transport", "C12", r["ok"],
+           f"Snell max error referee {r['worst']['ref']:.1e}, tracer "
+           f"{r['worst']['bake']:.1e}; TIR {r['tir']['ref']}/"
+           f"{r['tir']['bake']} of {r['tir']['expected']} expected",
+           "20,000 seeded entry/exit rays vs closed form")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -333,6 +403,7 @@ def main():
     c9_traceability()
     c10_hygiene()
     c11_referee()
+    c12_snell()
 
     counts = {}
     for _, _, sev, _, _ in RESULTS:

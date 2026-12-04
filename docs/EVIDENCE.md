@@ -45,7 +45,8 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
-| dragon caustic vs independent tracer | **r = 0.960 / 0.994 / 0.998** at 11.5/23.1/46.1 mm; energy **1.001** | separately written two-interface tracer (shared BVH library only) | 53 |
+| dragon caustic vs independent tracer | **r = 0.960 / 0.994 / 0.998** at 11.5/23.1/46.1 mm; energy **1.001** | separately written two-interface tracer (shared BVH library only) | 53, 54 |
+| sphere caustic placement vs exact sphere | power centroid **0.03 mm**; r **0.932 / 0.997** at 14.9/29.8 mm (7.4 mm band at noise floor; pre-registered verdict MISS) | mesh-free analytic-sphere tracer | 55 |
 | cusp divergence exponents | **-0.2434** fold, **-0.3333** cusp | Pearcey integral against closed form | 14.5l |
 
 ### 0.2 What did not survive, and is no longer claimed
@@ -4400,3 +4401,103 @@ log `out/referee/_compare_s8.log` still holds its 1.050/MISS numbers; its
 `dragon512s8/compare.json` was overwritten by an intermediate world-blend
 diagnostic before the fixes, which is why the new run writes `ours_field.npy`
 into its own `--refdir`.
+
+--------------------------------------------------------------------------------
+## 54. The addon's default bake path against the referee: PASS, weaker at 11.5 mm (2026-12-05)
+--------------------------------------------------------------------------------
+
+Pre-registered in `docs/superpowers/plans/2026-12-05-referee-coverage.md`
+(Task 1, committed 6c3cf28 before the run). Section 53 covered per-ray sun-disk
+sampling. This covers the addon DEFAULT (`mesh_sun_jitter=False`): parallel
+rays, then a separable Gaussian post blur, sigma = R/2 with R = 6.0 mm here. The
+referee field, frame, mesh, budget and seed are the same as section 53.
+
+| test | default (parallel + blur) | per-ray disk (section 53) | threshold |
+|---|---|---|---|
+| energy ratio | **0.999** (3.144 / 3.147 W) | 1.001 | 0.85-1.18 |
+| band r at 11.5 mm | **0.836** | 0.960 | 0.80 |
+| band r at 23.1 mm | **0.965** | 0.994 | 0.85 |
+| band r at 46.1 mm | **0.993** | 0.998 | 0.85 |
+
+Verdict: **PASS** on all four. Reading, fixed in advance: the default is an
+adequate approximation at these scales. It is measurably weaker at the finest
+band (0.836 vs 0.960), which is where a Gaussian stands in for a uniform disk.
+The per-ray mode is the more faithful one. Switching the default is a separate
+change and is not made here.
+
+Reproduce: `audit/compare_referee.py -- --refdir dragon512fix --ray-mult 8
+--no-sun-jitter --out-name compare_default.json` (side-study output; C11 reads
+only `compare.json`). Log: `out/referee/_compare_512default.log`.
+
+**C12 (new audit check).** `audit/run_audit.py` now fires 20,000 seeded random
+entry and exit rays through the referee's `refract_vec` and the tracer's
+`_refract`. It checks angle, plane, transmitted side and the TIR set against
+closed-form Snell. Current code: max error 2.0e-14 for both, TIR 7,478/7,478 of
+7,478. Red check against the 1915c25 referee: FAIL (max error 99, i.e. rays
+transmitted past TIR; 0 of 7,478 TIR detected). The check would have caught the
+section-53 bug.
+
+--------------------------------------------------------------------------------
+## 55. Sphere against a mesh-free exact truth: pre-registered MISS, at the noise floor (2026-12-05)
+--------------------------------------------------------------------------------
+
+Pre-registered (same plan, Task 3). Truth **T** = `audit/sphere_truth.py`: exact
+ray-sphere intersection (R = 0.15 m), closed-form Snell and Fresnel, numpy only,
+no mesh, no BVH, no project code, 16.8 M rays. Sanity check: intercepted power
+1.3431 W vs E*pi*R^2 = 1.3430 W. **R** = mesh referee (fixed, section 53) on the
+9,024-tri sphere. **B** = our bake, per-ray sun mode. All three use one frame,
+512^2 bins and a texel of 1.86 mm.
+
+| pair | energy | r @ 7.4 mm (thr 0.80) | r @ 14.9 mm (0.85) | r @ 29.8 mm (0.85) | top-20 core (thr 4 tx) | verdict |
+|---|---|---|---|---|---|---|
+| R vs T | 0.999 | 0.492 | 0.951 | 0.998 | 2.52 tx | **MISS** |
+| B vs T | 0.999 | 0.407 | 0.932 | 0.997 | 4.35 tx | **MISS** |
+| B vs R | 1.000 | 0.377 | 0.930 | 0.997 | 1.97 tx | **MISS** |
+
+The pre-registered verdict is MISS for both pairs and stays MISS.
+
+**Diagnostics (after the verdict; they explain it but do not re-score it):**
+
+* *The 7.4 mm band is at the shot-noise ceiling.* Truth against truth with
+  independent seeds reaches r = **0.561** at the same 16.8 M rays and **0.406**
+  at the referee's hit density (5.5 M rays). R (0.492) and B (0.407) sit on that
+  ceiling. The sphere's caustic is smooth, so its finest band is mostly noise.
+  The 0.80 threshold was carried over from the dragon, whose fan has real
+  fine-scale structure, and it is unattainable here even for the truth against
+  itself. That is a flaw in the criterion, recorded as such. It is not a
+  transport finding.
+* *The core metric is noisy on a smooth peak.* Truth against truth moves the
+  top-20 core by 1.4-1.6 texels. Power-weighted centroids: R-T (-0.02, +0.03) mm
+  and B-T (-0.03, 0.00) mm over the whole field; on the bright core (>= 50% of
+  peak), R-T (-1.45, -0.98) mm and B-T (-1.84, -1.27) mm, i.e. under one texel.
+
+**What this establishes.** At 14.9 mm and 29.8 mm, and in total and placed
+power, the mesh referee and our bake both agree with an exact, mesh-free sphere
+tracer. Their residuals against truth are as large as truth's residual against
+itself. No placement error exists: the section-49 28 cm displacement, already
+withdrawn in section 51, is now contradicted by an exact instrument (0.03 mm).
+The 7.4 mm and top-20 criteria cannot discriminate at this budget, so a future
+sphere test needs a noise-referenced criterion (r relative to the
+truth-vs-truth ceiling) pre-registered before it runs.
+
+Reproduce:
+
+```
+python audit/sphere_truth.py                      # T, seed 7
+python audit/sphere_truth.py --seed 8 --out sphere_truth_s8
+python audit/sphere_truth.py --seed 9 --n-side 2340 --out sphere_truth_low
+python tools/run_blender.py --background --factory-startup \
+    --python audit/referee_dragon.py -- --res 512 --sub 8 \
+    --npz D:/ValueProjects/caustics/out/referee/sphere_referee.npz \
+    --out D:/ValueProjects/caustics/out/referee/sphere512fix
+python tools/run_blender.py --background --factory-startup \
+    --python audit/compare_referee.py -- --refdir sphere512fix \
+    --npz sphere_referee.npz --blend sphere_glass.blend --ray-mult 8 \
+    --out-name compare_BR.json
+python audit/compare_sphere.py --refdir sphere512fix
+```
+
+(The original run omitted `--out-name` and wrote `compare.json`. That file was
+renamed to `compare_BR.json` so that C11 keeps reading the dragon verdict; the
+command above writes it there directly.) Artefacts:
+`out/referee/{sphere_truth*,sphere512fix}/`.

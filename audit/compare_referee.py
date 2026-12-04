@@ -27,6 +27,13 @@ _argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 _refname = _argv[_argv.index("--refdir") + 1] if "--refdir" in _argv else "referee"
 RAY_MULT = int(_argv[_argv.index("--ray-mult") + 1]) if "--ray-mult" in _argv else 8
 _BLEND = _argv[_argv.index("--blend") + 1] if "--blend" in _argv else "dragon_clean.blend"
+# --npz <file under out/referee/>: the referee's export (sun energy source)
+_NPZ = _argv[_argv.index("--npz") + 1] if "--npz" in _argv else "dragon_referee_87k.npz"
+# --no-sun-jitter: the addon DEFAULT path (parallel rays + Gaussian post blur)
+SUN_JITTER = "--no-sun-jitter" not in _argv
+# --out-name: verdict file under the refdir. C11 reads only compare.json, so a
+# side-study written under another name never replaces the canonical verdict.
+_OUTNAME = _argv[_argv.index("--out-name") + 1] if "--out-name" in _argv else "compare.json"
 REFDIR = os.path.join(ROOT, "out", "referee", _refname)
 REF = os.path.join(REFDIR, "referee_field.npy")
 STATS = os.path.join(REFDIR, "referee_stats.json")
@@ -43,7 +50,7 @@ st = json.load(open(STATS))
 RES = int(st["res"])
 SUB = int(st["sub"])
 CX, CY, HALF = st["frame"]
-d = np.load(os.path.join(ROOT, "out", "referee", "dragon_referee_87k.npz"))
+d = np.load(os.path.join(ROOT, "out", "referee", _NPZ))
 E_SUN = float(d["sun_energy"])
 
 # ---- our bake on the same mesh, same frame, physical units ------------------
@@ -84,7 +91,13 @@ fld, tr, rect = mod._bake_field(
     float(mat["ior"]), ray_mult=RAY_MULT, frame="FULL", accel="bvhtree",
     tri_normals=tn, physical=True, sun_irradiance=E_SUN,
     albedo=mod._target_albedo(p.target), jitter_seed=20261117,
-    sun_jitter=True, skip_sun_blur=True)
+    sun_jitter=SUN_JITTER, skip_sun_blur=SUN_JITTER)
+print("SUN_MODEL", "per-ray disk" if SUN_JITTER else "parallel + post blur",
+      "blur_m %.4f" % float(tr.get("sun_blur_m", 0.0)))
+_ref_v = np.asarray(d["verts"], float)
+print("MESH_CHECK verts bake %d export %d max|diff| %s"
+      % (len(v), len(_ref_v), "%.2e" % float(np.abs(v - _ref_v).max())
+         if v.shape == _ref_v.shape else "shape-mismatch"))
 ours_rad = np.asarray(fld).mean(axis=2)              # W / (m^2 sr)
 texel = (2 * HALF / RES) ** 2
 alb = np.asarray(mod._target_albedo(p.target)).mean()
@@ -145,7 +158,8 @@ for _nm, _r in _orients.items():
     if _v > _best:
         _best, _bname = _v, _nm
 print("ORIENT SCAN-BEST %s r=%.3f (using T+flipud)" % (_bname, _best))
-np.save(os.path.join(REFDIR, "ours_field.npy"), ours_rad)
+np.save(os.path.join(REFDIR, "ours_field.npy" if _OUTNAME == "compare.json"
+                     else "ours_" + _OUTNAME.replace(".json", ".npy")), ours_rad)
 for k, thresh in ((4, 0.80), (8, 0.85), (16, 0.85)):
     lam = k * mm_per_texel
     ba, bb = band(ours_rad, k), band(ref, k)
@@ -162,7 +176,7 @@ out = {"energy": {"ours_W": ours_W, "referee_W": ref_W, "ratio": ratio},
        "bands_mm": bands,
        "pass_energy": bool(0.85 <= ratio <= 1.18),
        "pass_bands": not fail, "fails": fail}
-with open(os.path.join(REFDIR, "compare.json"), "w") as fh:
+with open(os.path.join(REFDIR, _OUTNAME), "w") as fh:
     json.dump(out, fh, indent=2)
 print("COMPARE", json.dumps(out))
 print("REFEREE_VERDICT",

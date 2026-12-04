@@ -107,6 +107,18 @@ independent reference at every scale, and the margin widens as the scale
 sharpens. That is a real accuracy result and it supersedes the self-referenced
 one.
 
+**Arbitrary mesh (2026-12-05).** The C6 result above covers the cylinder family.
+On the glass dragon, a separately written two-interface tracer now agrees with
+the addon's bake at r = 0.960 / 0.994 / 0.998 (11.5 / 23.1 / 46.1 mm) with an
+energy ratio of 1.001 (EVIDENCE 53). The addon's default sun model passes too,
+more weakly at 11.5 mm (0.836, EVIDENCE 54). On a glass sphere, both agree with
+an exact mesh-free tracer in total and placed power (0.03 mm) and at 15/30 mm.
+The 7.4 mm criterion missed at the shot-noise floor (EVIDENCE 55). Attack
+surface that remains: these are two-interface models on both sides, so internal
+reflections are absent from the referee as well as the bake; the wave
+correction is not exercised at these texel sizes; and none of it is a
+photograph (C13).
+
 ### C7. "Wave correction" — VERIFIED. This is the real result.
 
 Previously asserted from theory. Now checked three ways
