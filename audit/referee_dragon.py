@@ -141,6 +141,66 @@ def trace_one(origin, direction):
     return (float(q[0]), float(q[1]), T1 * T2)
 
 
+def _cast_skip(p, d, skip):
+    """ray_cast from p along d, nudging past the triangle just left."""
+    q = p + d * 1e-6
+    loc, nor, idx, _ = bvh.ray_cast(Vector(q), Vector(d))
+    tries = 0
+    while loc is not None and int(idx) == skip and tries < 3:
+        q = q + d * 1e-5
+        loc, nor, idx, _ = bvh.ray_cast(Vector(q), Vector(d))
+        tries += 1
+    if loc is not None and int(idx) == skip:
+        return None, None, None
+    return loc, nor, idx
+
+
+def trace_multi(origin, direction, kmax):
+    """Full Fresnel tree, sampled (K > 2): reflect with probability R (always
+    on TIR), else transmit; weight 1. An air ray that meets the mesh again
+    re-enters it (occlusion and re-entry are modelled, unlike K = 2). Returns
+    (x, y, 1.0, interfaces) or None."""
+    p = np.asarray(origin, float)
+    d = np.asarray(direction, float)
+    inside = False
+    skip = -1
+    count = 0
+    while True:
+        if skip < 0:
+            loc, nor, idx, _ = bvh.ray_cast(Vector(p), Vector(d))
+        else:
+            loc, nor, idx = _cast_skip(p, d, skip)
+        if loc is None:
+            # count == 0 is direct sunlight that never met the glass: not part
+            # of the caustic, and not binned by any other estimator here
+            if inside or count == 0 or d[2] > -1e-9:
+                return None
+            s = (RZ - p[2]) / d[2]
+            if s <= 0.0:
+                return None
+            q = p + s * d
+            if abs(q[0] - CX) > HALF or abs(q[1] - CY) > HALF:
+                return None
+            return (float(q[0]), float(q[1]), 1.0, count)
+        if count >= kmax:
+            return None
+        count += 1
+        idx = int(idx)
+        n = shade_normal(idx, loc, nor)
+        n1, n2 = (IOR, 1.0) if inside else (1.0, IOR)
+        t, cosi = refract_vec(d, n, n1, n2)
+        T = 0.0 if t is None else fresnel_T_amplitudes(cosi, n1, n2)
+        p = np.asarray(loc, float)
+        if t is not None and rng2.random() < T:
+            d = t / np.linalg.norm(t)
+            inside = not inside
+        else:
+            nn = n if d @ n < 0.0 else -n
+            d = d - 2.0 * (d @ nn) * nn
+            d /= np.linalg.norm(d)
+        skip = idx
+
+
 # ---- stratified sun-disk sampling -----------------------------------------
 right = np.cross(sun_dir, [0.0, 0.0, 1.0])
 if np.linalg.norm(right) < 1e-6:
@@ -158,7 +218,12 @@ plane_ctr = ctr - sun_dir * (rad + 0.05)
 grid = np.linspace(-rad, rad, RES)
 cell = 2.0 * rad / (RES - 1)
 
-rng = np.random.default_rng(20261117)
+SEED = int(argv[argv.index("--seed") + 1]) if "--seed" in argv else 20261117
+rng = np.random.default_rng(SEED)
+# --max-interfaces K: 2 keeps trace_one (unchanged RNG stream); K > 2 samples
+# the Fresnel tree with a separate stream, so launch rays are paired.
+KMAX = int(argv[argv.index("--max-interfaces") + 1]) if "--max-interfaces" in argv else 2
+rng2 = np.random.default_rng(SEED + 1_000_003)
 hits = []
 total = 0
 for gx in grid:
@@ -181,12 +246,12 @@ for gx in grid:
                 aa = 2.0 * math.pi * ((dj + rng.random()) / SUB)
                 dd = sun_dir + rr * (math.cos(aa) * right + math.sin(aa) * up)
                 dd /= np.linalg.norm(dd)
-                r = trace_one(o, dd)
+                r = trace_one(o, dd) if KMAX <= 2 else trace_multi(o, dd, KMAX)
                 if r is not None:
                     hits.append(r)
 
 print("REFEREE rays", total, "hits", len(hits))
-h = np.asarray(hits, float) if hits else np.zeros((0, 3))
+h = np.asarray(hits, float) if hits else np.zeros((0, 3 if KMAX <= 2 else 4))
 
 field = np.zeros((RES, RES), dtype=np.float64)
 if len(h):
@@ -199,7 +264,11 @@ np.save(os.path.join(OUTDIR, "referee_field.npy"), field)
 stats = {"res": RES, "sub": SUB, "rays": total, "hits": int(len(h)),
          "frame": [CX, CY, HALF], "sum": float(field.sum()),
          "max": float(field.max()) if field.size else 0.0,
-         "origin_cell_area": float(cell * cell)}
+         "origin_cell_area": float(cell * cell), "seed": SEED}
+if KMAX > 2:
+    stats["max_interfaces"] = KMAX
+    stats["weight_by_interfaces"] = {
+        str(int(c)): float(h[h[:, 3] == c, 2].sum()) for c in np.unique(h[:, 3])}
 with open(os.path.join(OUTDIR, "referee_stats.json"), "w") as f:
     json.dump(stats, f, indent=2)
 print("REFEREE_STATS", json.dumps(stats))

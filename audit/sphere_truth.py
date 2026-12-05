@@ -31,6 +31,9 @@ def arg(name, default, cast):
 RES = arg("--res", 512, int)
 NS = arg("--n-side", 4096, int)
 SEED = arg("--seed", 7, int)
+# --max-interfaces K: 2 = the two-interface model (unchanged code path and RNG
+# stream); K > 2 samples the full Fresnel tree up to K interfaces.
+K = arg("--max-interfaces", 2, int)
 OUTDIR = os.path.join(ROOT, "out", "referee", arg("--out", "sphere_truth", str))
 
 d = np.load(os.path.join(ROOT, "out", "referee", "sphere_referee.npz"))
@@ -85,7 +88,61 @@ def hit_sphere(o, dv, far):
     return t, ok & (t > 0.0)
 
 
+def reflect(dv, nv):
+    return dv - 2.0 * np.einsum("ij,ij->i", dv, nv)[:, None] * nv
+
+
+def land(p, e):
+    """Project air rays to the receiver plane; rays that never reach it get
+    a far-away point (dropped by the frame test)."""
+    ok = e[:, 2] < -1e-9
+    s = (RZ - p[:, 2]) / np.where(ok, e[:, 2], -1.0)
+    ok &= s > 0.0
+    q = p + s[:, None] * e
+    q[~ok] = 1e9
+    return q
+
+
+def multi_interface(p1, dv, n1):
+    """Full Fresnel tree, sampled: at each interface reflect with probability
+    R (always on TIR), else transmit; weight stays 1. The sphere is convex, so
+    an air ray never meets it again. Returns (landing xy, weight, interfaces)."""
+    m = len(p1)
+    qs, ws, ns = [], [], []
+    # interface 1: entry
+    t, cos1, ok1 = refract(dv, n1, 1.0, N)
+    T1, _ = fresnel_T(cos1, 1.0, N)
+    go_in = ok1 & (rng2.random(m) < T1)
+    out = ~go_in                                     # external reflection
+    if out.any():
+        e = reflect(dv[out], n1[out])
+        qs.append(land(p1[out], e)[:, :2]); ns.append(np.full(out.sum(), 1))
+    p = p1[go_in]
+    d_in = t[go_in] / np.linalg.norm(t[go_in], axis=1, keepdims=True)
+    c = 1
+    while len(p) and c < K:
+        tt, _ = hit_sphere(p, d_in, far=True)
+        p = p + tt[:, None] * d_in
+        c += 1
+        nin = -(p - C) / R                           # points into the glass
+        e, cosi, ok = refract(d_in, nin, N, 1.0)
+        T, _ = fresnel_T(cosi, N, 1.0)
+        leave = ok & (rng2.random(len(p)) < T)
+        if leave.any():
+            qs.append(land(p[leave], e[leave])[:, :2])
+            ns.append(np.full(leave.sum(), c))
+        stay = ~leave
+        d_in = reflect(d_in[stay], nin[stay])
+        p = p[stay]
+    if not qs:
+        return np.zeros((0, 2)), np.zeros(0), np.zeros(0, int)
+    q = np.concatenate(qs)
+    return q, np.ones(len(q)), np.concatenate(ns)
+
+
 rng = np.random.default_rng(SEED)
+rng2 = np.random.default_rng(SEED + 1_000_003)   # path choices only (K > 2)
+by_count = {}
 H = np.zeros((RES, RES))
 rays = 0
 landed = 0
@@ -109,6 +166,18 @@ for i0 in range(0, NS, rows):
     o, dv, t1 = o[ok], dv[ok], t1[ok]
     p1 = o + t1[:, None] * dv
     n1 = (p1 - C) / R                              # outward = into air
+    if K > 2:
+        q, w, nif = multi_interface(p1, dv, n1)
+        keep = (np.abs(q[:, 0] - CX) <= HALF) & (np.abs(q[:, 1] - CY) <= HALF)
+        landed += int(keep.sum())
+        for c in np.unique(nif[keep]):
+            sel = keep & (nif == c)
+            by_count[int(c)] = by_count.get(int(c), 0.0) + float(w[sel].sum()) * ray_W
+        h, _, _ = np.histogram2d(q[keep, 0], q[keep, 1], bins=RES,
+                                 weights=w[keep] * ray_W,
+                                 range=[[CX - HALF, CX + HALF], [CY - HALF, CY + HALF]])
+        H += h
+        continue
     t, cos1, ok1 = refract(dv, n1, 1.0, N)
     T1, _ = fresnel_T(cos1, 1.0, N)
     t /= np.linalg.norm(t, axis=1, keepdims=True)
@@ -135,5 +204,8 @@ st = {"res": RES, "n_side": NS, "rays": rays, "landed": landed,
       "frame": [CX, CY, HALF], "centre": C.tolist(), "radius": R, "ior": N,
       "power_in_frame_W": float(H.sum()), "intercepted_W": inter_W,
       "seed": SEED}
+if K > 2:
+    st["max_interfaces"] = K
+    st["power_by_interfaces_W"] = {str(k): v for k, v in sorted(by_count.items())}
 json.dump(st, open(os.path.join(OUTDIR, "truth_stats.json"), "w"), indent=2)
 print("TRUTH_STATS", json.dumps(st))

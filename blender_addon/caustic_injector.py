@@ -113,8 +113,11 @@ class CausticProps(bpy.types.PropertyGroup):
                     "half-angle angle/2) instead of parallel rays. This "
                     "integrates the solar penumbra directly, so facet-scale "
                     "structure the real sun blurs away is not aliased into the "
-                    "bake; the post blur is then skipped",
-        default=False)
+                    "bake; the post blur is then skipped. Default on: it "
+                    "agrees with the independent referee at r 0.960 vs 0.836 "
+                    "for the post blur at 11.5 mm, for ~1.2x bake time "
+                    "(EVIDENCE 54, 57)",
+        default=True)
     mesh_accel: bpy.props.EnumProperty(
         name="Accel",
         description="Ray-caster backend. BVHTree uses Blender's compiled "

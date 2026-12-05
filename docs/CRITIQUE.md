@@ -113,10 +113,20 @@ the addon's bake at r = 0.960 / 0.994 / 0.998 (11.5 / 23.1 / 46.1 mm) with an
 energy ratio of 1.001 (EVIDENCE 53). The addon's default sun model passes too,
 more weakly at 11.5 mm (0.836, EVIDENCE 54). On a glass sphere, both agree with
 an exact mesh-free tracer in total and placed power (0.03 mm) and at 15/30 mm.
-The 7.4 mm criterion missed at the shot-noise floor (EVIDENCE 55). Attack
-surface that remains: these are two-interface models on both sides, so internal
-reflections are absent from the referee as well as the bake; the wave
-correction is not exercised at these texel sizes; and none of it is a
+The 7.4 mm criterion missed at the shot-noise floor (EVIDENCE 55). On the
+noise-referenced re-test the referee passes, and the bake misses only a 1-texel
+core test whose own noise is 1.14 texels (EVIDENCE 56).
+
+**The dragon agreement is within a truncated model. This is a major
+qualification.** Both tracers stop after two interfaces. A multi-bounce referee
+shows that at least 28.3% of the dragon's in-frame caustic power travels 3-16
+interfaces, and that the two-interface pattern correlates with the fuller one
+at only 0.858 at 23.1 mm (EVIDENCE 58). The truncation also ignores occlusion
+after the exit. On the sphere the same test is negligible (0.43%). So
+"independently verified on an arbitrary mesh" means verified *as a two-interface
+model*. It does not mean verified as the full light transport. A fix is planned
+(`docs/superpowers/plans/2026-12-05-bake-internal-bounces.md`). The wave
+correction is not exercised at these texel sizes, and none of this is a
 photograph (C13).
 
 ### C7. "Wave correction" — VERIFIED. This is the real result.

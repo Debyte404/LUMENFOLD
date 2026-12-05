@@ -45,8 +45,8 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
-| dragon caustic vs independent tracer | **r = 0.960 / 0.994 / 0.998** at 11.5/23.1/46.1 mm; energy **1.001** | separately written two-interface tracer (shared BVH library only) | 53, 54 |
-| sphere caustic placement vs exact sphere | power centroid **0.03 mm**; r **0.932 / 0.997** at 14.9/29.8 mm (7.4 mm band at noise floor; pre-registered verdict MISS) | mesh-free analytic-sphere tracer | 55 |
+| dragon caustic vs independent tracer, **two-interface model only** | **r = 0.960 / 0.994 / 0.998** at 11.5/23.1/46.1 mm; energy **1.001**; but >=28.3% of the full transport's power is beyond two interfaces (58) | separately written two-interface tracer (shared BVH library only) | 53, 54, 58 |
+| sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
 | cusp divergence exponents | **-0.2434** fold, **-0.3333** cusp | Pearcey integral against closed form | 14.5l |
 
 ### 0.2 What did not survive, and is no longer claimed
@@ -69,6 +69,9 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
   (17). The 2-3 order-of-magnitude production cost applies to one geometry family.
 * **One scene family.** A cylinder with a rippled water surface. The cusp case is
   tested for correctness but costs ~2.1e4x an Airy lookup (14.5l).
+* **Two interfaces only.** The mesh bake (and its referee) model entry and exit,
+  with no internal bounces and no occlusion after the exit. On the dragon, at
+  least 28.3% of the caustic power is beyond that model (58); a fix is planned.
 * **No apparatus validation.** Every check is simulation against simulation;
   see `docs/PHYSICAL_TEST.md` for the protocol that would change that.
 
@@ -4501,3 +4504,104 @@ python audit/compare_sphere.py --refdir sphere512fix
 renamed to `compare_BR.json` so that C11 keeps reading the dragon verdict; the
 command above writes it there directly.) Artefacts:
 `out/referee/{sphere_truth*,sphere512fix}/`.
+--------------------------------------------------------------------------------
+## 56. Sphere re-test against the exact tracer's noise ceiling: referee PASS, bake MISS on core (2026-12-05)
+--------------------------------------------------------------------------------
+
+Pre-registered in `docs/superpowers/plans/2026-12-05-sphere-default-bounces.md`
+(Task 2, commit e2ed511, before any run). All seeds are fresh: T = truth seed
+101 (16.8 M rays), R = referee seed 202, B = bake seed 303. The ceilings T'_R
+(seed 102) and T'_B (seed 103) are truth at matched in-frame hits: 1,816,435 vs
+R's 1,816,069, and 1,887,577 vs B's 1,887,108, both within 0.03%.
+
+| pair | energy | r / need @ 7.4 mm | r / need @ 14.9 mm | r / need @ 29.8 mm | bright core (<= 1 tx) | verdict |
+|---|---|---|---|---|---|---|
+| R vs T | 0.999 | 0.498 / 0.343 | 0.952 / 0.810 | 0.998 / 0.895 | 0.79 tx | **PASS** |
+| B vs T | 0.999 | 0.434 / 0.340 | 0.936 / 0.824 | 0.996 / 0.895 | **1.35 tx** | **MISS** |
+
+"need" = 0.9 x r(T', T). The sphere verdict is **MISS**, because the plan
+required both estimators to pass. The bake passes every band and the energy
+test and misses only the 1-texel bright-core test, by 0.35 texels (0.65 mm).
+
+**Diagnostic, after the verdict (it does not re-score it):** the core metric's
+own noise at B's budget is 1.14 texels (T vs T'_B; 0.59 tx at R's budget, and
+0.17-0.22 tx between the 16.8 M-ray truths). So the 1-texel threshold sits at
+the noise scale for the bake's hit count. The miss is consistent with noise, but
+it is recorded as a miss. Any future core criterion should be referenced to
+that noise, as the band criteria now are.
+
+Reproduce: `audit/sphere_truth.py --seed 101|102 --n-side 2209|103 --n-side
+2252`; referee `--seed 202 --out .../sphere512s202`; `audit/compare_referee.py
+-- --refdir sphere512s202 --npz sphere_referee.npz --blend sphere_glass.blend
+--ray-mult 8 --seed 303 --out-name compare_B303.json`;
+`audit/compare_sphere_ceiling.py --refdir sphere512s202 --ours
+ours_compare_B303.npy --b-hits 1887108 --truth sphere_truth_s101 --ceiling-R
+sphere_truth_cR --ceiling-B sphere_truth_cB`.
+
+--------------------------------------------------------------------------------
+## 57. Addon default switched to per-ray sun-disk sampling (2026-12-05)
+--------------------------------------------------------------------------------
+
+Pre-registered rule (Task 3): switch iff median(per-ray) <= 1.25 x
+median(default) through the real operator at the addon's default settings
+(res 128, ray_mult 2, AUTO frame, BVHTREE, chromatic), on `dragon_clean.blend`,
+with three alternating runs per mode (`audit/time_sun_modes.py`).
+
+| mode | runs (s) | median |
+|---|---|---|
+| default (parallel + blur) | 5.66, 13.37, 13.33 | 13.33 s |
+| per-ray disk | 15.96, 15.90, 16.10 | 15.96 s |
+
+Ratio **1.198**, under the rule's 1.25, so the default is switched:
+`mesh_sun_jitter` now defaults to True. `tools/test_addon_mesh.py` reports 50/50
+PASS before and after, and `tools/test_addon.py` exits 0.
+
+**Caveat, stated plainly:** the first default run (5.66 s) is an unexplained
+outlier. If it were the true cost, the ratio would be ~2.8 and the rule would
+say "do not switch". The median, as pre-registered, discounts it. Reverting is
+a one-line change if a cleaner timing contradicts this.
+`tools/dragon_addon_beauty.py` sets the property from its own `--sun-jitter`
+flag (default off), so earlier beauty renders stay reproducible.
+
+--------------------------------------------------------------------------------
+## 58. Internal reflections: negligible on the sphere, MATERIAL on the dragon (2026-12-05)
+--------------------------------------------------------------------------------
+
+Pre-registered (Task 4). Both tracers stop after two interfaces. A new
+`--max-interfaces K` option samples the full Fresnel tree: reflect with
+probability R (always on TIR), else transmit, with unit weight. It is
+implemented separately in `audit/sphere_truth.py` (exact sphere) and
+`audit/referee_dragon.py` (mesh, BVH). K = 2 keeps the old code path: both
+fields are bit-identical to the previous ones at the same seed. Path choices
+use a separate RNG stream, so the K = 16 runs are paired ray-for-ray with K = 2.
+One defect was caught and fixed before the full runs: the mesh version first
+binned direct sunlight (0 interfaces).
+
+| scene | in-frame power K16/K2 | >2-interface share (thr 5%) | 1-interface (external reflection) | r(K16, K2) at 4 / 8 / 16 tx (8-tx thr 0.95) | material? |
+|---|---|---|---|---|---|
+| sphere (exact) | 1.058 | **0.43%** | 5.09% | 0.953 / **0.993** / 0.999 | no |
+| dragon (referee) | 1.228 | **28.3%** | 2.43% | 0.807 / **0.858** / 0.797 | **YES** |
+
+**Sphere.** The two-interface model is adequate. The only sizeable omission is
+the external reflection (5.1%), a category the plan did not pre-register and
+which is therefore reported, not scored.
+
+**Dragon: material on both criteria.** 28.3% of the in-frame caustic power
+travels paths with 3-16 interfaces, and the pattern correlation between K = 16
+and K = 2 is 0.858 at 23.1 mm. Moreover, only 85% of the K = 2 power survives
+as genuine two-interface paths: the K = 2 model also projects exit rays
+straight through the dragon's own body (no occlusion or re-entry test after
+the exit), and that applies equally to the bake. The K = 16 tail has not
+converged (2,911 weight units still land at exactly 16 interfaces), so 28.3% is
+a lower bound.
+
+**Consequence, fixed in advance:** the two-interface limit is material for the
+dragon. The section-53 agreement (r 0.96-0.998) is agreement between two
+implementations of the SAME truncated model. It is not agreement with the full
+light transport. A plan to add re-entry and internal bounces to the bake is
+opened (`docs/superpowers/plans/2026-12-05-bake-internal-bounces.md`). No
+product change is made here.
+
+Reproduce: `audit/sphere_truth.py --seed 7 [--max-interfaces 16 --out
+sphere_truth_k16]`; referee `--res 512 --sub 8 --max-interfaces 16 --out
+.../dragon512k16`, paired with `dragon512fix` (same seed, K = 2).

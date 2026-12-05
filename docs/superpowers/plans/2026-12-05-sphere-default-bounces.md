@@ -1,7 +1,7 @@
 # Sphere re-test, addon sun default, internal reflections
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans
-> (inline execution). Steps use checkbox (`- [ ]`) syntax.
+> (inline execution). Steps use checkbox (`- [x]`) syntax.
 
 Written and committed 2026-12-05 BEFORE any run below. Criteria are fixed
 here. A miss is recorded, not tuned. Fresh seeds are used throughout, so no
@@ -28,11 +28,11 @@ its in-frame hits are within 10% of X's in-frame hits.
 
 Both R and B must pass for the sphere verdict to be PASS.
 
-- [ ] add `--seed` to `audit/referee_dragon.py` and `audit/compare_referee.py`
+- [x] add `--seed` to `audit/referee_dragon.py` and `audit/compare_referee.py`
       (defaults unchanged: 20261117)
-- [ ] add the ceiling and criterion to `audit/compare_sphere.py` (`--truth`,
+- [x] add the ceiling and criterion to `audit/compare_sphere.py` (`--truth`,
       `--ceiling-R`, `--ceiling-B`)
-- [ ] run; record in EVIDENCE 56
+- [x] run; record in EVIDENCE 56
 
 ### Task 3: Addon sun-disk sampling as the default
 
@@ -47,8 +47,8 @@ per mode, alternating order; report the median wall time.
 `tools/test_addon_mesh.py` still reports 0 failures after the switch (50/50 PASS
 before it). Otherwise the default stays, and the cost is recorded.
 
-- [ ] `audit/time_sun_modes.py`; run; decide by the rule above
-- [ ] if switching: `mesh_sun_jitter` default True; tests; EVIDENCE 57
+- [x] `audit/time_sun_modes.py`; run; decide by the rule above
+- [x] if switching: `mesh_sun_jitter` default True; tests; EVIDENCE 57
 
 ### Task 4: How much do internal reflections matter?
 
@@ -76,6 +76,6 @@ reflected fraction is discarded. Under the stochastic K=16 estimator a
 2-interface in-frame power is identical in both, and "extra" power is exactly
 the >2-interface paths.
 
-- [ ] implement; verify K=2 reproduces the previous field exactly (sphere truth
+- [x] implement; verify K=2 reproduces the previous field exactly (sphere truth
       bit-identical at the same seed)
-- [ ] run sphere and dragon; record in EVIDENCE 58; update CRITIQUE
+- [x] run sphere and dragon; record in EVIDENCE 58; update CRITIQUE
