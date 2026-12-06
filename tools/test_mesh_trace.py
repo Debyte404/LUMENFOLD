@@ -82,6 +82,9 @@ def test_per_channel_ior_separates_folds():
 def test_estimate_scales_with_channels():
     from mesh_caustic.trace import estimate_seconds
     assert estimate_seconds(1000, 48, 3) > 2.5 * estimate_seconds(1000, 48, 1)
+    b2 = estimate_seconds(1000, 48, 3, accel="bvhtree", max_interfaces=2)
+    b15 = estimate_seconds(1000, 48, 3, accel="bvhtree", max_interfaces=15)
+    assert abs(b15 / b2 - 1.7) < 1e-9, (b2, b15)
 
 
 # ---- BVH build and traversal -------------------------------------------------

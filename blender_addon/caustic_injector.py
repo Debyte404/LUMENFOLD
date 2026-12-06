@@ -962,7 +962,8 @@ class CAUSTIC_OT_bake_mesh(bpy.types.Operator):
         tris_n = len(faces)
         est = MT.estimate_seconds(tris_n, p.mesh_resolution
                                   * max(int(p.mesh_ray_mult), 1), nchan=3,
-                                  accel=p.mesh_accel.lower())
+                                  accel=p.mesh_accel.lower(),
+                                  max_interfaces=int(p.mesh_max_interfaces))
         try:
             MT.check_closed(faces)
             recv = _resolve_target(p.target)

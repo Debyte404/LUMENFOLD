@@ -36,19 +36,22 @@ def _first_hit_bvh(bv, o, d, skip=-1):
     return int(fi), (p, n)
 
 
-def estimate_seconds(n_tris, n_side, nchan=1, accel="numpy"):
+def estimate_seconds(n_tris, n_side, nchan=1, accel="numpy", max_interfaces=2):
     """Wall-time estimate for trace_mesh at this budget.
 
     Calibrated on the dragon referee (90k rays x 35k tris = 145 s):
     t = rays * tris * 5e-8 per channel for the numpy tracer. The BVHTree
     backend does not scale with tris; its constant is calibrated from the
-    addon bake (see EVIDENCE section 32).
+    addon bake (see EVIDENCE section 32). Internal bounces (max_interfaces
+    > 2, BVHTree only) cost 1.7x: measured 1.68x at K = 15 on the dragon
+    (EVIDENCE 59). Deeper K adds little, because 99% of paths end by 15.
     """
     rays = float(n_side) * float(n_side)
     if accel == "bvhtree":
         # measured 9.7-29 us/ray/channel on the i7-14650HX (EVIDENCE 32);
         # 20 us is the conservative middle for the UI hint
-        return rays * 2e-5 * max(int(nchan), 1)
+        depth = 1.7 if int(max_interfaces) > 2 else 1.0
+        return rays * 2e-5 * max(int(nchan), 1) * depth
     return rays * float(n_tris) * 5e-8 * max(int(nchan), 1)
 
 
