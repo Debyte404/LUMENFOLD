@@ -544,9 +544,11 @@ subject exposure is matched across rows; the SPPM background is black because th
 
 Two further studies bound the result; they do not extend it.
 
-\textbf{Resolution.} The apparent breadth of the fold's bright region measures
-$2.30\times$ the independent brute-force ground truth at $1024^2$ ($\approx 1450\,\mu\text{m}$ vs $630\,\mu\text{m}$, occupying \SI{9.56}{\percent} vs \SI{4.16}{\percent} of receiver area)
-and contracts to $1.87\times$ at $4096^2$ ($\approx 1180\,\mu\text{m}$, \SI{7.80}{\percent} area).
+\textbf{Resolution.} By the smallest receiver area holding half the power,
+the field is $1.50\times$ the independent brute-force ground truth at $1024^2$ and
+$0.71\times$ at $4096^2$. By the area holding \SI{80}{\percent}, it is $0.89\times$ and $0.73\times$.
+The $1024^2$ excess is a saturated plateau at the display ceiling
+(Section~\ref{sec:limits-resolution}; \path{tools/breadth_study.py}, EVIDENCE~\S61).
 In the rendered raster, the apparent visual breadth of the caustic ridge spans approximately 2 pixels at both grids, which reflects the discrete raster filtering floor. The underlying physical band keeps a fixed physical corridor.
 
 \textbf{Phase.} All quality numbers are at one wave phase by default, so

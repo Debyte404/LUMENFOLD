@@ -15,8 +15,10 @@ survive contact: the headline "17-18x less noise" is measured against each
 method's *own* noisy reference and is therefore inflated; "both caustics peak at
 the same level" is vacuous because both are clipped; and "flux conserved to
 1.0000" is a property of our construction, not evidence about the world. The
-field also **over-smooths by 2x against a brute-force trace and ~20x against
-Cycles**, so our detail is partly blur. Net: a verified method, wrapped in two
+field's core is **saturated at 1024^2**: a plateau at the display ceiling makes
+the half-power area 1.50x the brute-force trace's (the 80%-power area is 0.89x;
+EVIDENCE 61). The earlier "over-smooths by 2x" was an unreproducible
+threshold measurement and is withdrawn. Net: a verified method, wrapped in two
 inflated claims and one vacuous one, with an honest but unflattering limit on
 detail.
 
@@ -101,8 +103,10 @@ on all sides:
 | 32 | 10 mm | **0.795** | 0.475 |
 | 64 | 5 mm | **0.720** | 0.400 |
 
-Of the ground truth's caustic core, **our field covers 100.0%** and Cycles'
-caustic covers **54.7%** — it misses about half of it. Our field is closer to the
+Of the ground truth's caustic core (its brightest 1%), our field's brightest 1%
+covers **71.3%** and Cycles' **33.9%** (EVIDENCE 61). The earlier 100.0% / 54.7%
+used a top-5% mask against a 1% core, which rewards a broad field, and is
+withdrawn. Our field is closer to the
 independent reference at every scale, and the margin widens as the scale
 sharpens. That is a real accuracy result and it supersedes the self-referenced
 one.
@@ -256,18 +260,22 @@ the reference on 5 of 6 measured statistics".
 
 ## The limit that actually matters
 
-Against a brute-force trace the caustic covers **9.37%** of the patch; the brute
-force says **4.16%**; Cycles says **0.20%**. Our field is 2.3x broader than an
-independent geometric trace and ~20x broader than a path tracer. Both peaks are
-clipped so the peak height tells us nothing. The smoothing — the Airy treatment
-plus the 5x5 band mean — spreads energy over ~1.5 mm, while the true bright cores
-are sub-millimetre.
+**Re-measured 2026-12-06 (EVIDENCE 61), and the diagnosis changed.** The
+"2.3x broader" figure came from an unrecorded threshold and does not reproduce.
+By the smallest area holding half the power, the shipped 1024^2 field is 1.50x
+the brute-force trace; by the area holding 80% it is 0.89x. A pipeline ablation
+locates the cause. The raw splat is *sharper* than the truth (0.71x). The
+display ceiling (+44%) and the band rescale (+58%) then build a plateau: 2.2% of
+the receiver at the 1.35-kappa clip, holding 65% of the power. The Airy profile
+slightly narrows the field. At 4096^2 there is no plateau and the field is
+narrower than the truth.
 
-So the honest characterisation of our caustic is: **correctly placed, correctly
-ordered, noise-free, and too smooth.** It is a blur of the right thing. Pushing
-the Airy scale lower breaks the >=3 px-per-fringe visibility rule at the bake
-resolution, so this is a genuine resolution trade-off, not a bug we simply have
-not fixed yet.
+So the honest characterisation is now: **correctly placed, correctly ordered,
+noise-free, with a saturated core at the production grid.** It is not a blur
+from the Airy treatment, as previously written. The plateau is a defect of the
+band normalisation and ceiling, and is fixable in principle (a separate plan).
+The paper's claim that the ceiling only safeguards was true for its 256^2
+sensitivity configuration and false for the shipped one; it is now scoped.
 
 ## What would falsify the remaining claims
 
@@ -279,11 +287,10 @@ not fixed yet.
    geometry (a cylinder). A spherical lens, where the caustic has a cusp and a
    focal line, would test whether the Airy machinery generalises or is tuned to
    this case.
-4. **A resolution study**: bake at 4096² with a proportionally smaller Airy scale
-   and check whether the 2.3x breadth against the brute force closes (re-measured
-   2026-10-11 on measured indices; was 2.1x under the legacy Cauchy). If it does
-   not, the breadth is not a resolution artefact and the smoothing model is
-   simply wrong in shape.
+4. **A resolution study**: done (EVIDENCE 14.5c, re-measured in 61). At 4096^2
+   with a proportionally smaller Airy scale, the field is narrower than the brute
+   force (A50 0.71x, A80 0.73x). The 1024^2 excess is the ceiling plateau, not
+   the smoothing model's shape.
 
 > NOTICE (2026-10-11, corrected 2026-10-12): C8 (dispersion/chromatic
 > separation -- C9 is efficiency, misnumbered in the original notice) stands in

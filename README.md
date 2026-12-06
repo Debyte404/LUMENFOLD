@@ -64,7 +64,7 @@ explicit rays that neither method produced — with an identical metric:
 |---|---|---|---|
 | 40 mm tiles | **0.917** | 0.853 | 0.828 |
 | 5 mm tiles | 0.721 | **0.722** | 0.405 |
-| coverage of the ground-truth caustic core | **99.9 %** | — | 54.7 % |
+| coverage of the ground-truth caustic core (equal-area masks) | **71.3 %** | — | 33.9 % |
 
 Production cost for **one fixed geometry family** — not a general speed-up claim:
 
@@ -81,8 +81,10 @@ animations that re-bake per frame (1.35×, with 7.9× less caustic flicker). Thi
 solver-specific production-cost result, not a general speed-up over path tracing; the
 paper's conclusion states the same boundary. The method **ties on a single still**,
 **loses to Cycles** on the static-camera clip, and plain Monte-Carlo is **more accurate
-below ~262 k splats**. Our caustic is also **too smooth** — 2.30× broader than the
-brute-force trace at 1024² (1.87× at 4096²).
+below ~262 k splats**. At 1024² our caustic's core is **saturated**: 2.2 % of the
+receiver sits at the display ceiling and holds 65 % of the power, so the half-power
+area is 1.50× the brute-force trace's (80 %-power area 0.89×; no plateau at 4096²;
+EVIDENCE 61).
 
 ## Quickstart
 

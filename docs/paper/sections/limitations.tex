@@ -53,15 +53,23 @@ depend on the coherence ratio; the fringe pattern does.
 \subsection{Not resolved at the production grid}
 \label{sec:limits-resolution}
 
-The fold's apparent breadth measures $2.30\times$ the independent brute-force ground truth
-at $1024^2$ ($\approx 1450\,\mu\text{m}$ vs $630\,\mu\text{m}$, occupying \SI{9.56}{\percent} vs \SI{4.16}{\percent} of receiver area)
-and $1.87\times$ at $4096^2$ ($\approx 1180\,\mu\text{m}$, \SI{7.80}{\percent} area).
+At $1024^2$ the field's bright core is broader than the independent brute-force
+ground truth, and the reason is saturation rather than smoothing. Measured by
+the smallest receiver area holding half the power, the field is $1.50\times$ the
+ground truth. Measured by the area holding \SI{80}{\percent}, it is $0.89\times$, slightly
+narrower. \SI{2.2}{\percent} of the receiver sits at the $1.35\kappa$ ceiling and carries
+\SI{65}{\percent} of the field's power. An ablation of the pipeline attributes the excess
+to the ceiling and the band rescale (each widens the half-power area by more
+than \SI{40}{\percent}); the Airy profile slightly narrows it. At $4096^2$ there is no
+plateau and the field is narrower than the ground truth at both levels
+($0.71\times$, $0.73\times$). An earlier draft gave ratios of $2.30\times$ and $1.87\times$
+from an unrecorded threshold; we withdraw them (EVIDENCE~\S61).
 In the rendered output, the apparent visual peak of the caustic ridge spans approximately 2 pixels across both rasters, demonstrating that discrete pixel filtering sets a visual floor on ridge sharpness (analogous to kernel bandwidth floors in density estimation), even as the physical detector isolates a resolution-independent domain fraction.
 
 \subsection{The ceiling is a safeguard}
 \label{sec:limits-ceiling}
 
-The ceiling $\kappa$ safeguards against geometric splat outliers. As shown in Table~\ref{tab:sensitivity}, wave correction bounds the band peak to $5.10\times$ mean (below $1.35\kappa = 8.10\times$), so setting $\kappa \ge 4.0\times$ leaves regularized band flux untouched ($\text{RMSE} = 0.0000$). Band flux is strictly conserved by Lemma~\ref{lem:flux} provided $\kappa$ is not set below the Airy peak.
+The ceiling $\kappa$ is meant as a safeguard against geometric splat outliers. In the sensitivity configuration of Table~\ref{tab:sensitivity} ($256^2$, $w = \SI{0.02}{\meter}$) it is one: wave correction bounds the band peak to $5.10\times$ mean (below $1.35\kappa = 8.10\times$), so setting $\kappa \ge 4.0\times$ leaves regularized band flux untouched ($\text{RMSE} = 0.0000$), and band flux is conserved by Lemma~\ref{lem:flux}. In the shipped $1024^2$ configuration ($w = \SI{1.5}{\milli\metre}$) it is not. The band rescale drives the base onto the $1.35\kappa$ clip over \SI{2.2}{\percent} of the receiver, the clipped flux is not conserved, and that plateau is the field's excess breadth (Section~\ref{sec:limits-resolution}; EVIDENCE~\S61).
 
 \subsection{Estimator dependence}
 \label{sec:limits-estimators}

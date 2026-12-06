@@ -907,6 +907,13 @@ Hit trace_wavy(double phi, double z0, double n_water, double n_glass, const Wave
   return h;
 }
 
+// Breadth ablation (docs/superpowers/plans/2026-12-06-breadth-investigation.md).
+// Defaults reproduce the shipped field exactly.
+//   g_ablate: 0 full (Airy band), 1 band (flat profile), 2 cap, 3 raw splat
+//   g_count_weight: splat unit weight per sample instead of 1/|J|
+int g_ablate = 0;
+bool g_count_weight = false;
+
 Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
   const double lambdas[3] = {650.0, 550.0, 450.0};
   Field f;
@@ -955,6 +962,7 @@ Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
           jdet = std::fabs(dxdphi * dydz - dxdz * dydphi);
         }
         double wgt = (jdet > 1e-12) ? 1.0 / jdet : 0.0;
+        if (g_count_weight) wgt = 1.0;
         {
           double rr = std::hypot(h0.x, h0.y);
           sum_r += rr;
@@ -1002,6 +1010,15 @@ Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
     // whole effect.
     const double A_c = (sum_wt > 0) ? (sum_wt_t / sum_wt) : 1.0;
 
+    if (g_ablate >= 2) {                 // raw splat, optionally capped
+      for (int i = 0; i < N * N; i++) {
+        double v = flux[i];
+        if (g_ablate == 2) v = std::min(v, kCapAiry * 1.35);
+        f.rgb[(size_t)i * 3 + c] = float(v * A_c);
+      }
+      continue;
+    }
+
     // pass 2: fold locus = |det J| far below the typical compression
     std::vector<double> js;
     js.reserve((size_t)N * N);
@@ -1030,12 +1047,16 @@ Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
           }
         sm[(size_t)y * N + x] = a / k;
       }
+    // g_ablate == 1 keeps the band replacement but with a flat profile
+    auto prof = [&](double s) {
+      return g_ablate == 1 ? 1.0 : (0.15 + 0.85 * airy_prof_1d(s / w));
+    };
     double want = 0, got = 0;
     for (int i = 0; i < N * N; i++) {
       double s = std::sqrt(d2[i]) * dxg;
       if (s < 5 * w) {
         want += flux[i];
-        got += std::min(sm[i], cap) * (0.15 + 0.85 * airy_prof_1d(s / w));
+        got += std::min(sm[i], cap) * prof(s);
       }
     }
     double kk = got > 0 ? want / got : 0.0;
@@ -1044,7 +1065,7 @@ Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
       double v = flux[i];
       if (s < 5 * w) {
         double base = std::min(sm[i], cap);
-        v = std::min(base * (0.15 + 0.85 * airy_prof_1d(s / w)) * kk, cap * 1.35);
+        v = std::min(base * prof(s) * kk, cap * 1.35);
       }
       // A_c carries the channel's mean Beer-Lambert transmission along the LIGHT
       // path, so the three channels stop being equal: this is what makes the
@@ -1104,6 +1125,18 @@ int main(int argc, char** argv) {
     else if (a == "--dump-caustic" && i + 1 < argc) dump_caustic = argv[++i];
     else if (a == "--flat") flat = true;
     else if (a == "--zero-wave") zero_wave = true;
+    else if (a == "--ablate" && i + 1 < argc) {
+      std::string m = argv[++i];
+      g_ablate = m == "band" ? 1 : m == "cap" ? 2 : m == "raw" ? 3 : 0;
+      if (m != "full" && g_ablate == 0)
+        std::fprintf(stderr, "[warn] --ablate expects raw|cap|band|full, got '%s'\n", m.c_str());
+    }
+    else if (a == "--splat-weight" && i + 1 < argc) {
+      std::string m = argv[++i];
+      g_count_weight = (m == "count");
+      if (m != "count" && m != "jac")
+        std::fprintf(stderr, "[warn] --splat-weight expects jac|count, got '%s'\n", m.c_str());
+    }
     else if (a == "--wave-t" && i + 1 < argc) wave_t = std::atof(argv[++i]);
     else if (a == "--legacy-index") g_legacy_index = true;
     else if (a == "--water-index" && i + 1 < argc) g_water_override = std::atof(argv[++i]);

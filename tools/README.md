@@ -26,7 +26,8 @@ These share no code with the estimator, which is the point.
 
 | Tool | Purpose |
 |---|---|
-| `accuracy_vs_ground_truth.py` | Three-way accuracy: ours vs Cycles vs the brute-force truth, tiled. |
+| `accuracy_vs_ground_truth.py` | Three-way accuracy: ours vs Cycles vs the brute-force truth, tiled. Its coverage line uses an asymmetric top-5% mask (withdrawn, EVIDENCE 61); use `breadth_study.py`. |
+| `breadth_study.py` | Threshold-free breadth: the smallest receiver area holding 50% / 80% of the power, for a field vs the brute-force truth, plus equal-area core coverage and the ceiling-plateau fraction. `--bake` runs the pipeline ablation through `showcase --ablate raw\|cap\|band\|full --splat-weight jac\|count` (defaults bit-identical to the shipped bake). EVIDENCE 61. |
 | `spmm_vs_groundtruth.py` | SPPM scored on the same axis, with the sign convention stated. |
 | `metric_parity_check.py` | Scores all methods under both estimator conventions and reports where the ordering flips — this is what caught the false `r = 0.40` for SPPM. |
 | `fold_diag.py` | Fold-locus convergence: analytic `\|det J\|` vs the intensity percentile. |

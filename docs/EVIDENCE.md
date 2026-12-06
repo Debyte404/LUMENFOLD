@@ -38,7 +38,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 |---|---|---|---|
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
 | field vs independent geometric trace | **r = 0.917** at 40 mm; 0.721 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
-| coverage of the ground-truth caustic core | **99.9%** (Cycles 54.7%) | same brute-force trace | 14.8 |
+| coverage of the ground-truth caustic core, equal-area masks | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy profile | **8.118e-03** of peak | `scipy.special.airy` | 14.1 |
 | fold peak location | **X = -1.00** vs analytic -1.0188 | cubic-phase pupil integral | 14.2 |
 | fringe wavelength exponent | **0.6977** vs analytic 2/3 | independent numerical quadrature | 14.3 |
@@ -59,11 +59,16 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "1.65x more accurate than Monte Carlo" | self-referenced target | 0.917 / 0.721 against the brute-force trace |
 | fringe scale 123 um / 12.2x | dimensionally mismatched normal form | canonical **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
+| "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (61) |
+| "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | equal-area masks: 71.3% vs 33.9% (61) |
 
 ### 0.3 The limits that remain
 
-* **Too smooth.** The field is 2.30x broader than the brute-force trace at 1024^2
-  and 1.87x at 4096^2 (14.5c, 14.7). Correctly placed and ordered, not sharp.
+* **A saturated core at 1024^2.** 2.2% of the receiver sits at the 1.35-kappa
+  ceiling and holds 65% of the field's power. The half-power area is 1.50x the
+  brute-force trace's, while the 80%-power area is 0.89x. The plateau comes from
+  the ceiling plus the band rescale, not from the Airy profile, and is absent at
+  4096^2 (61).
 * **Not uniformly faster.** Plain geometric Monte Carlo is better below ~262 k
   splats; the static-camera ripple clip is marginally slower than Cycles
   (17). The 2-3 order-of-magnitude production cost applies to one geometry family.
@@ -4692,3 +4697,73 @@ only, wave correction not exercised at the 2.9 mm texel. The abstract, title,
 figures, tables and captions are unchanged. `README.md` and `docs/README.md`
 carry the same numbers. The bake-time estimate now scales by the measured 1.7x
 bounce cost (commit e2c7a26).
+--------------------------------------------------------------------------------
+## 61. The breadth limit, re-measured: unreproducible ratios withdrawn; the cause is the ceiling plateau (2026-12-06)
+--------------------------------------------------------------------------------
+
+Pre-registered in `docs/superpowers/plans/2026-12-06-breadth-investigation.md`
+(commit 16cad1b, before any measurement).
+
+**The record was not reproducible.** Sections 14.5c and 14.7 and the paper give
+the field as 2.30x broader than the brute-force trace at 1024^2 (9.56% vs 4.16%
+of the receiver) and 1.87x at 4096^2. No tool is named and the threshold behind
+"% of receiver" is not recorded. The "99.9% coverage of the truth's core" (vs
+Cycles 54.7%) uses a top-5% mask for the method against a 1%-of-frame truth
+core, so a broader field scores higher by construction.
+
+**Threshold-free metric** (`tools/breadth_study.py`): both maps BOX-resampled to
+the truth grid (512^2, +-0.16 m, 1.96 M rays, 939,094 hits) and normalised to
+unit power. A50 / A80 = the smallest receiver fraction holding 50% / 80% of the
+power. Truth: A50 1.145%, A80 3.669%.
+
+**Ablation** (new `showcase` flags `--ablate raw|cap|band|full`,
+`--splat-weight jac|count`; the default output is bit-identical to the
+unmodified build). Bakes at 1024^2, airy_scale 0.0015, wave phase 0:
+
+| field | A50 ratio | A80 ratio | step change in A50 ratio | cause (>= 15%)? |
+|---|---|---|---|---|
+| jac / raw splat | 0.71x | 0.76x | - | - |
+| jac / + ceiling | 1.02x | 0.95x | +44% | **yes (H2)** |
+| jac / + band replacement, flat profile | 1.61x | 0.92x | +58% | **yes (H3)** |
+| jac / + Airy profile (shipped) | **1.50x** | **0.89x** | -7% | no (H4) |
+| count / raw | 2.80x | 1.98x | - | H1 refuted |
+| stored `caustic_wavy.png` | 1.50x | 0.89x | | (same as shipped) |
+| stored `caustic_4096.png` (airy 0.000375) | **0.71x** | **0.73x** | | context, not pre-registered |
+
+* **H1 refuted.** Unit-weight (count) splatting is 2.80x broader, not
+  truth-like: the wall is sampled uniformly in (phi, z), which is not uniform
+  in incident flux, so the 1/|J| weight is needed. The jac splat is *sharper*
+  than truth (0.71x). That is a lower bound on its sharpness, because the raw
+  dump is clipped at 16 by the 16-bit PNG storage (0.37% of pixels, 33% of
+  power).
+* **The breadth is a plateau, made by the ceiling and the band.** In the
+  shipped 1024^2 field, **2.22% of the receiver sits at the 1.35-kappa clip
+  and holds 65.4% of the field's power** (green channel, native resolution;
+  ceiling alone: 0.64%, 37.3%). The band step rescales the smoothed base by
+  the band-flux ratio kk, which pushes the band onto the clip. The Airy profile
+  itself slightly narrows the field.
+* **"Broader" only describes the core.** At A50 the shipped field is 1.50x the
+  truth. At A80 it is 0.89x, slightly *narrower*. At 4096^2 (no plateau: 0.23%
+  at max) it is narrower than the truth at both levels.
+* **Fair core coverage** (top-1% mask vs the truth's top-1% core): ours
+  **71.3%**, Cycles **33.9%**. Our mask is 1.62% of the frame, not 1%,
+  because the plateau's pixels tie at the maximum; this favours us slightly.
+  The legacy asymmetric figure reproduces as 100.0% / 54.7%.
+* **The paper's "the ceiling is a safeguard" sentence is scoped too widely.**
+  Its evidence (Table "sensitivity") is a 256^2 grid with a 0.02 m band and a
+  percentile detector, where the band peak (5.10x) stays below 1.35 kappa. In
+  the shipped 1024^2 / 0.0015 m configuration, the clip is active over 2.2% of
+  the receiver, and the band flux it removes is not conserved there.
+
+**Withdrawn** (into section 0.2): 2.30x / 1.87x breadth (unreproducible; the
+replacements are the A50 / A80 ratios above), and 99.9% vs 54.7% coverage
+(asymmetric mask; replaced by 71.3% vs 33.9%).
+
+**What a fix would target** (a separate plan; not done here): the plateau. The
+candidates are a band normalisation that does not drive the base onto the
+clip, or a higher ceiling and storage range. Any fix must be judged by this
+metric against this truth and pre-registered before it runs.
+
+Reproduce: `cmake --build build --config Release --target showcase`, then
+`python tools/breadth_study.py --bake` (writes `out/breadth_study_1024.json`
+and the `_breadth_1024_*` dumps).

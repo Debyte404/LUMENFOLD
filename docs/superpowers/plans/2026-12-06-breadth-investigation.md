@@ -1,7 +1,7 @@
 # Why is the solver's caustic broader than the brute-force trace?
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans
-> and superpowers:systematic-debugging. Steps use checkbox (`- [ ]`) syntax.
+> and superpowers:systematic-debugging. Steps use checkbox (`- [x]`) syntax.
 
 **Pre-registered 2026-12-06, before any measurement below.** This plan
 investigates. A fix, if any, is a separate plan, written after the findings.
@@ -62,6 +62,6 @@ are corrected in the shared body, so both editions change; README and CRITIQUE
 follow. The unreproducible 2.30x/1.87x and the asymmetric 99.9% are withdrawn
 into EVIDENCE 0.2 if the new metric does not reproduce them.
 
-- [ ] Phase A tool
-- [ ] Phase B flags, bit-identity check, runs
-- [ ] Phase C records, both editions
+- [x] Phase A tool
+- [x] Phase B flags, bit-identity check, runs
+- [x] Phase C records, both editions

@@ -115,8 +115,13 @@ Our wave-corrected fold, by contrast, replaces geometric divergence with the
 physically bounded Airy scale $w \propto \lambda^{2/3}$ without kernel blur.
 
 \paragraph{Coverage of the caustic core.} Measured against the independent
-ground truth's core region, Cycles' caustic covers \SI{54.7}{\percent} of it
-where ours covers \SI{99.9}{\percent}. The number describes how much of the
+ground truth's brightest \SI{1}{\percent} of the receiver, with each method's own
+brightest \SI{1}{\percent} as its mask, Cycles' caustic covers \SI{33.9}{\percent} of it
+where ours covers \SI{71.3}{\percent}. Ties at our display ceiling make our mask
+\SI{1.62}{\percent} of the receiver, which favours us slightly. An earlier draft
+reported \SI{99.9}{\percent} against \SI{54.7}{\percent} using a mask five times the
+size of the core; that figure rewarded breadth and is withdrawn
+(EVIDENCE~\S61). The number describes how much of the
 feature a practical finite-sample frame actually reconstructs. The path
 tracer's deficit is concentrated near the fold where backward paths are least
 likely to sample the singular specular manifold.
