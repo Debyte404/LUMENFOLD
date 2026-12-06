@@ -39,6 +39,12 @@ instruments, none of which share code with the estimator:
   (`tools/analytic_caustic.py`).
 - **PBRT-v4 SPPM** — the reference conforming caustic solver
   (`tools/pbrt_reference.py`, `tools/spmm_vs_groundtruth.py`).
+- **separately written mesh tracer** - for the add-on's arbitrary-mesh bake
+  only: full Fresnel tree to 64 interfaces on a glass dragon. The bake at its
+  default 15 interfaces gives energy 0.994 and r = 0.958 / 0.993 / 0.997 at
+  11.5 / 23.1 / 46.1 mm (`audit/referee_dragon.py`, `audit/compare_referee.py`;
+  EVIDENCE 59, paper Sec. "An arbitrary mesh against a separately written
+  tracer"). Geometric transport only.
 - **Mitsuba 3 spectral** — independent measured index data for the dispersion order
   (`tools/mitsuba_reference.py`).
 - **Blender Cycles** — path-traced comparison, with its configuration audited and

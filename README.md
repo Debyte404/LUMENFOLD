@@ -124,6 +124,11 @@ peak, the canonical cubic-phase fold integral peaks at `X = −1.00` against the
 `−1.0188`, the fringe exponent measures **0.6977** in a discrete numerical quadrature test against the analytic `2/3 = 0.6667` (which the renderer evaluates exactly), and a
 closed-form cylinder caustic is reproduced to **0.1 mm**.
 
+The Blender add-on's arbitrary-mesh bake (default 15 glass interfaces) matches a
+separately written full-transport tracer on a glass dragon: energy **0.994**,
+band correlation **0.958 / 0.993 / 0.997** at 11.5 / 23.1 / 46.1 mm (EVIDENCE 59).
+That covers geometric transport only, simulation against simulation, on one mesh.
+
 <p align="center">
   <img src="docs/media/comparison_ours_vs_cycles.png" width="760"
        alt="Our baked caustic beside Blender Cycles on the identical scene">

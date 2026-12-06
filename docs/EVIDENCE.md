@@ -4677,3 +4677,18 @@ python tools/run_blender.py --background --factory-startup \
 python tools/run_blender.py --background --factory-startup \
     --python audit/time_interfaces.py -- --k 15 --runs 3
 ```
+--------------------------------------------------------------------------------
+## 60. Paper: the arbitrary-mesh check is reported in both editions (2026-12-06)
+--------------------------------------------------------------------------------
+
+Plan: `docs/superpowers/plans/2026-12-06-paper-dragon-referee.md`. A new
+subsection, "An arbitrary mesh against a separately written tracer"
+(`\label{sec:verify-mesh}`), was added to the shared body
+`docs/paper/sections/verification.tex`, which the IEEE edition inputs. It
+reports section 59's numbers (energy 0.994; r 0.958 / 0.993 / 0.997), the
+two-interface miss (sections 53, 58) as a negative result, and the scope:
+simulation against simulation, one mesh, one sun angle, geometric transport
+only, wave correction not exercised at the 2.9 mm texel. The abstract, title,
+figures, tables and captions are unchanged. `README.md` and `docs/README.md`
+carry the same numbers. The bake-time estimate now scales by the measured 1.7x
+bounce cost (commit e2c7a26).

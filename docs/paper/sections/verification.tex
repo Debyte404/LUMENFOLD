@@ -152,6 +152,32 @@ conventions are printed by the tool
 than buried, and the positive-part convention is used throughout this paper
 because it isolates the caustic.
 
+\subsection{An arbitrary mesh against a separately written tracer}
+\label{sec:verify-mesh}
+
+The Blender add-on also bakes caustics for an arbitrary closed glass mesh. We
+checked that path on a glass dragon of \num{87130} triangles against a tracer
+written separately. It shares only Blender's BVH library: refraction, Fresnel
+weighting, sun-disk sampling and binning are its own. Both launch
+\num{16777216} rays onto the same receiver frame, and the thresholds were fixed
+before either run. The reference follows the full Fresnel tree to 64 glass
+interfaces, which is converged: \SI{0.016}{\percent} of the power lands after
+more than 32. At its default of 15 interfaces the bake agrees with this
+reference to an energy ratio of $0.994$ (window $[0.85, 1.18]$). The band
+correlations are $r = 0.958$, $0.993$ and $0.997$ at \SIlist{11.5;23.1;46.1}{\milli\metre},
+against required values of $0.80$, $0.85$ and $0.85$ (EVIDENCE~\S59).
+
+The same check exposed a failure. An earlier bake that stopped after two
+interfaces missed every threshold (energy $0.810$; $r = 0.775$, $0.849$,
+$0.788$), because about \SI{29}{\percent} of this mesh's caustic power crosses more than
+two glass surfaces. A two-interface reference shared that truncation and had
+reported agreement (EVIDENCE~\S53, \S58).
+
+This is simulation against simulation, on one mesh and one sun angle. It tests
+geometric transport only: at the \SI{2.9}{\milli\metre} texel of this check the
+\SI{6.77}{\micro\metre} fringe is unresolved, so the wave correction is not
+exercised. It is independent of the water-surface results elsewhere in this paper.
+
 \subsection{The cusp case: the substitution transfers, the cost does not}
 \label{sec:verify-cusp}
 
