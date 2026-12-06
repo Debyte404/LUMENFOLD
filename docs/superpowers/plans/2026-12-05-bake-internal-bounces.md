@@ -1,7 +1,7 @@
 # Bake: occlusion, re-entry and internal bounces
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans
-> (inline execution). Steps use checkbox (`- [ ]`) syntax.
+> (inline execution). Steps use checkbox (`- [x]`) syntax.
 
 **Why (EVIDENCE 58):** on the dragon, at least 28.3% of the in-frame caustic
 power travels more than two interfaces, r(K16, K2) = 0.858 at 23.1 mm, and the
@@ -24,7 +24,7 @@ K = 64 anyway, stating the residual.
 **K_conv** = the smallest K such that the power with <= K interfaces is >= 99%
 of the K = 64 in-frame power, read from the referee's per-interface weights.
 
-- [ ] run; record K_conv
+- [x] run; record K_conv
 
 ### Task 2: Multi-interface transport in the bake (BVH path)
 
@@ -40,7 +40,7 @@ of the K = 64 in-frame power, read from the referee's per-interface weights.
 * The NUMPY accel stays two-interface. K > 2 with NUMPY is refused with a named
   error instead of silently ignored.
 
-- [ ] implement; regression bit-identity; `tools/test_addon_mesh.py` 0 failures
+- [x] implement; regression bit-identity; `tools/test_addon_mesh.py` 0 failures
 
 ### Task 3: Bake vs the converged reference
 
@@ -51,7 +51,7 @@ of the K = 64 in-frame power, read from the referee's per-interface weights.
 r >= 0.80 / 0.85 / 0.85 at 11.5 / 23.1 / 46.1 mm. Also report the K = 2 bake
 against the same reference: the expected failure that this work exists to fix.
 
-- [ ] add `--max-interfaces` to `audit/compare_referee.py`; run both
+- [x] add `--max-interfaces` to `audit/compare_referee.py`; run both
 
 ### Task 4: Default and audit
 
@@ -63,4 +63,4 @@ against the same reference: the expected failure that this work exists to fix.
   in `referee_stats.json`. A two-interface verdict can no longer satisfy the
   audit.
 
-- [ ] timing rule; set default; C11 change; EVIDENCE 59; CRITIQUE; tools/README
+- [x] timing rule; set default; C11 change; EVIDENCE 59; CRITIQUE; tools/README

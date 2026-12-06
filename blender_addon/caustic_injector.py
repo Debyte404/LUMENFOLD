@@ -118,6 +118,15 @@ class CausticProps(bpy.types.PropertyGroup):
                     "for the post blur at 11.5 mm, for ~1.2x bake time "
                     "(EVIDENCE 54, 57)",
         default=True)
+    mesh_max_interfaces: bpy.props.IntProperty(
+        name="Max interfaces",
+        description="Glass surfaces a light path may cross. 2 = entry and "
+                    "exit only (fast, no internal bounces, exit rays pass "
+                    "through the mesh). Higher values sample internal "
+                    "reflections, re-entry and occlusion (BVHTree accel only). "
+                    "Default 15 carries >= 99% of the converged power on the "
+                    "dragon, for ~1.7x the 2-interface bake time (EVIDENCE 59)",
+        default=15, min=2, max=128)
     mesh_accel: bpy.props.EnumProperty(
         name="Accel",
         description="Ray-caster backend. BVHTree uses Blender's compiled "
@@ -981,7 +990,8 @@ class CAUSTIC_OT_bake_mesh(bpy.types.Operator):
                                          accel=p.mesh_accel.lower(),
                                          tri_normals=tri_normals, **phys,
                                          sun_jitter=bool(p.mesh_sun_jitter),
-                                         skip_sun_blur=bool(p.mesh_sun_jitter))
+                                         skip_sun_blur=bool(p.mesh_sun_jitter),
+                                         max_interfaces=int(p.mesh_max_interfaces))
             frame_uv = ((0.0, 0.0, 1.0, 1.0) if rect is None
                         else _uv_rect_for_world_rect(p.target, rect))
         except ValueError as e:
@@ -1308,11 +1318,95 @@ def _make_bvh_shooter(bvh, recv, geo, tri_normals=None):
     return shoot
 
 
+def _make_bvh_multi_shooter(bvh, recv, geo, tri_normals, max_interfaces, seed):
+    """shoot(o, d, eta_c) for the full Fresnel tree, sampled (K > 2).
+
+    At each interface the path transmits with probability T_Fresnel (always
+    reflects on TIR) and otherwise reflects, carrying unit weight, so the mean
+    over paths is the full tree. After an exit the ray is cast again: a re-hit
+    re-enters the glass (occlusion and re-entry), which the two-interface
+    shooter does not model. External reflections (one interface) land too.
+    Returns (x, y, inside_path_length, 1.0) or None. Paths still unresolved
+    after max_interfaces interfaces are dropped (EVIDENCE 58-59)."""
+    import numpy as _np
+    from mesh_caustic import trace as _MT
+
+    A, E1, E2 = geo
+    rz = float(recv["z"])
+    ph = float(recv["half"])
+    cx = float(recv["cx"])
+    cy = float(recv["cy"])
+    kmax = int(max_interfaces)
+    rng = _np.random.default_rng(None if seed is None else int(seed) + 1_000_003)
+
+    def cast(p, d, skip):
+        q = p + d * 1e-6 if skip >= 0 else p
+        loc, nor, idx, _ = bvh.ray_cast(tuple(q), tuple(d))
+        for _ in range(3):
+            if loc is None or int(idx) != skip:
+                break
+            q = q + d * 1e-5
+            loc, nor, idx, _ = bvh.ray_cast(tuple(q), tuple(d))
+        if loc is not None and int(idx) == skip:
+            return None, None, None
+        return loc, nor, idx
+
+    def shoot(o, d, eta_c):
+        p = _np.asarray(o, dtype=float)
+        d = _np.asarray(d, dtype=float)
+        inside = False
+        skip = -1
+        count = 0
+        L = 0.0
+        while True:
+            loc, nor, idx = cast(p, d, skip)
+            if loc is None:
+                if inside or count == 0 or d[2] > -1e-9:
+                    return None
+                s = (rz - p[2]) / d[2]
+                if s <= 0.0:
+                    return None
+                q = p + s * d
+                if abs(q[0] - cx) > ph or abs(q[1] - cy) > ph:
+                    return None
+                shoot.last_interfaces = count     # diagnostics and tests
+                return (float(q[0]), float(q[1]), L, 1.0)
+            if count >= kmax:
+                return None
+            count += 1
+            idx = int(idx)
+            hit = _np.asarray(loc, dtype=float)
+            if inside:
+                L += float(_np.linalg.norm(hit - p))
+            if tri_normals is not None:
+                n = _MT._smooth_normal(hit, idx, A, E1, E2, tri_normals)
+            else:
+                n = _np.asarray(nor, dtype=float)
+                nn = _np.linalg.norm(n)
+                if nn > 0.0:
+                    n = n / nn
+            if float(n @ d) > 0.0:
+                n = -n                       # face the incident ray
+            eta = eta_c if inside else 1.0 / eta_c
+            t = _MT._refract(d, n, eta)
+            T = 0.0 if t is None else _MT._fresnel_T(-float(d @ n), eta)
+            p = hit
+            if t is not None and rng.random() < T:
+                d = t / _np.linalg.norm(t)
+                inside = not inside
+            else:
+                d = d - 2.0 * float(d @ n) * n
+                d = d / _np.linalg.norm(d)
+            skip = idx
+
+    return shoot
+
+
 def _bake_field(MT, MB, verts, faces, lights, recv, res, airy, absorb, eta,
                 ray_mult=1, frame="FULL", frame_margin=0.15, feather=0.35,
                 accel="bvhtree", tri_normals=None, physical=False,
                 sun_irradiance=0.0, albedo=(0.8, 0.8, 0.8), jitter_seed=None,
-                sun_jitter=False, skip_sun_blur=False):
+                sun_jitter=False, skip_sun_blur=False, max_interfaces=2):
     """Trace + band-correct. Returns (fld01 RGB peak 1.0 row0=+Y, trace dict,
     frame rect or None for the full receiver).
 
@@ -1352,7 +1446,15 @@ def _bake_field(MT, MB, verts, faces, lights, recv, res, airy, absorb, eta,
         opts["jitter"] = int(jitter_seed)
     if sun_jitter:
         opts["sun_jitter"] = True
-    if bvh is not None:
+    if int(max_interfaces) > 2:
+        if bvh is None:
+            raise ValueError(
+                "internal bounces need the BVHTree accel: the NUMPY tracer "
+                "models two interfaces only")
+        opts["shoot"] = _make_bvh_multi_shooter(
+            bvh, {"cx": cx, "cy": cy, "half": half, "z": rz}, geo,
+            tri_normals, max_interfaces, jitter_seed)
+    elif bvh is not None:
         opts["shoot"] = _make_bvh_shooter(
             bvh, {"cx": cx, "cy": cy, "half": half, "z": rz}, geo,
             tri_normals)
@@ -1591,6 +1693,7 @@ class CAUSTIC_PT_panel(bpy.types.Panel):
         box.prop(p, "mesh_object")
         box.prop(p, "mesh_resolution")
         box.prop(p, "mesh_airy")
+        box.prop(p, "mesh_max_interfaces")
         box.prop(p, "sun_dir")
         box.operator("caustic.bake_mesh", icon="MESH_DATA")
         row = box.row(align=True)

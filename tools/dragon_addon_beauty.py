@@ -57,6 +57,10 @@ def parse_args():
                     help="sample the sun's disk per ray (cone of half-angle "
                          "angle/2) instead of parallel rays; integrates the "
                          "solar penumbra directly and skips the post blur")
+    ap.add_argument("--max-interfaces", type=int, default=2,
+                    help="glass interfaces per light path; 2 reproduces the "
+                         "earlier renders, 15 is the addon default (EVIDENCE "
+                         "59; BVHTREE only)")
     ap.add_argument("--exr", action="store_true",
                     help="write linear OpenEXR instead of PNG (measurement; "
                          "bypasses the display transform)")
@@ -117,6 +121,8 @@ def main():
         p.directional = a.directional
     if hasattr(p, "mesh_sun_jitter"):
         p.mesh_sun_jitter = a.sun_jitter
+    if hasattr(p, "mesh_max_interfaces"):
+        p.mesh_max_interfaces = a.max_interfaces
     if a.table_rough is not None:
         for m in bpy.data.objects["Plane"].data.materials:
             if not (m and m.use_nodes):
@@ -203,7 +209,8 @@ def main():
         "achromatic": a.achromatic, "physical": a.physical,
         "denoiser": a.denoiser, "glow": a.glow,
         "inject_mode": a.inject_mode, "directional": a.directional,
-        "sun_jitter": a.sun_jitter, "table_rough": a.table_rough, "exr": a.exr,
+        "sun_jitter": a.sun_jitter, "max_interfaces": a.max_interfaces,
+        "table_rough": a.table_rough, "exr": a.exr,
         "out_size": [a.w, a.h], "bake_s": round(bake_s, 1),
         "inject_s": round(inject_s, 1), "render_s": round(render_s, 1),
         "status": p.status,

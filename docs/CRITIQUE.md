@@ -117,8 +117,15 @@ The 7.4 mm criterion missed at the shot-noise floor (EVIDENCE 55). On the
 noise-referenced re-test the referee passes, and the bake misses only a 1-texel
 core test whose own noise is 1.14 texels (EVIDENCE 56).
 
-**The dragon agreement is within a truncated model. This is a major
-qualification.** Both tracers stop after two interfaces. A multi-bounce referee
+**Answered 2026-12-06 (EVIDENCE 59):** the bake now samples the full Fresnel
+tree (default 15 interfaces). Against a converged 64-interface referee it scores
+r = 0.958 / 0.993 / 0.997 with an energy ratio of 0.994, where the old
+two-interface bake missed (0.775 / 0.849 / 0.788, energy 0.810). The audit now
+refuses a two-interface verdict. The qualification below is kept as the record
+of what was found.
+
+**The dragon agreement was within a truncated model (historical).** Both
+tracers stopped after two interfaces. A multi-bounce referee
 shows that at least 28.3% of the dragon's in-frame caustic power travels 3-16
 interfaces, and that the two-interface pattern correlates with the fuller one
 at only 0.858 at 23.1 mm (EVIDENCE 58). The truncation also ignores occlusion

@@ -305,8 +305,17 @@ def c11_referee():
     passed = bool(data.get("pass_energy")) and bool(data.get("pass_bands"))
     ratio = data.get("energy", {}).get("ratio")
     bands = data.get("bands_mm", {})
-    ok = passed and not stale
-    if stale:
+    # EVIDENCE 58: a two-interface referee shares the bake's truncation, so its
+    # agreement says nothing about the full transport. Require a multi-bounce
+    # referee run (plan 2026-12-05-bake-internal-bounces, Task 4).
+    sj = os.path.join(os.path.dirname(path), "referee_stats.json")
+    kref = json.load(open(sj)).get("max_interfaces", 2) if os.path.isfile(sj) else 2
+    shallow = kref < 16
+    ok = passed and not stale and not shallow
+    if shallow:
+        detail = (f"verdict {name} uses a {kref}-interface referee; the full "
+                  f"transport needs max_interfaces >= 16 (EVIDENCE 58)")
+    elif stale:
         detail = (f"verdict {name} predates the tracer code (stale) -- "
                   f"re-run the referee")
     elif not passed:

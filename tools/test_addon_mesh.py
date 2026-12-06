@@ -320,8 +320,10 @@ check("frame_inject_maps_by_fit", ok,
       f"mul={tuple(round(v, 3) for v in mul.inputs[1].default_value[:2]) if mul else None}")
 
 # ---- 8f. BVHTree backend matches the numpy reference ------------------------
+# parity is a two-interface property: NUMPY models two interfaces only
 run_bake(mesh_object=glass(), mesh_resolution=48, mesh_airy=0.006,
-         target=big(), mesh_frame="FULL", mesh_accel="NUMPY")
+         target=big(), mesh_frame="FULL", mesh_accel="NUMPY",
+         mesh_max_interfaces=2)
 _np_img = _np.array(bpy.data.images["CAUSTIC_bake"].pixels[:]).reshape(-1, 4)
 _t0 = __import__("time").time()
 run_bake(mesh_object=glass(), mesh_resolution=48, mesh_airy=0.006,
@@ -332,6 +334,49 @@ _b = _bvh_img[:, :3].mean(axis=1)
 _r = float(_np.corrcoef(_a, _b)[0, 1]) if _a.std() > 0 and _b.std() > 0 else 0.0
 check("bvhtree_matches_numpy", _r > 0.999,
       f"field correlation r={_r:.5f}, peak numpy {_a.max():.3f} bvh {_b.max():.3f}")
+
+# ---- 8f2. internal bounces: K>2 bakes, keeps the two-interface fan, NUMPY refuses
+_r16, _p16 = run_bake(mesh_object=glass(), mesh_resolution=48, mesh_airy=0.006,
+                      target=big(), mesh_frame="FULL", mesh_accel="BVHTREE",
+                      mesh_max_interfaces=16)
+_k16_img = _np.array(bpy.data.images["CAUSTIC_bake"].pixels[:]).reshape(-1, 4)
+_c = _k16_img[:, :3].mean(axis=1)
+check("bounces_bake_finishes", _r16 == {"FINISHED"} and _c.max() > 0.0,
+      _p16.status[:100])
+# Per ray, not per image: a 48^2 image of ~1.5k stochastic hits is noise-bound.
+# Whenever the multi shooter takes the entry+exit path and lands, it must land
+# exactly where the two-interface shooter does on the same ray.
+from mesh_caustic import trace as _MT
+_v, _f, _tn = mod._mesh_tris(glass(), bpy.context.evaluated_depsgraph_get())
+_geo = (_v[_f[:, 0]], _v[_f[:, 1]] - _v[_f[:, 0]], _v[_f[:, 2]] - _v[_f[:, 0]])
+_bvh = mod._build_bvh(_v, _f)
+_rc = mod._resolve_target(big())
+_s2 = mod._make_bvh_shooter(_bvh, _rc, _geo, _tn)
+_sm = mod._make_bvh_multi_shooter(_bvh, _rc, _geo, _tn, 16, 1)
+_d = _np.array([0.7995, 0.4197, -0.4297])
+_d /= _np.linalg.norm(_d)
+_rt, _up, _ = _MT._basis_toward(-_d)
+_cen = 0.5 * (_v.min(0) + _v.max(0))
+_rad = 0.5 * float(_np.linalg.norm(_v.max(0) - _v.min(0))) + 0.03
+_g = _np.random.default_rng(0)
+_both = _same = 0
+for _ in range(3000):
+    _x, _y = (_g.random(2) * 2 - 1) * _rad
+    _o = _MT._launch_origin(_cen, _x, _y, _rt, _up, _d, _rad)
+    _a, _m = _s2(_o, _d, 1.5), _sm(_o, _d, 1.5)
+    if _a and _m and _sm.last_interfaces == 2:
+        _both += 1
+        _same += _np.hypot(_a[0] - _m[0], _a[1] - _m[1]) < 1e-9
+check("bounces_match_two_interface_per_ray", _both > 50 and _same == _both,
+      f"{_same}/{_both} identical landings")
+_msg = run_bake_cancel(mesh_object=glass(), mesh_resolution=48, mesh_airy=0.006,
+                       target=big(), mesh_frame="FULL", mesh_accel="NUMPY",
+                       mesh_max_interfaces=16)
+check("bounces_numpy_refused", _msg is not None and "BVHTree" in _msg,
+      str(_msg)[:100])
+_pc = bpy.context.scene.caustic
+_pc.mesh_max_interfaces = _pc.bl_rna.properties["mesh_max_interfaces"].default
+_pc.mesh_accel = "BVHTREE"
 
 # ---- 8g. sun-disk blur: energy preserved, peak softened ----------------------
 from caustic_injector import _disk_blur as _blur

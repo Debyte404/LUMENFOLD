@@ -246,3 +246,16 @@ The dragon rig is separate from the tumbler measurements and appears in
 | `check_directional.py` | Proves the directional injection term: Lambertian receiver (spec 0) with directional ON reads 0.2500/0.0500 for a 0.25/0.05 field; a polished plate (rough 0.05, F0 0.04) peaks ~7000x over its far field at the mirror direction while the specular-0 control stays 1.008. |
 | `dragon_addon_beauty.py` flags `--directional`, `--table-rough` | `--directional` turns on the GGX sun-direction response in the SURFACE injection; `--table-rough` overrides the receiver roughness (polished-table rig, recorded in the metrics sidecar). |
 | `make_dragon_beauty_figure.py` | The four-engine figure; refuses a non-16:9 panel instead of squashing it. |
+| `dragon_addon_beauty.py` flag `--max-interfaces` | Glass interfaces per light path. The default 2 reproduces the earlier renders; 15 is the addon's default since EVIDENCE 59 (internal bounces, re-entry, occlusion; BVHTREE only). |
+
+### Referee and audit (`audit/`)
+
+| script | what it does |
+|---|---|
+| `referee_dragon.py` | Independent mesh tracer (shares only `mathutils.bvhtree`). `--max-interfaces K` samples the full Fresnel tree; `--seed`, `--npz`, `--out`. |
+| `compare_referee.py` | Bake vs referee on one frame: energy and band correlations against the pre-registered thresholds. `--max-interfaces`, `--no-sun-jitter`, `--seed`, `--blend`, `--npz`, `--out-name` (only `compare.json` is the C11 verdict). |
+| `referee_cores.py` | Brightest-texel world positions and band-shift search for a referee run. |
+| `sphere_truth.py` | Mesh-free exact glass-sphere tracer (numpy only); `--max-interfaces` for the bounce study. |
+| `compare_sphere.py`, `compare_sphere_ceiling.py` | Sphere scoring: fixed thresholds (EVIDENCE 55), and against the exact tracer's own noise ceiling (EVIDENCE 56). |
+| `time_sun_modes.py`, `time_interfaces.py` | Operator timing behind the sun-model and bounce-depth defaults (EVIDENCE 57, 59). |
+| `run_audit.py` | Fresh audit. C11 requires a multi-bounce referee verdict; C12 checks both refraction routines against closed-form Snell. |

@@ -45,7 +45,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
-| dragon caustic vs independent tracer, **two-interface model only** | **r = 0.960 / 0.994 / 0.998** at 11.5/23.1/46.1 mm; energy **1.001**; but >=28.3% of the full transport's power is beyond two interfaces (58) | separately written two-interface tracer (shared BVH library only) | 53, 54, 58 |
+| dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
 | cusp divergence exponents | **-0.2434** fold, **-0.3333** cusp | Pearcey integral against closed form | 14.5l |
 
@@ -69,9 +69,10 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
   (17). The 2-3 order-of-magnitude production cost applies to one geometry family.
 * **One scene family.** A cylinder with a rippled water surface. The cusp case is
   tested for correctness but costs ~2.1e4x an Airy lookup (14.5l).
-* **Two interfaces only.** The mesh bake (and its referee) model entry and exit,
-  with no internal bounces and no occlusion after the exit. On the dragon, at
-  least 28.3% of the caustic power is beyond that model (58); a fix is planned.
+* **Bounce depth.** The mesh bake now samples up to 15 interfaces by default
+  (99.2% of the converged power on the dragon, 59). The NUMPY accel and
+  `tools/dragon_addon_beauty.py` (pinned for reproducibility) remain
+  two-interface.
 * **No apparatus validation.** Every check is simulation against simulation;
   see `docs/PHYSICAL_TEST.md` for the protocol that would change that.
 
@@ -4605,3 +4606,74 @@ product change is made here.
 Reproduce: `audit/sphere_truth.py --seed 7 [--max-interfaces 16 --out
 sphere_truth_k16]`; referee `--res 512 --sub 8 --max-interfaces 16 --out
 .../dragon512k16`, paired with `dragon512fix` (same seed, K = 2).
+--------------------------------------------------------------------------------
+## 59. The bake now models internal bounces: PASS against a converged full-transport referee (2026-12-06)
+--------------------------------------------------------------------------------
+
+Pre-registered in `docs/superpowers/plans/2026-12-05-bake-internal-bounces.md`
+(commit 765db91, before any code or run).
+
+**Converged reference.** Referee at K = 64 (`out/referee/dragon512k64`,
+512^2, sub 8, seed 20261117): power landing with 33-64 interfaces is
+**0.016%** (< 1%: converged). **K_conv = 15** (cumulative 99.20%). Paths beyond
+two interfaces carry **28.76%** of the in-frame power, consistent with
+section 58's >= 28.3% lower bound at K = 16.
+
+**Bake change** (`blender_addon/caustic_injector.py`):
+`_make_bvh_multi_shooter` samples the full Fresnel tree. It transmits with
+probability T (always reflects on TIR), otherwise reflects, carries unit
+weight, re-casts after every exit (occlusion and re-entry), bins external
+reflections, and accumulates the inside path length for Beer-Lambert. The new
+property `mesh_max_interfaces` sets the depth. At K = 2 the old code path runs
+unchanged: the dragon bake field is **bit-identical** to the pre-change bake.
+NUMPY with K > 2 is refused by name. New tests in `tools/test_addon_mesh.py`:
+the K = 16 bake finishes; 194/194 two-interface landings of the multi shooter
+are identical to the two-interface shooter's on the same rays; NUMPY + K > 2 is
+refused. (A first image-level test, r = 0.455 on a 48^2 image of ~1.5 k hits,
+was noise-bound and was replaced by the per-ray check. A first per-ray version
+also counted reflected paths that happened to land, 194/198; restricting it to
+true 2-interface paths gives 194/194.)
+
+**Bake vs the K = 64 reference** (per-ray sun, ray_mult 8, seed 20261117):
+
+| bake | energy | r @ 11.5 mm | r @ 23.1 mm | r @ 46.1 mm | verdict |
+|---|---|---|---|---|---|
+| K = 2 (old model) | 0.810 | 0.775 | 0.849 | 0.788 | MISS (expected) |
+| **K = 15** | **0.994** | **0.958** | **0.993** | **0.997** | **PASS** |
+
+Thresholds as in section 53 (energy 0.85-1.18; r >= 0.80 / 0.85 / 0.85).
+
+**Default.** Rule: K_conv becomes the default iff its median bake time is
+<= 2.0x K = 2's, measured through the operator at the addon defaults, with 3
+alternating runs (`audit/time_interfaces.py`; one warm-up bake is discarded
+first, which the plan did not specify). K = 2: 15.85, 15.73, 15.93 s. K = 15:
+26.70, 26.73, 26.50 s. Ratio **1.68**, so `mesh_max_interfaces` defaults to
+**15**. These K = 2 runs (the sun-jitter default) show no outlier like the
+5.66 s run in section 57. The operator's time *estimate* does not yet scale with
+K, so it under-reports by ~1.7x.
+
+**Audit.** C11 now requires the verdict's referee to have
+`max_interfaces >= 16`. A two-interface verdict can no longer pass the audit.
+
+**What this changes.** The dragon caustic is now verified against the full
+Fresnel transport (to 99% of the converged power), not only against a shared
+two-interface truncation. Remaining scope: simulation against simulation, one
+scene, one sun angle. The wave correction is unresolved at this texel size.
+`tools/dragon_addon_beauty.py` pins `--max-interfaces 2` by default, so earlier
+renders stay reproducible.
+
+Reproduce:
+
+```
+python tools/run_blender.py --background --factory-startup \
+    --python audit/referee_dragon.py -- --res 512 --sub 8 --max-interfaces 64 \
+    --out D:/ValueProjects/caustics/out/referee/dragon512k64
+python tools/run_blender.py --background --factory-startup \
+    --python audit/compare_referee.py -- --refdir dragon512k64 --ray-mult 8 \
+    --max-interfaces 15
+python tools/run_blender.py --background --factory-startup \
+    --python audit/compare_referee.py -- --refdir dragon512k64 --ray-mult 8 \
+    --max-interfaces 2 --out-name compare_k2.json
+python tools/run_blender.py --background --factory-startup \
+    --python audit/time_interfaces.py -- --k 15 --runs 3
+```

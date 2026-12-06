@@ -32,6 +32,8 @@ _NPZ = _argv[_argv.index("--npz") + 1] if "--npz" in _argv else "dragon_referee_
 # --no-sun-jitter: the addon DEFAULT path (parallel rays + Gaussian post blur)
 SUN_JITTER = "--no-sun-jitter" not in _argv
 SEED = int(_argv[_argv.index("--seed") + 1]) if "--seed" in _argv else 20261117
+# --max-interfaces K: the bake's light-path depth (2 = two-interface model)
+KMAX = int(_argv[_argv.index("--max-interfaces") + 1]) if "--max-interfaces" in _argv else 2
 # --out-name: verdict file under the refdir. C11 reads only compare.json, so a
 # side-study written under another name never replaces the canonical verdict.
 _OUTNAME = _argv[_argv.index("--out-name") + 1] if "--out-name" in _argv else "compare.json"
@@ -92,7 +94,9 @@ fld, tr, rect = mod._bake_field(
     float(mat["ior"]), ray_mult=RAY_MULT, frame="FULL", accel="bvhtree",
     tri_normals=tn, physical=True, sun_irradiance=E_SUN,
     albedo=mod._target_albedo(p.target), jitter_seed=SEED,
-    sun_jitter=SUN_JITTER, skip_sun_blur=SUN_JITTER)
+    sun_jitter=SUN_JITTER, skip_sun_blur=SUN_JITTER, max_interfaces=KMAX)
+print("BAKE max_interfaces", KMAX, "referee max_interfaces",
+      st.get("max_interfaces", 2))
 print("SUN_MODEL", "per-ray disk" if SUN_JITTER else "parallel + post blur",
       "blur_m %.4f" % float(tr.get("sun_blur_m", 0.0)))
 _ref_v = np.asarray(d["verts"], float)
