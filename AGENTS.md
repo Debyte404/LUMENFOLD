@@ -81,12 +81,13 @@ python tools/spmm_vs_groundtruth.py
 python tools/build_paper_pdf.py --engine pdflatex
 python tools/build_paper_ieee.py
 python tools/check_dual_format.py
+python tools/check_lean.py
 ```
 
 Both editions exist. Every command above must exit 0; each build must report `0`
 overfull boxes; the page count is printed for both editions; and
 `tools/check_dual_format.py` must print `DUAL-FORMAT OK`. With pdfLaTeX in this
-environment both builds report 27 pages (2026-12-06); do not hardcode a page count
+environment both builds report 28 pages (2026-12-08); do not hardcode a page count
 in prose without rebuilding.
 
 `python tools/verify_refs.py` needs network access. HTTP 429 is rate limiting,

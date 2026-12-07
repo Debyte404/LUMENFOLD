@@ -78,7 +78,9 @@ finite constant $M_K < \infty$, yielding $(I * K_h)(0) = C M_K h^{-1/2} < \infty
 The expected smoothed density remains bounded for any fixed $h > 0$. The true
 geometric irradiance, however, diverges at $b = 0$, so $|(I * K_h)(0) - I(0)| = \infty$.
 For any fixed $h$, the kernel estimate averages across the discontinuity, severely
-truncating the peak and smearing flux into the shadow region $b < 0$.
+truncating the peak and smearing flux into the shadow region $b < 0$. The
+scaling identity \eqref{eq:foldconv} is machine-checked as
+\leanref{kernel_at_fold}.
 \end{proof}
 
 Lemma~\ref{lem:kdebias} clarifies the trade-off in photon mapping: narrowing $h$

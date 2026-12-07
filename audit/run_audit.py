@@ -238,7 +238,7 @@ def c10_hygiene():
     todo = re.compile(r"\b(TODO|FIXME|XXX)\s*:")
     hits = {"secrets": [], "todo": [], "big": []}
     skip_dirs = {".git", "third_party", "node_modules", "out", "build",
-                 "luxvenv", "__pycache__", "audit"}   # the instrument is not the specimen
+                 ".lake", "luxvenv", "__pycache__", "audit"}   # dependencies and build caches; the instrument is not the specimen
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in skip_dirs]
         for fn in files:
@@ -397,6 +397,28 @@ def c12_snell():
            "20,000 seeded entry/exit rays vs closed form")
 
 
+# --- C13: the Lean formalisation builds and is sorry-free ---------------------
+def c13_lean():
+    """Every theorem the paper calls machine-checked must compile with only
+    Lean's standard axioms. tools/check_lean.py does the work and prints the
+    axiom report; this checker fails if it is not LEAN OK."""
+    import subprocess
+    script = os.path.join(ROOT, "tools", "check_lean.py")
+    if not os.path.exists(os.path.join(ROOT, "lean", "lakefile.toml")):
+        record("formal", "C13", False, "lean/ package missing")
+        return
+    r = subprocess.run([sys.executable, script], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=3600)
+    out = r.stdout + r.stderr
+    tail = [l for l in out.splitlines() if l.startswith("theorems checked")]
+    ok = r.returncode == 0 and "LEAN OK" in out
+    detail = ("lean build + axiom report clean; " + (tail[-1] if tail else "no count"))
+    if not ok:
+        bad = [l.strip() for l in out.splitlines() if l.strip().startswith("-")]
+        detail = "Lean check failed: " + ("; ".join(bad[:4]) or out[-300:])
+    record("formal", "C13", ok, detail, "tools/check_lean.py")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -413,6 +435,7 @@ def main():
     c10_hygiene()
     c11_referee()
     c12_snell()
+    c13_lean()
 
     counts = {}
     for _, _, sev, _, _ in RESULTS:

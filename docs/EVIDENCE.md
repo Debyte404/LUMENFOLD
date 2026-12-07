@@ -4901,3 +4901,51 @@ re-measure of this candidate. The shipped default is unchanged throughout.
 
 Reproduce: `cmake --build build --config Release --target showcase`;
 `python tools/test_band_norm.py`; `python tools/flux_u_float_remeasure.py`.
+--------------------------------------------------------------------------------
+## 65. Machine-checked mathematics: 24 Lean theorems, no sorry (2026-12-08)
+--------------------------------------------------------------------------------
+
+Plan: `docs/superpowers/plans/2026-12-07-lean-formalisation.md`. A Lean 4 package
+in `lean/` (Lean 4.37.0, Mathlib v4.37.0-rc2) proves the algebraic,
+combinatorial and integral steps of the paper's lemmas and constants. Lean
+builds nothing for the physics: the measurements, the renderer and the cited
+analysis (Whitney, Airy, Pearcey) are outside its scope, and the paper says so.
+
+**Gate.** `tools/check_lean.py` builds the package, rejects any `sorry`, `admit`
+or user `axiom` in the sources, and prints `#print axioms` for all 24 theorems;
+only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`) are
+allowed. Red check: replacing one proof with `sorry` makes it fail on both the
+source scan and the axiom report (`sorryAx`); restoring the proof returns
+`LEAN OK`. Audit checker **C13** runs it. The paper cites each theorem through
+`\leanref{}`, and the checker fails if a cited theorem is not in its list.
+
+| paper item | theorem(s) |
+|---|---|
+| Lemma `lem:flux` | `band_flux_conserved`; `clip_breaks_flux` (the clip breaks it) |
+| Lemma `lem:quantiledetector` | `flaggedFraction_ge`, `flaggedFraction_not_tendsto_zero` |
+| Lemma `lem:diverge` | `pushforward_density`, `foldDensity_tendsto_atTop` |
+| Corollary `cor:integrable` | `band_flux_finite`, `integral_foldDensity` |
+| Lemma `lem:notl1` | `averaged_airy_tail`, `averaged_airy_tail_unbounded` |
+| Corollary `cor:norm` | `tail_correspondence` |
+| Lemma `lem:kdebias` | `kernel_at_fold` |
+| Proposition `prop:foldnormal` | `canonical_phase`, `canonicalX_at_fringeScale` |
+| Eq. `eq:scalelaw`, Corollary `cor:scaling` | `fringeScale_eq`, `fringeScale_ratio` |
+| cusp / fold exponents | `cusp_amplitude`, `fold_amplitude` |
+| constants | `dScene_bounds`, `first_zero_bounds`, `pixel_ratio_bounds`, `sunBlur_bounds`, `sunBlur_ratio_bounds`, `withdrawn_value_not_fringeScale` |
+
+**Numeric enclosures, rigorous.** `dScene_bounds`: 6.7744 um < d < 6.7745 um,
+from Mathlib's 3.141592 < pi < 3.141593. `first_zero_bounds`: 15.83 um <
+2.3381 d < 15.84 um. `pixel_ratio_bounds`: 46 < 312.5 um / d < 47.
+`sunBlur_bounds`: 925.0 < blur < 925.1 um at 0.2 m radius (0.1 m diameter).
+`sunBlur_ratio_bounds`: 136 < blur / d < 137. The inputs are the paper's stated
+values; the Airy zero 2.3381 is cited, not derived.
+
+**It corrected the paper.** The body said d ~ 6.78 um (`kinematics.tex`); the
+enclosure proves 6.7744-6.7745, i.e. 6.77, which is what the abstract and
+Eq. 14 already said. Corrected to 6.77 with the bounds cited.
+
+**Not machine-checked, and labelled as such in Appendix "Machine-checked
+results":** Whitney's normal form; the existence and asymptotics of the Airy
+function, its zeros, and the stationary-phase reduction of the pupil integral
+(only its change of variables is checked); Pearcey values; every renderer and
+measurement number.

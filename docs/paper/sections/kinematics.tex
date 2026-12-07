@@ -194,7 +194,9 @@ $v<0$. Reading off the density,
 \end{equation}
 which is independent of $a$ and tends to $+\infty$ as $b \to 0^+$. Since
 $b = 0$ is $\Hm(\fold)$ and the convergence is local, $\rho$ is unbounded in
-every neighbourhood of $\Hm(\mathbf{x}_0)$.
+every neighbourhood of $\Hm(\mathbf{x}_0)$. The substitution and the
+divergence are machine-checked (\leanref{pushforward_density},
+\leanref{foldDensity_tendsto_atTop}); the normal form is cited.
 \end{proof}
 
 \begin{corollary}[The band's flux is finite]
@@ -204,7 +206,7 @@ $\int_0^{W} (2\sqrt{b})^{-1} \dd b = \sqrt{W}$.
 \end{corollary}
 
 \begin{proof}
-Immediate from \eqref{eq:folddensity}.
+Immediate from \eqref{eq:folddensity}; machine-checked as \leanref{band_flux_finite}.
 \end{proof}
 
 Lemma~\ref{lem:diverge} and Corollary~\ref{cor:integrable} together are the
@@ -310,7 +312,7 @@ the phase $\Phi(\rho)$ in \eqref{eq:phase} and the fold parameter $c$ both have
 dimensions of length ($\si{\meter}$). The scale $d(\lambda,c)$ therefore has dimensions
 of length ($\si{\meter}^{2/3} \times \si{\meter}^{1/3} = \si{\meter}$).
 
-In our physical reference scene of a solid refracting cylinder (radius $R = \SI{35}{\milli\meter}$, glass index $n = 1.5251$), the ray map $\mathbf{x}(\phi)$ near the fold locus ($\phi_f \approx 207.70^\circ$) has cubic wavefront parameter $c \approx \SI{0.08115}{\meter}$ (transverse curvature $C_{\text{angle}} \approx \SI{0.01561}{\meter}$). The ray map is the gradient of the optical path length, $x(\phi) = \partial W / \partial \phi$. Identifying the cubic phase coefficient in \eqref{eq:phase} with the third derivative of the optical path along the exit pupil maps the third derivative of the geometric ray map ($c_3 = \partial^3 x / \partial \phi^3 \approx \SI{0.08115}{\meter}$) directly to the cubic pupil parameter $c = c_3$. Evaluating \eqref{eq:scalelaw} with $c = \SI{0.08115}{\meter}$ yields the canonical transverse fringe scale $d(\lambda,c) \approx 6.78\,\mu\text{m}$ at $\lambda = \SI{550}{\nano\meter}$. The first Airy zero ($|X| = 2.3381$) is at $15.84\,\mu\text{m}$. An earlier draft evaluated an unnormalized expression $(\lambda^2 / 2 c_3)^{1/3}$ and obtained $123.1\,\mu\text{m}$; we withdraw that value as dimensionally mismatched. The true diffraction scale is $\approx 6.8\,\mu\text{m}$. A standard $1024^2$ raster pixel ($312.5\,\mu\text{m}$) is $\approx 46\times$ larger than $d$, so physical fringes are deeply sub-pixel in full-receiver renders.
+In our physical reference scene of a solid refracting cylinder (radius $R = \SI{35}{\milli\meter}$, glass index $n = 1.5251$), the ray map $\mathbf{x}(\phi)$ near the fold locus ($\phi_f \approx 207.70^\circ$) has cubic wavefront parameter $c \approx \SI{0.08115}{\meter}$ (transverse curvature $C_{\text{angle}} \approx \SI{0.01561}{\meter}$). The ray map is the gradient of the optical path length, $x(\phi) = \partial W / \partial \phi$. Identifying the cubic phase coefficient in \eqref{eq:phase} with the third derivative of the optical path along the exit pupil maps the third derivative of the geometric ray map ($c_3 = \partial^3 x / \partial \phi^3 \approx \SI{0.08115}{\meter}$) directly to the cubic pupil parameter $c = c_3$. Evaluating \eqref{eq:scalelaw} with $c = \SI{0.08115}{\meter}$ yields the canonical transverse fringe scale $d(\lambda,c) \approx 6.77\,\mu\text{m}$ at $\lambda = \SI{550}{\nano\meter}$; the machine-checked enclosure is $\SI{6.7744}{\micro\metre} < d < \SI{6.7745}{\micro\metre}$ (\leanref{dScene_bounds}, Appendix~\ref{app:lean}). The first Airy zero ($|X| = 2.3381$) is at $15.84\,\mu\text{m}$ (\leanref{first_zero_bounds}). An earlier draft evaluated an unnormalized expression $(\lambda^2 / 2 c_3)^{1/3}$ and obtained $123.1\,\mu\text{m}$; we withdraw that value as dimensionally mismatched. The true diffraction scale is $\approx 6.8\,\mu\text{m}$. A standard $1024^2$ raster pixel ($312.5\,\mu\text{m}$) is $\approx 46\times$ larger than $d$, so physical fringes are deeply sub-pixel in full-receiver renders.
 
 \begin{corollary}[Wavelength scaling]
 \label{cor:scaling}
@@ -319,7 +321,9 @@ For fixed fold strength $c$, $d \propto \lambda^{2/3}$.
 
 \begin{proof}
 Immediate from \eqref{eq:scalelaw}, which contains $\lambda$ only through
-$\lambda^{2/3}$.
+$\lambda^{2/3}$. The scale law, the canonical substitution that produces it, and
+this ratio are machine-checked (\leanref{fringeScale_eq},
+\leanref{canonical_phase}, \leanref{fringeScale_ratio}).
 \end{proof}
 
 Two wrong exponents are in circulation and the derivation excludes both.
@@ -370,7 +374,10 @@ $\sim (2\pi\sqrt{u})^{-1}$. Integrating from $u = 1$ to $L$ gives
 \begin{equation}
 \int_{1}^{L} \frac{\dd u}{2\pi\sqrt{u}} \;=\; \frac{1}{\pi}\sqrt{L} + \order{1} ,
 \end{equation}
-which diverges as $L \to \infty$.
+which diverges as $L \to \infty$. The integral (exactly $(\sqrt{L}-1)/\pi$) and
+its divergence are machine-checked (\leanref{averaged_airy_tail},
+\leanref{averaged_airy_tail_unbounded}). The Airy asymptotic and the phase
+average that produce the integrand are cited, not formalised.
 \end{proof}
 
 \begin{corollary}[Correspondence principle and band-local normalisation]
@@ -384,7 +391,8 @@ Energy conservation cannot, therefore, be defined globally; it must be defined
 \emph{locally within a bounded band}, where both the geometric flux and the Airy
 integral are strictly finite (Corollary~\ref{cor:integrable}).
 This establishes the necessity of the band-local flux ratio constructed in
-Section~\ref{sec:ours-normalisation}.
+Section~\ref{sec:ours-normalisation}. The correspondence of the two tails is
+machine-checked as \leanref{tail_correspondence}.
 \end{corollary}
 
 Table~\ref{tab:airyfacts} collects the constants used later, each evaluated numerically; no value is quoted from a table.

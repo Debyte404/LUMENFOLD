@@ -62,6 +62,73 @@ glass form is about \num{0.0017} low at one channel. These forms must not be
 revived; the measured path is the one in Table~\ref{tab:indices}.
 
 %-----------------------------------------------------------------------
+\section{Machine-checked results}
+\label{app:lean}
+
+The algebraic, combinatorial and integral steps in the lemmas above are proved in
+Lean~4 with Mathlib, in the \path{lean/} directory of the repository (Lean \texttt{4.37.0}, Mathlib \texttt{v4.37.0-rc2}). Every theorem below compiles with no
+\texttt{sorry}, and depends only on Lean's three standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound});
+\texttt{tools/check\_lean.py} builds the package, rejects any \texttt{sorry} or
+\texttt{axiom} in the sources, prints the axiom report for each theorem, and
+fails if a theorem cited here is missing. It is part of the audit.
+
+\begin{table*}[tbp]
+\centering
+\caption{Machine-checked results, by the paper item they support. In each case
+the Lean theorem proves the stated algebraic, combinatorial or integral step.
+The physical reduction leading to the step is cited, as listed in the text.}
+\label{tab:lean}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.34\textwidth}p{0.62\textwidth}@{}}
+\toprule
+Paper item & Lean theorem \\
+\midrule
+Lemma~\ref{lem:flux} & \leanref{band_flux_conserved} \\
+clip after Lemma~\ref{lem:flux} & \leanref{clip_breaks_flux} \\
+Lemma~\ref{lem:quantiledetector} & \leanref{flaggedFraction_ge}, \leanref{flaggedFraction_not_tendsto_zero} \\
+Lemma~\ref{lem:diverge} & \leanref{pushforward_density}, \leanref{foldDensity_tendsto_atTop} \\
+Corollary~\ref{cor:integrable} & \leanref{band_flux_finite}, \leanref{integral_foldDensity} \\
+Lemma~\ref{lem:notl1} & \leanref{averaged_airy_tail}, \leanref{averaged_airy_tail_unbounded} \\
+Corollary~\ref{cor:norm} & \leanref{tail_correspondence} \\
+Lemma~\ref{lem:kdebias} & \leanref{kernel_at_fold} \\
+Proposition~\ref{prop:foldnormal} & \leanref{canonical_phase}, \leanref{canonicalX_at_fringeScale} \\
+Eq.~\eqref{eq:scalelaw} & \leanref{fringeScale_eq} \\
+Corollary~\ref{cor:scaling} & \leanref{fringeScale_ratio} \\
+cusp and fold exponents & \leanref{cusp_amplitude}, \leanref{fold_amplitude} \\
+$d \approx 6.77\,\mu$m & \leanref{dScene_bounds} \\
+first Airy zero & \leanref{first_zero_bounds} \\
+pixel / $d \approx 46$ & \leanref{pixel_ratio_bounds} \\
+solar blur $\approx 925\,\mu$m & \leanref{sunBlur_bounds}, \leanref{sunBlur_ratio_bounds} \\
+withdrawn $123.1\,\mu$m value & \leanref{withdrawn_value_not_fringeScale} \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+The numeric enclosures are rigorous and need no floating point: $\pi$ is enclosed
+by Mathlib as $3.141592 < \pi < 3.141593$, and the solar half-angle by
+elementary bounds on $\sin$, $\cos$ and $\tan$. For example
+\leanref{dScene_bounds} proves
+$\SI{6.7744}{\micro\metre} < d(550\,\text{nm}, 0.08115\,\text{m}) <
+\SI{6.7745}{\micro\metre}$, which settles the reported value at
+$6.77\,\mu$m; \leanref{first_zero_bounds} places the first Airy zero between
+\num{15.83} and \num{15.84}\,$\mu$m; \leanref{sunBlur_ratio_bounds} places the
+solar blur at \num{136}--\num{137} fringe spacings. The inputs
+($\lambda = 550$\,nm, $c = 0.08115$\,m, $312.5\,\mu$m per pixel, a
+$0.53^\circ$ source, and the blur taken at $0.2$\,m radius, equivalently
+$0.1$\,m diameter) are the scene's stated values.
+
+\paragraph{What is not machine-checked.} These are cited from the literature and
+used as hypotheses, not proved: Whitney's normal form for the rank-one map;
+the existence and properties of the Airy function, including its asymptotic
+expansion, its zeros (the constant \num{2.3381}) and the stationary-phase
+reduction of the pupil integral to $\Ai$ (only the change of variables is
+checked, \leanref{canonical_phase}); the Pearcey values of the cusp subsection;
+and every numerical statement about the renderer or the measurements. The
+formalisation therefore certifies the paper's mathematics, not its physics
+measurements, and the two are labelled separately throughout.
+
+%-----------------------------------------------------------------------
 \section{The fold normal form}
 \label{app:normalform}
 
