@@ -272,8 +272,11 @@ narrower than the truth.
 
 So the honest characterisation is now: **correctly placed, correctly ordered,
 noise-free, with a saturated core at the production grid.** It is not a blur
-from the Airy treatment, as previously written. The plateau is a defect of the
-band normalisation and ceiling, and is fixable in principle (a separate plan).
+from the Airy treatment, as previously written. The plateau is a symptom, not the root
+defect. Removing it (two pre-registered candidates, EVIDENCE 62) overshoots to
+2-5x more concentrated than the truth and costs ~0.05 in coarse correlation. The
+ceiling was compensating for a splat estimator that is itself too sharp. The
+next target is the splat weight (flux per sample instead of 1/|J|).
 The paper's claim that the ceiling only safeguards was true for its 256^2
 sensitivity configuration and false for the shipped one; it is now scoped.
 

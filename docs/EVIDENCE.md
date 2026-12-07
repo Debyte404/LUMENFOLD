@@ -4767,3 +4767,45 @@ metric against this truth and pre-registered before it runs.
 Reproduce: `cmake --build build --config Release --target showcase`, then
 `python tools/breadth_study.py --bake` (writes `out/breadth_study_1024.json`
 and the `_breadth_1024_*` dumps).
+--------------------------------------------------------------------------------
+## 62. Removing the band plateau: both pre-registered candidates MISS, in the opposite direction (2026-12-07)
+--------------------------------------------------------------------------------
+
+Pre-registered in `docs/superpowers/plans/2026-12-07-band-plateau-fix.md`
+(commit 780eba4, before any candidate was run). The candidates sit behind
+`showcase --band-norm shipped|U|N`, with `--dump-gain` for storage headroom.
+The default is unchanged: `tools/test_band_norm.py` checks that the default and
+`--band-norm shipped` reproduce the pre-change bake byte-for-byte (SHA-256
+06a9a879...), and that U conserves band flux (1.000000000000 per channel). The
+test was red before the flag existed and green after.
+
+`tools/band_norm_eval.py`, 1024^2, airy 0.0015, phase 0, the same truth as
+section 61:
+
+| field | A50 / A80 ratio (pass 0.85-1.18) | plateau (pass < 0.5%) | tiled r 8 / 16 / 32 / 64 (pass >= shipped - 0.02) | storage max | verdict |
+|---|---|---|---|---|---|
+| shipped | 1.50 / 0.89 | 1.62% | 0.917 / 0.869 / 0.794 / 0.720 | 0 | (reference) |
+| U (uncapped band, flux exact) | 0.23 / 0.20 | 0.04% | 0.853 / 0.811 / 0.787 / 0.765 | 0.16% at 8x headroom | **MISS** |
+| N (no band clip) | 0.69 / 0.43 | 0.00% | 0.866 / 0.814 / 0.766 / 0.741 | 0 | **MISS** |
+
+**Reading.** Both candidates remove the plateau and overshoot: the field
+becomes 2-5x *more concentrated* than the truth, and the coarse correlations
+drop by 0.05-0.06. Only the 5 mm tile improves (U 0.765 vs 0.720). The ceiling
+was partly compensating for an upstream over-concentration: section 61's raw
+1/|J| splat is already 0.71x the truth's half-power area. The band step conserves
+that splat's band flux, so the shipped 1.50x is two errors partly cancelling. The
+plateau is a symptom. The root defect is the splat estimator's band flux.
+
+**Not done, deliberately:** tuning kk, the ceiling or the gain until a
+candidate passes. That would be fitting the method to this one scene and truth.
+
+**Where the next attempt should go** (a new plan with its own criteria): the
+splat weight. Count weighting is 2.80x too broad and 1/|J| weighting 0.71x too
+sharp (section 61). A sample on the wall carries incident flux E*|cos theta_in|*dA,
+and its landing *position* already encodes the magnification. A
+flux-per-sample weight, with no 1/|J|, is the textbook photon-splat estimator.
+It is the hypothesis to test next, against the same truth and metric, before
+any band or ceiling change.
+
+Reproduce: `cmake --build build --config Release --target showcase`;
+`python tools/test_band_norm.py`; `python tools/band_norm_eval.py`.

@@ -913,6 +913,8 @@ Hit trace_wavy(double phi, double z0, double n_water, double n_glass, const Wave
 //   g_count_weight: splat unit weight per sample instead of 1/|J|
 int g_ablate = 0;
 bool g_count_weight = false;
+int g_band_norm = 0;        // 0 shipped, 1 U, 2 N (plan 2026-12-07)
+double g_dump_gain = 1.0;   // dumped field is divided by this (storage headroom)
 
 Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
   const double lambdas[3] = {650.0, 550.0, 450.0};
@@ -1051,27 +1053,42 @@ Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
     auto prof = [&](double s) {
       return g_ablate == 1 ? 1.0 : (0.15 + 0.85 * airy_prof_1d(s / w));
     };
+    // Band normalisation (plan 2026-12-07-band-plateau-fix): 0 shipped,
+    // 1 U = uncapped base and no clip in the band (band flux conserved),
+    // 2 N = shipped base, no clip in the band.
+    const bool base_capped = g_band_norm != 1;
+    const bool band_clip = g_band_norm == 0;
     double want = 0, got = 0;
     for (int i = 0; i < N * N; i++) {
       double s = std::sqrt(d2[i]) * dxg;
       if (s < 5 * w) {
         want += flux[i];
-        got += std::min(sm[i], cap) * prof(s);
+        got += (base_capped ? std::min(sm[i], cap) : sm[i]) * prof(s);
       }
     }
     double kk = got > 0 ? want / got : 0.0;
+    double band_out = 0;
     for (int i = 0; i < N * N; i++) {
       double s = std::sqrt(d2[i]) * dxg;
       double v = flux[i];
-      if (s < 5 * w) {
-        double base = std::min(sm[i], cap);
-        v = std::min(base * prof(s) * kk, cap * 1.35);
+      bool in_band = s < 5 * w;
+      if (in_band) {
+        double base = base_capped ? std::min(sm[i], cap) : sm[i];
+        v = base * prof(s) * kk;
+        if (band_clip) v = std::min(v, cap * 1.35);
+        band_out += v;
+      } else {
+        v = std::min(v, cap * 1.35);     // geometric outliers outside the band
       }
+      if (band_clip) v = std::min(v, cap * 1.35);
       // A_c carries the channel's mean Beer-Lambert transmission along the LIGHT
       // path, so the three channels stop being equal: this is what makes the
       // caustic chromatic with absorbing media.
-      f.rgb[(size_t)i * 3 + c] = float(std::min(v, cap * 1.35) * A_c);
+      f.rgb[(size_t)i * 3 + c] = float(v * A_c);
     }
+    if (g_band_norm != 0)
+      std::printf("  [band] ch%d conservation %.12f  kk %.4f\n", c,
+                  want > 0 ? band_out / want : 1.0, kk);
   }
   return f;
 }
@@ -1130,6 +1147,16 @@ int main(int argc, char** argv) {
       g_ablate = m == "band" ? 1 : m == "cap" ? 2 : m == "raw" ? 3 : 0;
       if (m != "full" && g_ablate == 0)
         std::fprintf(stderr, "[warn] --ablate expects raw|cap|band|full, got '%s'\n", m.c_str());
+    }
+    else if (a == "--band-norm" && i + 1 < argc) {
+      std::string m = argv[++i];
+      g_band_norm = m == "U" ? 1 : m == "N" ? 2 : 0;
+      if (m != "shipped" && g_band_norm == 0)
+        std::fprintf(stderr, "[warn] --band-norm expects shipped|U|N, got '%s'\n", m.c_str());
+    }
+    else if (a == "--dump-gain" && i + 1 < argc) {
+      g_dump_gain = std::atof(argv[++i]);
+      if (!(g_dump_gain > 0)) g_dump_gain = 1.0;
     }
     else if (a == "--splat-weight" && i + 1 < argc) {
       std::string m = argv[++i];
@@ -1321,7 +1348,7 @@ int main(int argc, char** argv) {
       for (int x = 0; x < R; x++) {
         int sy = R - 1 - y;
         for (int c = 0; c < 3; c++) {
-          double v = double(f.rgb[((size_t)idx(R, x, sy)) * 3 + c]) / 16.0;
+          double v = double(f.rgb[((size_t)idx(R, x, sy)) * 3 + c]) / (16.0 * g_dump_gain);
           img16[((size_t)y * R + x) * 3 + c] =
               uint16_t(std::clamp(v * 65535.0, 0.0, 65535.0));
         }

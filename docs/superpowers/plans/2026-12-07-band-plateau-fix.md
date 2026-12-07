@@ -48,5 +48,5 @@ Both candidates are reported in full. If both pass, U is preferred (exact flux
 conservation), unless N's 64-tile r is higher by more than 0.02. The 4096^2 run
 (airy 0.000375) is reported as context and is not scored.
 
-- [ ] tests (red), flags, tests (green)
-- [ ] runs; EVIDENCE 62; CRITIQUE; tools/README
+- [x] tests (red), flags, tests (green)
+- [x] runs; EVIDENCE 62; CRITIQUE; tools/README
