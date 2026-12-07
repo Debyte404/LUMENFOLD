@@ -3,7 +3,8 @@ unclipped float32 dumps (plan docs/superpowers/plans/2026-12-07-flux-u-float-rem
 EVIDENCE 64). Same criteria as EVIDENCE 63 P2; storage cannot clip.
 
   python tools/flux_u_float_remeasure.py
-"""import json, os, subprocess, sys
+"""
+import json, os, subprocess, sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, "tools")
