@@ -4863,3 +4863,41 @@ the new estimator in both paper editions.
 
 Reproduce: `cmake --build build --config Release --target showcase`;
 `python tools/test_band_norm.py`; `python tools/flux_weight_eval.py`.
+--------------------------------------------------------------------------------
+## 64. Flux + U re-measured without storage clipping: MISS, as predicted; the candidate is closed (2026-12-07)
+--------------------------------------------------------------------------------
+
+Pre-registered in `docs/superpowers/plans/2026-12-07-flux-u-float-remeasure.md`,
+with the prediction written down before the run: removing the storage clip can
+only make the field more concentrated, so A50 <= 0.846 and the verdict MISS.
+
+New `showcase --dump-float <path.npy>` writes the field as unclipped float32
+(N, N, 3), row 0 = +Y. `tools/test_band_norm.py` (now 5/5) checks it: the float
+field, scaled by 1/16 and quantised like the PNG writer, equals the PNG dump on
+every pixel (red before the flag existed, green after).
+
+`tools/flux_u_float_remeasure.py`, 1024^2, airy 0.0015, phase 0, the
+section-61 truth:
+
+| field | A50 / A80 ratio | plateau | tiled r 8 / 16 / 32 / 64 | max / mean |
+|---|---|---|---|---|
+| shipped | 1.495 / 0.886 | 1.62% | 0.917 / 0.869 / 0.794 / 0.720 | 29.2 |
+| flux + U | **0.843** / 1.139 | 0 | 0.912 / 0.904 / 0.876 / 0.875 | 203.1 |
+
+**Verdict: MISS** (A50 0.843 < 0.85). The prediction held: unclipped, the field
+is slightly more concentrated than the 16-bit measurement showed (0.846). Every
+other criterion passes. **The flux + U candidate is closed as recorded.** Its
+peak reaches 203x the field mean, which the shipped 16-bit, x16 storage could
+not hold anyway.
+
+**Where this leaves the breadth question (sections 61-64).** The shipped field
+is too broad in its core (A50 1.50x) because of a ceiling plateau, on top of a
+1/|J| splat that is too sharp (0.21x). A flux-per-sample splat matches the
+truth's structure much better (raw r 0.972 / 0.924 at 40 / 5 mm). With the
+conserving U band, it lands just under the pre-registered breadth window, with
+better fine-scale correlation than shipped (+0.08 at 10 mm, +0.15 at 5 mm). Any
+further step needs a new hypothesis about the band itself, not another
+re-measure of this candidate. The shipped default is unchanged throughout.
+
+Reproduce: `cmake --build build --config Release --target showcase`;
+`python tools/test_band_norm.py`; `python tools/flux_u_float_remeasure.py`.

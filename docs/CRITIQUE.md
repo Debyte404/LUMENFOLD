@@ -279,7 +279,9 @@ defect. Removing it (two pre-registered candidates, EVIDENCE 62) overshoots to
 ceiling was compensating for a splat estimator that is itself too sharp. A flux-per-sample splat weight then
 raised the correlation with the truth at every scale (raw splat 0.972 / 0.924 at
 40 / 5 mm vs 0.896 / 0.820), but missed its pre-registered breadth window by
-small margins (EVIDENCE 63). The shipped default is unchanged.
+small margins (EVIDENCE 63). An unclipped re-measure confirmed the miss
+(half-power area 0.843x against a 0.85 floor, EVIDENCE 64), and that candidate is
+closed. The shipped default is unchanged.
 The paper's claim that the ceiling only safeguards was true for its 256^2
 sensitivity configuration and false for the shipped one; it is now scoped.
 

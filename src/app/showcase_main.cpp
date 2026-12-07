@@ -1113,6 +1113,7 @@ int main(int argc, char** argv) {
   double airy = 0.0015;
   std::string out = "out/showcase.png";
   std::string dump_caustic;
+  std::string dump_float;
   bool flat = false;
   // --zero-wave: full 3-interface transport (air -> glass -> water -> glass, both
   // indices per channel) with the surface flattened. Needed to isolate index
@@ -1147,6 +1148,7 @@ int main(int argc, char** argv) {
     else if (a == "--ssaa" && i + 1 < argc) ssaa = std::atoi(argv[++i]);
     else if (a == "--out" && i + 1 < argc) out = argv[++i];
     else if (a == "--dump-caustic" && i + 1 < argc) dump_caustic = argv[++i];
+    else if (a == "--dump-float" && i + 1 < argc) dump_float = argv[++i];
     else if (a == "--flat") flat = true;
     else if (a == "--zero-wave") zero_wave = true;
     else if (a == "--ablate" && i + 1 < argc) {
@@ -1344,6 +1346,34 @@ int main(int argc, char** argv) {
         if (cnt[b] > 0 && prof[b] / cnt[b] > 0.02 * mx) edge = b;
       std::printf("           edge  ch%d  r %6.2f mm  (2%% of channel max)\n", c,
                   1000.0 * (edge + 1) / NB * kExt);
+    }
+  }
+
+  if (!dump_float.empty()) {
+    // Unclipped float32 .npy (N, N, 3), row 0 = +Y, no scaling: for measurement
+    // (plan 2026-12-07-flux-u-float-remeasure). Same orientation as the PNG.
+    std::FILE* fp = std::fopen(dump_float.c_str(), "wb");
+    if (fp) {
+      char hdr[128];
+      int n = std::snprintf(hdr, sizeof hdr,
+                            "{'descr': '<f4', 'fortran_order': False, 'shape': (%d, %d, 3), }",
+                            R, R);
+      int total = 10 + n + 1;
+      int pad = (64 - total % 64) % 64;
+      unsigned short hl = (unsigned short)(n + pad + 1);
+      std::fwrite("\x93NUMPY\x01\x00", 1, 8, fp);
+      std::fwrite(&hl, 2, 1, fp);
+      std::fwrite(hdr, 1, n, fp);
+      for (int i = 0; i < pad; i++) std::fputc(' ', fp);
+      std::fputc('\n', fp);
+      for (int y = 0; y < R; y++) {
+        int sy = R - 1 - y;
+        for (int x = 0; x < R; x++)
+          std::fwrite(&f.rgb[((size_t)idx(R, x, sy)) * 3], sizeof(float), 3, fp);
+      }
+      std::fclose(fp);
+      std::printf("[caustic] wrote %s (float32 npy, row 0 = +Y, unscaled)\n",
+                  dump_float.c_str());
     }
   }
 

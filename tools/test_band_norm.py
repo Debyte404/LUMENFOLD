@@ -56,5 +56,20 @@ pf, logf = run(["--ablate", "raw", "--dump-gain", "8", "--splat-weight", "flux"]
                "raw_flux")
 check("flux_weight_wired", sha(pf) != sha(pj) and "[warn]" not in logf,
       "%s vs %s" % (sha(pf)[:12], sha(pj)[:12]))
+# float dump convention (plan 2026-12-07-flux-u-float-remeasure): the float
+# field, scaled by 1/16 and quantised like the PNG writer, equals the PNG dump
+import numpy as np                                            # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from accuracy_vs_ground_truth import read_png16              # noqa: E402
+npy = os.path.join(OUT, "_bandnorm_float.npy")
+pp, _ = run(["--dump-float", npy], "float_png")
+if os.path.exists(npy):
+    fl = np.load(npy).astype(np.float64)
+    q = np.clip(fl / 16.0 * 65535.0, 0.0, 65535.0).astype(np.uint16)
+    png = np.round(read_png16(pp) / 16.0 * 65535.0).astype(np.uint16)
+    check("float_dump_matches_png", fl.shape == (1024, 1024, 3)
+          and np.array_equal(q, png), "mismatch px %d" % int((q != png).sum()))
+else:
+    check("float_dump_matches_png", False, "no npy written")
 print("FAILURES:", len(FAILS), FAILS)
 sys.exit(1 if FAILS else 0)

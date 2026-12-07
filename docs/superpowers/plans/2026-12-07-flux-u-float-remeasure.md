@@ -23,4 +23,4 @@ method, seed and criteria do not.
 * Test: a float dump of the shipped field, scaled by 1/16 and quantised, must
   equal the 16-bit PNG dump pixel-for-pixel (checks the writer's convention).
 
-- [ ] writer + test; run; EVIDENCE 64
+- [x] writer + test; run; EVIDENCE 64
