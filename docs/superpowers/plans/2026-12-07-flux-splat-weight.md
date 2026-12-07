@@ -43,4 +43,4 @@ either passes. U is preferred if both do.
 Every number is reported, whichever way it falls. No other weight, kernel or
 threshold is tried in this plan.
 
-- [ ] tests red/green; runs; EVIDENCE 63; CRITIQUE; tools/README
+- [x] tests red/green; runs; EVIDENCE 63; CRITIQUE; tools/README

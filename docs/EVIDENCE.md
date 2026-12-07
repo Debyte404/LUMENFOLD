@@ -4809,3 +4809,57 @@ any band or ceiling change.
 
 Reproduce: `cmake --build build --config Release --target showcase`;
 `python tools/test_band_norm.py`; `python tools/band_norm_eval.py`.
+--------------------------------------------------------------------------------
+## 63. Flux-per-sample splat weight: pre-registered MISS by small margins; correlation with the truth improves sharply (2026-12-07)
+--------------------------------------------------------------------------------
+
+Pre-registered in `docs/superpowers/plans/2026-12-07-flux-splat-weight.md`
+(commit 5717319, before any run). `showcase --splat-weight flux` weights each
+wall sample by cos(theta_in) = -d . n_out, the flux it carries (E and the
+constant dA cancel in normalisation), and lets the ray map place it, with no
+1/|J|. The default is unchanged: `tools/test_band_norm.py` (4/4) checks that the
+default and `--band-norm shipped` stay byte-identical, that U conserves band
+flux, and that the flux flag is wired (red before, green after).
+
+`tools/flux_weight_eval.py`, 1024^2, airy 0.0015, phase 0, the section-61
+truth, 8x storage headroom:
+
+| field | A50 / A80 ratio | plateau | tiled r 8 / 16 / 32 / 64 | storage max |
+|---|---|---|---|---|
+| jac raw splat | 0.210 / 0.327 | 0 | 0.896 / 0.859 / 0.834 / 0.820 | 0.10% |
+| **flux raw splat** | **1.273 / 1.201** | 0 | **0.972 / 0.964 / 0.932 / 0.924** | 0.04% |
+| shipped (jac + band + ceiling) | 1.50 / 0.89 | 1.62% | 0.917 / 0.869 / 0.794 / 0.720 | 0 |
+| flux + shipped band | 2.98 / 1.79 | 1.86% | 0.949 / 0.866 / 0.762 / 0.683 | 0 |
+| **flux + U band** | **0.846 / 1.140** | 0 | **0.913 / 0.904 / 0.876 / 0.874** | 0.01% |
+
+**Verdicts (pre-registered, unchanged):**
+* **P1 MISS.** The flux raw splat's A50 / A80 ratios (1.27 / 1.20) are above
+  1.18. Its tiled correlations beat the jac splat's at every scale, by +0.08 to
+  +0.10.
+* **P2 MISS for both candidates.** Flux + shipped band fails breadth, plateau
+  and correlation. Flux + U fails on A50 = 0.846 against the 0.85 floor, and on
+  0.01% of pixels at the 16-bit storage maximum even at 8x headroom. Its other
+  criteria pass: A80 1.14, no plateau, and tiled r >= shipped - 0.02 at every
+  scale. At 10 mm and 5 mm it beats the shipped field by +0.08 and +0.15.
+
+**Correction to section 61.** Section 61 gave the jac raw splat as 0.71x, and
+stated that its dump was clipped at 16 by storage, so the figure was a lower
+bound on sharpness. With 8x headroom it is **0.21x** (and still clipped on 0.10%
+of pixels). The direction of section 61's conclusion stands; its magnitude was
+understated by more than 3x.
+
+**Reading.** The flux weight is the better estimator: it matches the truth's
+spatial structure far better at every scale, and its breadth error (+20-27%) is
+small and in the opposite direction to the 1/|J| weight's (-67-79%). The
+remaining misses are narrow. Part of each is measurement headroom (the storage
+clip) rather than the method. No threshold, weight or gain was changed after
+the run to turn a miss into a pass.
+
+**Next, if pursued (a new pre-registered plan):** re-measure flux + U with
+enough storage headroom that no pixel clips (float dump or a gain chosen from
+the peak, not from the score). If it then passes, open the default-switch plan,
+which re-measures the headline evidence chain (accuracy, figures, GIFs) under
+the new estimator in both paper editions.
+
+Reproduce: `cmake --build build --config Release --target showcase`;
+`python tools/test_band_norm.py`; `python tools/flux_weight_eval.py`.

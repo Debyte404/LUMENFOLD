@@ -913,6 +913,7 @@ Hit trace_wavy(double phi, double z0, double n_water, double n_glass, const Wave
 //   g_count_weight: splat unit weight per sample instead of 1/|J|
 int g_ablate = 0;
 bool g_count_weight = false;
+bool g_flux_weight = false; // E*cos(theta_in)*dA per sample (plan 2026-12-07)
 int g_band_norm = 0;        // 0 shipped, 1 U, 2 N (plan 2026-12-07)
 double g_dump_gain = 1.0;   // dumped field is divided by this (storage headroom)
 
@@ -965,6 +966,12 @@ Field build_caustic_wavy(int N, double airy_scale, const WaveParams& wp) {
         }
         double wgt = (jdet > 1e-12) ? 1.0 / jdet : 0.0;
         if (g_count_weight) wgt = 1.0;
+        if (g_flux_weight) {
+          // flux carried by this wall sample: E * cos(theta_in) * dA, with dA
+          // constant on the (phi, z) grid; the ray map places it (no 1/|J|)
+          V3 ds = normalize(kSun);
+          wgt = std::max(0.0, -(ds.x * std::cos(phi) + ds.y * std::sin(phi)));
+        }
         {
           double rr = std::hypot(h0.x, h0.y);
           sum_r += rr;
@@ -1161,8 +1168,9 @@ int main(int argc, char** argv) {
     else if (a == "--splat-weight" && i + 1 < argc) {
       std::string m = argv[++i];
       g_count_weight = (m == "count");
-      if (m != "count" && m != "jac")
-        std::fprintf(stderr, "[warn] --splat-weight expects jac|count, got '%s'\n", m.c_str());
+      g_flux_weight = (m == "flux");
+      if (m != "count" && m != "jac" && m != "flux")
+        std::fprintf(stderr, "[warn] --splat-weight expects jac|count|flux, got '%s'\n", m.c_str());
     }
     else if (a == "--wave-t" && i + 1 < argc) wave_t = std::atof(argv[++i]);
     else if (a == "--legacy-index") g_legacy_index = true;

@@ -264,7 +264,8 @@ the reference on 5 of 6 measured statistics".
 "2.3x broader" figure came from an unrecorded threshold and does not reproduce.
 By the smallest area holding half the power, the shipped 1024^2 field is 1.50x
 the brute-force trace; by the area holding 80% it is 0.89x. A pipeline ablation
-locates the cause. The raw splat is *sharper* than the truth (0.71x). The
+locates the cause. The raw splat is *sharper* than the truth (0.21x with storage headroom;
+first reported as 0.71x from a storage-clipped dump, EVIDENCE 63). The
 display ceiling (+44%) and the band rescale (+58%) then build a plateau: 2.2% of
 the receiver at the 1.35-kappa clip, holding 65% of the power. The Airy profile
 slightly narrows the field. At 4096^2 there is no plateau and the field is
@@ -275,8 +276,10 @@ noise-free, with a saturated core at the production grid.** It is not a blur
 from the Airy treatment, as previously written. The plateau is a symptom, not the root
 defect. Removing it (two pre-registered candidates, EVIDENCE 62) overshoots to
 2-5x more concentrated than the truth and costs ~0.05 in coarse correlation. The
-ceiling was compensating for a splat estimator that is itself too sharp. The
-next target is the splat weight (flux per sample instead of 1/|J|).
+ceiling was compensating for a splat estimator that is itself too sharp. A flux-per-sample splat weight then
+raised the correlation with the truth at every scale (raw splat 0.972 / 0.924 at
+40 / 5 mm vs 0.896 / 0.820), but missed its pre-registered breadth window by
+small margins (EVIDENCE 63). The shipped default is unchanged.
 The paper's claim that the ceiling only safeguards was true for its 256^2
 sensitivity configuration and false for the shipped one; it is now scoped.
 

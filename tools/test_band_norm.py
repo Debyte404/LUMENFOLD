@@ -50,5 +50,11 @@ _, log = run(["--band-norm", "U", "--dump-gain", "8"], "U")
 ratios = [float(x) for x in re.findall(r"\[band\] ch\d conservation ([0-9.eE+-]+)", log)]
 check("U_conserves_band_flux",
       len(ratios) == 3 and all(abs(x - 1.0) < 1e-9 for x in ratios), str(ratios))
+# flux splat weight (plan 2026-12-07-flux-splat-weight): wired and distinct
+pj, logj = run(["--ablate", "raw", "--dump-gain", "8"], "raw_jac")
+pf, logf = run(["--ablate", "raw", "--dump-gain", "8", "--splat-weight", "flux"],
+               "raw_flux")
+check("flux_weight_wired", sha(pf) != sha(pj) and "[warn]" not in logf,
+      "%s vs %s" % (sha(pf)[:12], sha(pj)[:12]))
 print("FAILURES:", len(FAILS), FAILS)
 sys.exit(1 if FAILS else 0)
