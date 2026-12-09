@@ -1,0 +1,123 @@
+# Airy + Pearcey Formalisation Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Prove the well-definedness backbone of the paper's cited analysis in Lean (Airy cosine-integral convergence and ODE, the exact finite-pupil Airy identity with tail bound, Pearcey convergence), and record what stays cited (Airy asymptotics/zeros/location, Pearcey closed form, Whitney) with reasons.
+
+**Architecture:** Three new Lean modules under `lean/Caustics/` following the existing file-per-topic pattern (`Flux.lean`, `FoldIntegrals.lean`, …). Each proves statements about explicit integrals with Mathlib's `intervalIntegral` theory already used in this package. No new dependencies (Mathlib `v4.37.0-rc2` pinned). Whitney stays cited: no singularity theory exists in Mathlib and its proof is a separate research programme, recorded in the appendix.
+
+**Tech Stack:** Lean `4.37.0-rc2`, Mathlib `v4.37.0-rc2`, `lake build`, `tools/check_lean.py` (gate), pdfLaTeX builds + `tools/check_dual_format.py`.
+
+**Spec:** `docs/paper/sections/kinematics.tex` Prop. `prop:foldnormal` (phase eq. `eq:phase`, canonical eq. `eq:canonical`, scale law `eq:scalelaw`), cusp/Pearcey subsection (Pe(0,0) closed form), Assumption `as:fold` (Whitney). Prior plan: `docs/superpowers/plans/2026-12-07-lean-formalisation.md` (out-of-scope list this plan shrinks).
+
+## Global Constraints
+
+- Toolchain `leanprover/lean4:v4.37.0-rc2`, Mathlib `v4.37.0-rc2`; no new dependencies or revisions.
+- Every new theorem: no `sorry`/`admit`/`axiom`; only standard axioms (`propext`, `Classical.choice`, `Quot.sound`) — enforced by `tools/check_lean.py`.
+- Dual-format rule: paper edits go in shared `docs/paper/sections/*.tex` only, so both editions inherit them; no frontmatter/abstract/figure/caption changes.
+- Claim rules: every quantitative claim names its EVIDENCE section; withdrawn claims stay withdrawn; no new paper numbers without a rebuilt measurement.
+- One change per commit; imperative one-line commit messages; update `docs/EVIDENCE.md` (append, never rewrite) and every summary that repeats the claim (`README.md`, `docs/README.md`, `tools/README.md`, `docs/CRITIQUE.md` if a criticism is answered).
+- `lean/.lake/` is gitignored build output; never commit it.
+
+## Review Focus
+
+- Sign conventions: the paper uses `Ai(-X)` with `X` from eq. `eq:canonical`; a flipped sign in the cosine argument proves a true theorem about the wrong function. Each integral theorem names the paper equation it implements.
+- The `1/π` normalization: the paper defines `Ai(-X) = (1/π)∫₀^∞ cos(t³/3 − Xt) dt`; a missing factor compiles fine and is mathematically wrong. Pinned by test.
+- Improper-integral statements must be convergence claims (`IntegrableOn` + tendsto), not formal manipulations of divergent integrals.
+- New theorem names must appear in `tools/check_lean.py` `THEOREMS`, or the paper's `\leanref{}` points at nothing the gate checks.
+- Constants already enclosed in `Constants.lean` (`dScene_bounds`, etc.) must not be restated with different bounds elsewhere.
+
+---
+
+### Task 1: Airy definition and convergence
+
+**Files:**
+- Create: `lean/Caustics/AiryDef.lean`
+- Modify: `lean/Caustics.lean` (add `import Caustics.AiryDef`)
+- Test: `lake build` in `lean/` + `grep -rn "sorry\|admit" lean/Caustics/AiryDef.lean` (empty)
+
+**Interfaces:**
+- Consumes: nothing new (Mathlib `intervalIntegral`, `Real.cos` bounds already used in package).
+- Produces: `Caustics.airyAi : ℝ → ℝ` (def, `airyAi x = (1/π) * ∫ t in 0..∞, cos (t³/3 − x*t)` as an improper integral via `tendsto` limit of `∫ t in 0..R`); `Caustics.airyAi_converges (x : ℝ) : ∃ v, Tendsto (fun R => ∫ t in 0..R, cos (t^3/3 − x*t)) atTop (𝓝 v)`; `Caustics.airyAi_real (x : ℝ) : airyAi x ∈ Set.range ((·) : ℝ → ℝ)` — i.e. stated real-valued (trivially true by typing; instead prove `airyAi` agrees with its real-part decomposition: `Caustics.airyAi_eq_cos_integral`).
+
+- [ ] **Step 1: Write the definition plus the two theorem statements with `sorry` bodies**
+- [ ] **Step 2: Run `lake build`; expected: builds (sorry is a warning-free placeholder only if the gate is not run)**
+- [ ] **Step 3: Prove `airyAi_converges` via integration by parts against the cubic phase (bounded primitive `sin/(t²−x)` split at `R₀ = 1 + |x|`; near-field absolute bound, far-field Dirichlet-type estimate with Mathlib `intervalIntegral` parts)**
+- [ ] **Step 4: Prove `airyAi_eq_cos_integral` (definitional unfolding + `tendsto` congruence)**
+- [ ] **Step 5: Run `lake build` and the `sorry` grep; expected: build OK, grep empty**
+- [ ] **Step 6: Commit** (`git add lean/Caustics/AiryDef.lean lean/Caustics.lean; git commit -m "Define the Airy cosine integral and prove its convergence"`)
+
+### Task 2: Airy ODE
+
+**Files:**
+- Create: `lean/Caustics/AiryODE.lean`
+- Modify: `lean/Caustics.lean` (add import)
+- Test: `lake build` + `sorry` grep empty
+
+**Interfaces:**
+- Consumes: `Caustics.airyAi`, `Caustics.airyAi_converges` from Task 1.
+- Produces: `Caustics.airyAi_hasDeriv (x : ℝ) : HasDerivAt airyAi (airyAi_deriv x) x` with helper `Caustics.airyAi_deriv (x : ℝ) : ℝ`; `Caustics.airyAi_ode (x : ℝ) : HasDerivAt airyAi_deriv (x * airyAi x) x`.
+
+- [ ] **Step 1: Write the helper signature plus both theorem statements with `sorry` bodies**
+- [ ] **Step 2: Run `lake build`; expected: builds**
+- [ ] **Step 3: Prove differentiation under the integral sign on each `[0, R]` (Mathlib `HasDerivAt` integral rules as used in package) then pass `R → ∞` with the uniform tail bound from Task 1**
+- [ ] **Step 4: Derive the ODE `y'' = x·y` from the differentiated cosine (`-t²·cos` split into `x·cos` plus a total derivative that vanishes at both limits)**
+- [ ] **Step 5: Run `lake build` and the `sorry` grep; expected: build OK, grep empty**
+- [ ] **Step 6: Commit** (`git commit -m "Prove the Airy function satisfies y'' = x y"`)
+
+### Task 3: Finite-pupil reduction identity and tail bound
+
+**Files:**
+- Create: `lean/Caustics/PupilToAiry.lean`
+- Modify: `lean/Caustics.lean` (add import)
+- Test: `lake build` + `sorry` grep empty
+
+**Interfaces:**
+- Consumes: `Caustics.canonical_phase`, `Caustics.pupilScale` from `ScaleLaw.lean`; `Caustics.airyAi` from Task 1.
+- Produces: `Caustics.pupil_eq_truncated_airy (k c x : ℝ) (hk : 0 < k) (hc : 0 < c) : ∫ ρ in -1..1, cos (k*(c*ρ^3/6 + x*ρ)) = pupilScale k c * ∫ t in -(1/pupilScale k c)..(1/pupilScale k c), cos (t^3/3 + canonicalX k c x * t)`; `Caustics.truncated_airy_tail (X T : ℝ) (hX : 0 < X) (hT : 0 < T) : ‖∫ t in T..∞, cos (t^3/3 + X*t)‖ ≤ 4/(X*T)` (if the provable constant differs, use it and note it in the commit message and EVIDENCE; the 4 is a target, not a claim).
+
+- [ ] **Step 1: Write both theorem statements with `sorry` bodies**
+- [ ] **Step 2: Run `lake build`; expected: builds**
+- [ ] **Step 3: Prove the identity by `intervalIntegral.integral_comp_mul_left` with `canonical_phase` rewriting the integrand (mirror the `kernel_at_fold` substitution pattern in `FoldIntegrals.lean`)**
+- [ ] **Step 4: Prove the tail bound by one integration by parts in `t` (derivative of `t³/3 + Xt` is `t² + X ≥ X`, boundary term `≤ 1/(X·T)` each end, remainder absorbed; record final constant)**
+- [ ] **Step 5: Run `lake build` and the `sorry` grep; expected: build OK, grep empty**
+- [ ] **Step 6: Commit** (`git commit -m "Prove the finite-pupil Airy identity with an explicit tail bound"`)
+
+### Task 4: Pearcey integral definition and convergence
+
+**Files:**
+- Create: `lean/Caustics/Pearcey.lean`
+- Modify: `lean/Caustics.lean` (add import)
+- Test: `lake build` + `sorry` grep empty
+
+**Interfaces:**
+- Consumes: Mathlib `Complex.exp`, `intervalIntegral` only.
+- Produces: `Caustics.pearcery (x y : ℝ) : ℂ` (def, improper integral `∫ t, exp(i*(t^4 + x*t^2 + y*t))` over `ℝ` as a `tendsto` limit of symmetric `∫ t in -R..R`); `Caustics.pearcery_converges (x y : ℝ) : ∃ v, Tendsto (fun R => ∫ t in -R..R, Complex.exp (i*(t^4 + x*t^2 + y*t))) atTop (𝓝 v)`; `Caustics.pearcery_origin_even : ∀ t : ℝ, (fun t => Complex.exp (t^4)) t = (fun t => Complex.exp (t^4)) (-t)` — i.e. the origin integrand is even (supports the paper's real/imaginary split; the closed form `½Γ(1/4)e^{iπ/8}` stays cited: it needs sector-contour rotation absent from this plan).
+
+- [ ] **Step 1: Write the definition plus both theorem statements with `sorry` bodies**
+- [ ] **Step 2: Run `lake build`; expected: builds**
+- [ ] **Step 3: Prove convergence (quartic phase: two integrations by parts give an absolutely convergent transformed integral; near-field by continuity on compacts)**
+- [ ] **Step 4: Prove the evenness by `Complex.exp` of an even real argument**
+- [ ] **Step 5: Run `lake build` and the `sorry` grep; expected: build OK, grep empty**
+- [ ] **Step 6: Commit** (`git commit -m "Define the Pearcey integral and prove its convergence"`)
+
+### Task 5: Gate, paper, and records
+
+**Files:**
+- Modify: `tools/check_lean.py` (`THEOREMS` dict: add the 8 new theorems with their paper items)
+- Modify: `docs/paper/sections/kinematics.tex` (Prop. `prop:foldnormal` proof: replace the "finite pupil is immaterial" sentence with the exact identity + tail reference `\leanref{pupil_eq_truncated_airy}`, `\leanref{truncated_airy_tail}`; Ai-first-use sentence cites `\leanref{airyAi_converges}`; asymptotics paragraph cites `\leanref{airyAi_ode}`)
+- Modify: `docs/paper/sections/appendix.tex` (extend Table `tab:lean` with the 8 rows; extend the out-of-scope paragraph: Airy zeros/location, stationary-phase reduction to `Ai`, Pearcey closed form, Whitney — each with one-line reason)
+- Modify: `docs/paper/sections/verification.tex` (cusp exponent paragraph: add `\leanref` to the Pearcey convergence theorem for the integral's well-definedness)
+- Modify: `docs/EVIDENCE.md` (append §66: what was proved, the tail constant actually obtained, what stays cited and why)
+- Modify: `tools/README.md` (one line on the three new modules), `docs/README.md` (extend the Lean bullet), `README.md` (extend the Lean paragraph: Airy ODE + pupil identity + Pearcey convergence)
+- Test: `python tools/check_lean.py` (LEAN OK, "cited in paper" count rises), `python tools/check_paper.py`, both pdfLaTeX builds (0 overfull), `tools/check_dual_format.py`, `python audit/run_audit.py`
+
+**Interfaces:**
+- Consumes: all theorems from Tasks 1–4.
+- Produces: nothing downstream (terminal task).
+
+- [ ] **Step 1: Extend `THEOREMS` and run `python tools/check_lean.py`; expected: LEAN OK with the new theorems listed**
+- [ ] **Step 2: Edit the three paper sections plus appendix table; keep edits to shared body files only**
+- [ ] **Step 3: Append EVIDENCE §66; update the three READMEs**
+- [ ] **Step 4: Run the full gate suite (`check_paper`, both builds, `check_dual_format`, `run_audit`); expected: all exit 0, 0 overfull boxes, audit ACCEPT**
+- [ ] **Step 5: Commit** (`git commit -m "Report the Airy and Pearcey formalisation in the paper"`)
