@@ -49,6 +49,9 @@ THEOREMS = {
     "Caustics.sunBlur_bounds": "solar blur about 925 um",
     "Caustics.sunBlur_ratio_bounds": "solar blur / d about 136",
     "Caustics.withdrawn_value_not_fringeScale": "withdrawn 123.1 um value",
+    "Caustics.airyCoeff_succ": "Airy solution by power series (recursion)",
+    "Caustics.airyCoeff_le_inv_factorial_sq": "Airy solution by power series (c_j <= 1/(j!)^2)",
+    "Caustics.airySeries_summable": "Airy solution by power series (absolute convergence)",
 }
 
 

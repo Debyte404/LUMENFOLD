@@ -144,4 +144,23 @@
       was removed from the build rather than committed broken. Re-attempt in
       a fresh session with the file pre-seeded from a working Mathlib idiom
       (`sum Fac` style) and with `set_option maxHeartbeats` raised.
-- [ ] Tasks 2-5: not started (dependent on Task 1).
+### Status addendum 2 (2026-12-10, second execution pass)
+
+- [x] Task 1 (series route): **LANDED.** `lean/Caustics/AirySeries.lean`
+      compiles; audit LEAN OK, 27 theorems. The root cause of the previous
+      failure was factorial *notation*: Mathlib's docstring states `n!`
+      (no space) cannot be parsed - the correct forms are `(n)!` or `n !`,
+      and the notation is `scoped` (`open scoped Nat`). With that fixed,
+      plus `Nat.factorial_succ` for the cast, everything went through:
+      `airyCoeff_succ` (recursion), `airyCoeff_le_inv_factorial_sq`
+      (`c_j <= 1/(j!)^2`), and `airySeries_summable` (absolute convergence at
+      every `x`, via `Summable.of_nonneg_of_le` against
+      `Real.summable_pow_div_factorial (|x|^3)`).
+      `airyFun` (the series sum) is defined; still open: the ODE `y'' = x*y`
+      (termwise differentiation, mirroring Mathlib's exp-series pattern),
+      the normalization scalar, and the equality with the cosine integral.
+- [ ] Task 1 (cosine-integral route): PARTIAL as recorded in addendum 1
+      (IBP identity landed; tail-bound assembly and limit blocked on
+      R-unfolding elaboration). The two routes are complementary: the series
+      route is now the primary one.
+- [ ] Tasks 2-5: not started (dependent on Task 1 completion).
