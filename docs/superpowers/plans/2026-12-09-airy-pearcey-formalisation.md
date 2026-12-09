@@ -121,3 +121,27 @@
 - [ ] **Step 3: Append EVIDENCE §66; update the three READMEs**
 - [ ] **Step 4: Run the full gate suite (`check_paper`, both builds, `check_dual_format`, `run_audit`); expected: all exit 0, 0 overfull boxes, audit ACCEPT**
 - [ ] **Step 5: Commit** (`git commit -m "Report the Airy and Pearcey formalisation in the paper"`)
+
+### Status addendum (2026-12-09, after the first execution pass)
+
+- [ ] Task 1 (Airy cosine integral): **PARTIAL.** Landed (d776fe9): the phase
+      and derivative lemmas, `airyTail_ibp` (the exact IBP identity), the
+      far-range bounds on `1/φ'` and `sin φ`, and `∫_T^R 8/t³ = 4/T² − 4/R²`.
+      Blocked: the tail-bound assembly and the Cauchy/limit argument. The
+      blocker is elaboration, not mathematics: `ContinuousOn.div` for the IBP
+      factors drives Lean into unfolding `ℝ` to its Cauchy-completion
+      representation (`{ cauchy := ... }` goals), producing normed-field
+      instance mismatches and unbounded `whnf` timeouts. Five formulations
+      tried; each fix spawned a new instance-unification failure. The
+      unfinished proofs were reverted (nothing half-finished is committed).
+- [ ] Task 1 (series route): **ATTEMPTED, NOT LANDED.** Defined `airyCoeff`
+      (recursion), the zero classes, and drafted `c_j ≤ 1/(j!)²` and absolute
+      convergence by comparison with `Real.summable_pow_div_factorial`
+      (`xⁿ/n!` is summable) plus `Summable.of_nonneg_of_le`. Blocked on
+      factorial *notation* (`j!` vs `j !` parse differently from Mathlib
+      source) and cast-lemma names (`Nat.factorial_succ`; no
+      `Nat.cast_factorial_succ`); each fix broke other lines, so the module
+      was removed from the build rather than committed broken. Re-attempt in
+      a fresh session with the file pre-seeded from a working Mathlib idiom
+      (`sum Fac` style) and with `set_option maxHeartbeats` raised.
+- [ ] Tasks 2-5: not started (dependent on Task 1).
