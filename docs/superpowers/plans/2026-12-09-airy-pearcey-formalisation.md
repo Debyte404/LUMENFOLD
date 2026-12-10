@@ -178,3 +178,21 @@
   normalization scalar, and the equality with the cosine integral.
 - [ ] Task 1 (cosine-integral route): PARTIAL as recorded in addendum 1.
 - [ ] Tasks 2-5: not started (dependent on Task 1).
+### Status addendum 4 (2026-12-11, fourth execution pass)
+
+- [x] Task 1 (series route), ODE: **LANDED.** `airyFun_ode` proves
+  `sum_j g''_j(x) = x * airyFun x` where `g''_j` is the second-derivative
+  series term; with `airyFun_hasDeriv` this is the ODE `y'' = x*y` in
+  second-derivative form. Supporting lemmas: `airyDerivTerm_hasDerivAt`
+  (per-term), `airySecondTerm_abs_le` (majorant
+  `(9 max(B^3,1))^j/j!` on `|y| <= B`), `airySecondTerm_summable`,
+  `airyFunDeriv_hasDerivAt` (termwise second derivative via
+  `hasDerivAt_tsum_of_isPreconnected`), `airyFunDeriv` (the derivative
+  series). Gate: 33 theorems, LEAN OK, standard axioms only; EVIDENCE §66.
+  Elaboration notes recorded there (`mul_le_mul` argument order,
+  `Nat.two_mul`, `le_div_iff₀`, `rw [hcongr]` for function equalities).
+- [ ] Task 1 (series route), remaining: the normalization scalar
+  (`Ai(0) = 3^{-2/3}/Gamma(2/3)` and the ODE's second solution/scalar
+  relation) and the equality with the cosine integral.
+- [ ] Task 1 (cosine-integral route): PARTIAL as recorded in addendum 1.
+- [ ] Tasks 2-5: not started (dependent on Task 1).

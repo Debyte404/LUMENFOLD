@@ -10,15 +10,19 @@ conditionally convergent (the improper-integral route is in progress in
 `∑' j, c_j x^{3j}` with `c₀ = 1` and `c_{j+1} = c_j / ((3j+3)(3j+2))`. The
 paper's `Ai` is a fixed positive scalar multiple of this function
 (`Ai(0) = 3^{-2/3}/Γ(2/3)`; the band-local flux normalization fixes scale, so
-the shape is what the analysis needs). That scalar, the ODE `y'' = x·y`, and
-the equality with the cosine integral are the remaining steps, recorded in the
-plan.
+the shape is what the analysis needs). That scalar and the equality with the
+cosine integral are the remaining steps, recorded in the plan.
 
 Proved here:
 * the coefficient recursion (`airyCoeff_succ`) and positivity,
 * `airyCoeff_le_inv_factorial_sq`: `c_j ≤ 1/(j!)²`,
 * `airySeries_summable`: absolute convergence at every `x`, by comparison with
-  Mathlib's `Real.summable_pow_div_factorial`.
+  Mathlib's `Real.summable_pow_div_factorial`,
+* termwise differentiation once (`airyFun_hasDeriv`) and twice
+  (`airyFunDeriv_hasDerivAt`) on every bounded interval, with explicit
+  summable majorants,
+* `airyFun_ode`: the series satisfies `y'' = x·y`, by the coefficient
+  recursion and `tsum_eq_zero_add`.
 -/
 
 namespace Caustics
@@ -261,5 +265,186 @@ theorem airyFun_hasDeriv (x : ℝ) :
     hg0
     hmemx
   exact key
+
+
+/-- The second-derivative series term, stated in the exact shape produced by
+the `hasDerivAt_pow` + `const_mul` chain so the per-term derivative is
+definitional. -/
+noncomputable def airySecondTerm (j : ℕ) (y : ℝ) : ℝ :=
+  airyCoeff j * (((3 * j : ℕ) : ℝ) *
+    (((3 * j - 1 : ℕ) : ℝ) * y ^ (((3 * j - 1 : ℕ) - 1 : ℕ))))
+
+lemma airyDerivTerm_hasDerivAt (j : ℕ) (y : ℝ) :
+    HasDerivAt (fun z => airyDerivTerm j z) (airySecondTerm j y) y :=
+  ((hasDerivAt_pow ((3 * j - 1 : ℕ)) y).const_mul ((3 * j : ℕ) : ℝ)).const_mul (airyCoeff j)
+
+lemma airySecondTerm_abs_le (B y : ℝ) (hB : 0 ≤ B) (hy : |y| ≤ B) (j : ℕ) :
+    |airySecondTerm j y| ≤ ((9 * max (B ^ 3) 1) ^ j) / (j ! : ℝ) := by
+  have hJ : (1 : ℝ) ≤ (j ! : ℝ) := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero j)
+  have hpos : (0 : ℝ) < (j ! : ℝ) := by positivity
+  have h3j : ((3 * j : ℕ) : ℝ) ≤ (3 : ℝ) ^ j := by
+    rw [Nat.cast_mul, Nat.cast_ofNat]
+    exact three_mul_le_pow j
+  have h31j : ((3 * j - 1 : ℕ) : ℝ) ≤ (3 : ℝ) ^ j := by
+    have h4 : ((3 * j - 1 : ℕ) : ℝ) ≤ ((3 * j : ℕ) : ℝ) := Nat.cast_le.2 (Nat.sub_le _ _)
+    have h5 : ((3 * j : ℕ) : ℝ) ≤ (3 : ℝ) ^ j := by
+      rw [Nat.cast_mul, Nat.cast_ofNat]
+      exact three_mul_le_pow j
+    exact le_trans h4 h5
+  have hRj : |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ)) ≤ (max (B ^ 3) 1) ^ j := by
+    rcases le_total B 1 with hle | hle
+    · calc |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ)) ≤ (B : ℝ) ^ (((3 * j - 1 : ℕ) - 1 : ℕ)) :=
+          pow_le_pow_left₀ (abs_nonneg _) hy _
+        _ ≤ 1 := pow_le_one₀ hB hle
+        _ ≤ (max (B ^ 3) 1) ^ j := one_le_pow₀ (le_max_right _ _)
+    · calc |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ)) ≤ (B : ℝ) ^ (((3 * j - 1 : ℕ) - 1 : ℕ)) :=
+          pow_le_pow_left₀ (abs_nonneg _) hy _
+        _ ≤ (B : ℝ) ^ (3 * j) := pow_le_pow_right₀ hle (by omega)
+        _ = (B ^ 3) ^ j := by rw [pow_mul]
+        _ ≤ (max (B ^ 3) 1) ^ j := pow_le_pow_left₀ (by positivity) (le_max_left _ _) j
+  have hMpos : (0 : ℝ) ≤ max (B ^ 3) 1 :=
+    le_trans (by norm_num : (0 : ℝ) ≤ 1) (le_max_right (B ^ 3) (1 : ℝ))
+  have h93 : ((3 * j : ℕ) : ℝ) * (((3 * j - 1 : ℕ) : ℝ) * (max (B ^ 3) 1) ^ j)
+      ≤ (9 : ℝ) ^ j * (max (B ^ 3) 1) ^ j := by
+    have hpair : ((3 * j : ℕ) : ℝ) * ((3 * j - 1 : ℕ) : ℝ) ≤ (9 : ℝ) ^ j := by
+      have h9j : (9 : ℝ) ^ j = (3 : ℝ) ^ j * (3 : ℝ) ^ j := by
+        have h9c : (9 : ℝ) = (3 : ℝ) ^ 2 := by norm_num
+        calc (9 : ℝ) ^ j = ((3 : ℝ) ^ 2) ^ j := by rw [h9c]
+          _ = (3 : ℝ) ^ (2 * j) := by rw [pow_mul]
+          _ = (3 : ℝ) ^ (j + j) := by rw [Nat.two_mul]
+          _ = (3 : ℝ) ^ j * (3 : ℝ) ^ j := by rw [pow_add]
+      have hprod := mul_le_mul h3j h31j (Nat.cast_nonneg _)
+        (pow_nonneg (by norm_num : (0 : ℝ) ≤ 3) j)
+      exact le_trans hprod (le_of_eq h9j.symm)
+    calc ((3 * j : ℕ) : ℝ) * (((3 * j - 1 : ℕ) : ℝ) * (max (B ^ 3) 1) ^ j)
+        = ((3 * j : ℕ) : ℝ) * ((3 * j - 1 : ℕ) : ℝ) * (max (B ^ 3) 1) ^ j := by ring
+      _ ≤ (9 : ℝ) ^ j * (max (B ^ 3) 1) ^ j :=
+          mul_le_mul hpair (le_refl _) (pow_nonneg hMpos j)
+            (pow_nonneg (by norm_num : (0 : ℝ) ≤ 9) j)
+  have h1 : airyCoeff j ≤ 1 / (j ! : ℝ) ^ 2 := airyCoeff_le_inv_factorial_sq j
+  have h2 : 1 / (j ! : ℝ) ^ 2 ≤ 1 / (j ! : ℝ) := by
+    have hJ2 : (j ! : ℝ) ≤ (j ! : ℝ) ^ 2 := by nlinarith [hJ]
+    exact one_div_le_one_div_of_le hpos hJ2
+  have h3 : 1 / (j ! : ℝ) ≤ 1 := by
+    field_simp
+    linarith [hJ]
+  have hKj : airyCoeff j * (j ! : ℝ) ≤ 1 := by
+    calc airyCoeff j * (j ! : ℝ)
+        ≤ 1 / (j ! : ℝ) * (j ! : ℝ) := mul_le_mul_of_nonneg_right
+          (le_trans h1 h2) (Nat.cast_nonneg _)
+      _ = 1 := div_mul_cancel₀ (1 : ℝ) hpos.ne'
+  have hPr : ((3 * j : ℕ) : ℝ) * (((3 * j - 1 : ℕ) : ℝ) * |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ)))
+      ≤ (9 : ℝ) ^ j * (max (B ^ 3) 1) ^ j := by
+    calc ((3 * j : ℕ) : ℝ) * (((3 * j - 1 : ℕ) : ℝ) * |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ)))
+        = ((3 * j : ℕ) : ℝ) * ((3 * j - 1 : ℕ) : ℝ) * |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ)) := by
+          ring
+      _ ≤ ((3 * j : ℕ) : ℝ) * ((3 * j - 1 : ℕ) : ℝ) * (max (B ^ 3) 1) ^ j :=
+          mul_le_mul_of_nonneg_left hRj (by positivity)
+      _ = ((3 * j : ℕ) : ℝ) * (((3 * j - 1 : ℕ) : ℝ) * (max (B ^ 3) 1) ^ j) := by ring
+      _ ≤ (9 : ℝ) ^ j * (max (B ^ 3) 1) ^ j := h93
+  have hp3 : (0 : ℝ) ≤ ((3 * j : ℕ) : ℝ) *
+      (((3 * j - 1 : ℕ) : ℝ) * |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ))) := by positivity
+  have hQ0 : (0 : ℝ) ≤ (9 : ℝ) ^ j * (max (B ^ 3) 1) ^ j :=
+    mul_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 9) j) (pow_nonneg hMpos j)
+  unfold airySecondTerm
+  rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (airyCoeff_nonneg j),
+    abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (Nat.cast_nonneg _), abs_pow]
+  calc airyCoeff j * (((3 * j : ℕ) : ℝ) * (((3 * j - 1 : ℕ) : ℝ) * |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ))))
+      ≤ (1 / (j ! : ℝ)) * (((3 * j : ℕ) : ℝ) * (((3 * j - 1 : ℕ) : ℝ) * |y| ^ (((3 * j - 1 : ℕ) - 1 : ℕ)))) :=
+        mul_le_mul_of_nonneg_right (le_trans h1 h2) hp3
+    _ ≤ (1 / (j ! : ℝ)) * ((9 : ℝ) ^ j * (max (B ^ 3) 1) ^ j) :=
+        mul_le_mul_of_nonneg_left hPr (div_nonneg zero_le_one (le_of_lt hpos))
+    _ = ((9 * max (B ^ 3) 1) ^ j) / (j ! : ℝ) := by
+        rw [div_mul_eq_mul_div, one_mul, mul_pow]
+
+/-- The derivative of the Airy series, as an everywhere-convergent series. -/
+noncomputable def airyFunDeriv (x : ℝ) : ℝ := ∑' j : ℕ, airyDerivTerm j x
+
+theorem airySecondTerm_summable (x : ℝ) :
+    Summable (fun j : ℕ => |airySecondTerm j x|) := by
+  have hx : |x| ≤ |x| + 1 := by
+    have h1 : (1 : ℝ) ≤ |x| + 1 := by linarith [abs_nonneg x]
+    linarith
+  refine Summable.of_nonneg_of_le (fun j => abs_nonneg _) ?_
+    (Real.summable_pow_div_factorial ((9 * max ((|x| + 1) ^ 3) 1)))
+  intro j
+  exact airySecondTerm_abs_le (|x| + 1) x (by positivity) hx j
+
+theorem airyFunDeriv_hasDerivAt (x : ℝ) :
+    HasDerivAt airyFunDeriv (∑' j : ℕ, airySecondTerm j x) x := by
+  have hx : |x| ≤ |x| + 1 := by
+    have h1 : (1 : ℝ) ≤ |x| + 1 := by linarith [abs_nonneg x]
+    linarith
+  have hmem0 : (0 : ℝ) ∈ Set.Ioo (-(|x| + 1)) (|x| + 1) := by
+    rw [Set.mem_Ioo]
+    exact ⟨by linarith [abs_nonneg x], by linarith [abs_nonneg x]⟩
+  have hmemx : x ∈ Set.Ioo (-(|x| + 1)) (|x| + 1) := by
+    rw [Set.mem_Ioo]
+    exact ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩
+  have hg0 : Summable (fun n => airyDerivTerm n (0 : ℝ)) := by
+    have hz : ∀ n : ℕ, airyDerivTerm n (0 : ℝ) = 0 := by
+      intro n
+      by_cases hn : n = 0
+      · subst hn
+        simp [airyDerivTerm]
+      · unfold airyDerivTerm
+        have hzp : (0 : ℝ) ^ ((3 * n - 1 : ℕ)) = 0 := zero_pow (by omega)
+        rw [hzp, mul_zero, mul_zero]
+    rw [funext hz]
+    exact summable_zero
+  exact hasDerivAt_tsum_of_isPreconnected
+    (u := fun j => ((9 * max ((|x| + 1) ^ 3) 1) ^ j) / (j ! : ℝ))
+    (t := Set.Ioo (-(|x| + 1)) (|x| + 1)) (y₀ := (0 : ℝ))
+    (g := fun n y => airyDerivTerm n y)
+    (g' := fun n y => airySecondTerm n y)
+    (Real.summable_pow_div_factorial ((9 * max ((|x| + 1) ^ 3) 1)))
+    isOpen_Ioo isPreconnected_Ioo
+    (fun n y _ => airyDerivTerm_hasDerivAt n y)
+    (fun n y hy => by
+      rw [Real.norm_eq_abs]
+      have hy' : |y| ≤ |x| + 1 := by
+        rw [Set.mem_Ioo] at hy
+        exact abs_le.mpr ⟨le_of_lt hy.1, le_of_lt hy.2⟩
+      exact airySecondTerm_abs_le (|x| + 1) _ (by positivity) hy' n)
+    hmem0 hg0 hmemx
+
+/-- **The ODE for the Airy series: `y'' = x·y`**, in first-derivative form.
+The reindexing uses the coefficient recursion: the `(j+1)`-st second-derivative
+term is `c_{j+1}·(3j+3)(3j+2)·x^{3j+1} = c_j·x^{3j+1}`. -/
+theorem airyFun_ode (x : ℝ) : ∑' j : ℕ, airySecondTerm j x = x * airyFun x := by
+  have hrec : ∀ i : ℕ, airySecondTerm (i + 1) x = airyCoeff i * x ^ (3 * i + 1) := by
+    intro i
+    unfold airySecondTerm
+    have hc3 : (((3 * (i + 1) : ℕ)) : ℝ) = ((3 * i + 3) : ℝ) := by
+      push_cast; ring
+    have hc2 : (((3 * (i + 1) - 1 : ℕ)) : ℝ) = ((3 * i + 2) : ℝ) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_one]
+      push_cast; ring
+    have hn1 : (3 * (i + 1) - 1 - 1 : ℕ) = 3 * i + 1 := by omega
+    rw [airyCoeff_succ, hc3, hc2, hn1]
+    field_simp
+  have h0 : airySecondTerm 0 x = 0 := by
+    unfold airySecondTerm
+    simp
+  have habs : Summable (fun j : ℕ => airySecondTerm j x) :=
+    (airySecondTerm_summable x).of_abs
+  have hsum := habs.tsum_eq_zero_add
+  rw [hsum, h0, zero_add]
+  have hcongr : (fun n : ℕ => airySecondTerm (n + 1) x)
+      = (fun n : ℕ => airyCoeff n * x ^ (3 * n + 1)) := by
+    funext n
+    exact hrec n
+  have habs' : Summable (fun j : ℕ => airyCoeff j * x ^ (3 * j)) :=
+    (airySeries_summable x).of_abs
+  rw [hcongr]
+  rw [airyFun]
+  have hpt : (fun n : ℕ => airyCoeff n * x ^ (3 * n + 1))
+      = (fun n : ℕ => x * (airyCoeff n * x ^ (3 * n))) := by
+    funext n
+    rw [pow_succ']
+    ring
+  rw [hpt]
+  rw [Summable.tsum_mul_left x habs']
 
 end Caustics

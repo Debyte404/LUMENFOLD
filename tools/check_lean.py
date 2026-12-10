@@ -53,6 +53,11 @@ THEOREMS = {
     "Caustics.airyCoeff_le_inv_factorial_sq": "Airy solution by power series (c_j <= 1/(j!)^2)",
     "Caustics.airySeries_summable": "Airy solution by power series (absolute convergence)",
     "Caustics.airyFun_hasDeriv": "Airy solution by power series (termwise first derivative)",
+    "Caustics.airyDerivTerm_hasDerivAt": "Airy solution by power series (termwise second derivative, per term)",
+    "Caustics.airySecondTerm_abs_le": "Airy solution by power series (second-derivative majorant)",
+    "Caustics.airySecondTerm_summable": "Airy solution by power series (majorant convergence)",
+    "Caustics.airyFunDeriv_hasDerivAt": "Airy solution by power series (termwise second derivative)",
+    "Caustics.airyFun_ode": "Airy solution by power series (ODE y'' = x y)",
 }
 
 

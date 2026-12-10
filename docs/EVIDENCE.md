@@ -4949,3 +4949,50 @@ results":** Whitney's normal form; the existence and asymptotics of the Airy
 function, its zeros, and the stationary-phase reduction of the pupil integral
 (only its change of variables is checked); Pearcey values; every renderer and
 measurement number.
+
+## 66. Machine-checked Airy series: the ODE y'' = x y, 33 Lean theorems (2026-12-11)
+--------------------------------------------------------------------------------
+
+Plan: `docs/superpowers/plans/2026-12-09-airy-pearcey-formalisation.md`
+(addenda 1-4). The series route to the Airy function is now complete through
+the ODE. `lean/Caustics/AirySeries.lean` defines `airyCoeff` by the recursion
+`c_0 = 1`, `c_{j+1} = c_j / ((3j+3)(3j+2))`, `airyFun x = sum_j c_j x^{3j}`,
+and proves, with no `sorry` and only the standard axioms:
+
+| theorem | statement |
+|---|---|
+| `airyCoeff_succ` | the recursion, as a rewrite lemma |
+| `airyCoeff_le_inv_factorial_sq` | `c_j <= 1/(j!)^2` |
+| `airySeries_summable` | absolute convergence at every `x` |
+| `airyDerivTerm_hasDerivAt` | per-term derivative of the series |
+| `airySecondTerm_abs_le` | `|g''_j(y)| <= (9 max(B^3,1))^j / j!` on `|y| <= B` |
+| `airySecondTerm_summable` | the second-derivative majorant series converges |
+| `airyFunDeriv_hasDerivAt` | termwise second derivative on every bounded interval |
+| `airyFun_hasDeriv` | termwise first derivative (previous pass) |
+| `airyFun_ode` | `sum_j g''_j(x) = x * airyFun x` |
+
+Together with `airyFun_hasDeriv` (which identifies the derivative series with
+`airyFunDeriv`), the two `HasDerivAt` results give the ODE in second-derivative
+form: the derivative of `airyFun` is differentiable with derivative
+`x * airyFun x` at every `x`. No `intervalIntegral` and no improper-integral
+limit enters this route; the termwise differentiation uses Mathlib's
+`hasDerivAt_tsum_of_isPreconnected` with an explicit summable majorant, the
+same device as the first-derivative pass. `tools/check_lean.py` now reports
+33 theorems, all with axioms in `{propext, Classical.choice, Quot.sound}`.
+
+**What this does and does not settle.** It settles the *existence* of an
+entire solution of `y'' = x y` with `y(0) = 1`, `y'(0) = 0`, and its ODE. It
+does not yet identify that solution with the paper's cosine-integral `Ai`: the
+normalisation scalar (`Ai(0) = 3^{-2/3}/Gamma(2/3)`) and the equality with
+`(1/pi) int cos(t^3/3 - X t) dt` remain open, as does the cosine-integral
+convergence (see §65 and plan addendum 1). The paper's appendix statement that
+the Airy function's existence is cited therefore remains true for the paper's
+own definition; the series result is recorded here and in the plan, not yet
+cited in the manuscript.
+
+**Elaboration notes for the next pass.** Four Mathlib idioms cost the session
+and are worth recording: `mul_le_mul`'s side conditions are `(0 <= c) (0 <= b)`
+in that order, not `(0 <= a) (0 <= c)`; `Nat.two_mul` is `2*n = n+n` while
+`Nat.mul_two` is `n*2 = n+n`; `le_div_iff₀` (not `div_le_iff₀`) is the lemma
+for `a <= b/c`; and `tsum_congr` takes the pointwise identity, so a function
+equality rewrites with `rw [h]` directly rather than through `tsum_congr`.
