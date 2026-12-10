@@ -57,13 +57,17 @@ THEOREMS = {
     "Caustics.airySecondTerm_abs_le": "Airy solution by power series (second-derivative majorant)",
     "Caustics.airySecondTerm_summable": "Airy solution by power series (majorant convergence)",
     "Caustics.airyFunDeriv_hasDerivAt": "Airy solution by power series (termwise second derivative)",
-    "Caustics.airyFun_ode": "Airy solution by power series (ODE y'' = x y)",
+    "Caustics.airyFun_ode": "even series solution of y'' = x y (second-derivative series identity)",
+    "Caustics.airyFun_hasDeriv_eq": "even series solution of y'' = x y (derivative series identity)",
+    "Caustics.airyFun_second_deriv": "even series solution of y'' = x y (packaged ODE)",
     "Caustics.airyTail_abs_le": "Ai definition (tail bound 6/T^2)",
     "Caustics.airyIntegral_cauchy": "Ai definition (Cauchy convergence)",
     "Caustics.airyIntegral_tendsto": "Ai definition (improper integral converges)",
     "Caustics.airyLimit_tendsto": "Ai definition (limit of the truncated integral)",
     "Caustics.airyAi_tendsto": "Ai definition (Ai(-X) = (1/pi) integral)",
     "Caustics.airyIntegral_sub_airyLimit_abs_le": "Ai definition (improper tail <= 6/T^2)",
+    "Caustics.airySymmetricIntegral_error_le": "Ai definition (symmetric tail <= 12/T^2)",
+    "Caustics.pupilSinIntegral_zero": "Proposition prop:foldnormal (imaginary part vanishes)",
     "Caustics.pupil_eq_truncated_airy": "Proposition prop:foldnormal (finite-pupil change of variables)",
 }
 
@@ -76,6 +80,8 @@ def lake():
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     fails = []
     r = subprocess.run([lake(), "build"], cwd=LEAN, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
@@ -88,7 +94,7 @@ def main():
         print("lake build: OK")
 
     src = os.path.join(LEAN, "Caustics")
-    bad = re.compile(r"\b(sorry|admit)\b|^\s*axiom\s", re.M)
+    bad = re.compile(r"\b(sorry|admit|axiom)\b", re.M)
     for f in sorted(os.listdir(src)):
         if f.endswith(".lean"):
             text = open(os.path.join(src, f), encoding="utf-8").read()

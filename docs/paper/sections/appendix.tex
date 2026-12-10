@@ -75,14 +75,14 @@ fails if a theorem cited here is missing. It is part of the audit.
 
 \begin{table*}[tbp]
 \centering
-\caption{Machine-checked results, by the paper item they support. In each case
-the Lean theorem proves the stated algebraic, combinatorial or integral step.
-The physical reduction leading to the step is cited, as listed in the text.}
+\caption{Machine-checked results, by the paper claim they support. In each case
+the Lean theorem proves the stated algebraic, analytic or integral step. Where
+a physical modelling step leads to the step, it is cited in the text.}
 \label{tab:lean}
 \small
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.34\textwidth}p{0.62\textwidth}@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.28\textwidth}p{0.68\textwidth}@{}}
 \toprule
-Paper item & Lean theorem \\
+Paper claim & Lean theorem \\
 \midrule
 Lemma~\ref{lem:flux} & \leanref{band_flux_conserved} \\
 clip after Lemma~\ref{lem:flux} & \leanref{clip_breaks_flux} \\
@@ -92,7 +92,9 @@ Corollary~\ref{cor:integrable} & \leanref{band_flux_finite}, \leanref{integral_f
 Lemma~\ref{lem:notl1} & \leanref{averaged_airy_tail}, \leanref{averaged_airy_tail_unbounded} \\
 Corollary~\ref{cor:norm} & \leanref{tail_correspondence} \\
 Lemma~\ref{lem:kdebias} & \leanref{kernel_at_fold} \\
-Proposition~\ref{prop:foldnormal} & \leanref{canonical_phase}, \leanref{canonicalX_at_fringeScale} \\
+Proposition~\ref{prop:foldnormal} (change of variables) & \leanref{canonical_phase}, \leanref{canonicalX_at_fringeScale}, \leanref{pupilSinIntegral_zero}, \leanref{pupil_eq_truncated_airy} \\
+Proposition~\ref{prop:foldnormal} (finite-pupil error) & \leanref{airyIntegral_sub_airyLimit_abs_le}, \leanref{airySymmetricIntegral_error_le} \\
+$\Ai$ definition (integral) & \leanref{airyTail_abs_le}, \leanref{airyIntegral_cauchy}, \leanref{airyAi_tendsto} \\
 Eq.~\eqref{eq:scalelaw} & \leanref{fringeScale_eq} \\
 Corollary~\ref{cor:scaling} & \leanref{fringeScale_ratio} \\
 cusp and fold exponents & \leanref{cusp_amplitude}, \leanref{fold_amplitude} \\
@@ -111,22 +113,31 @@ elementary bounds on $\sin$, $\cos$ and $\tan$. For example
 \leanref{dScene_bounds} proves
 $\SI{6.7744}{\micro\metre} < d(550\,\text{nm}, 0.08115\,\text{m}) <
 \SI{6.7745}{\micro\metre}$, which settles the reported value at
-$6.77\,\mu$m; \leanref{first_zero_bounds} places the first Airy zero between
-\num{15.83} and \num{15.84}\,$\mu$m; \leanref{sunBlur_ratio_bounds} places the
+$6.77\,\mu$m; \leanref{first_zero_bounds} places $2.3381\,d$, with the cited
+zero constant \num{2.3381}, between \num{15.83} and \num{15.84}\,$\mu$m;
+\leanref{sunBlur_ratio_bounds} places the
 solar blur at \num{136}--\num{137} fringe spacings. The inputs
 ($\lambda = 550$\,nm, $c = 0.08115$\,m, $312.5\,\mu$m per pixel, a
 $0.53^\circ$ source, and the blur taken at $0.2$\,m radius, equivalently
-$0.1$\,m diameter) are the scene's stated values.
+$0.1$\,m diameter) are the scene's stated values. The Lean coordinate
+`canonicalX` is the negative of the paper's $X$ in \eqref{eq:canonical}, so
+the checked finite-pupil integral is the paper's $\Ai(-X)$.
 
-\paragraph{What is not machine-checked.} These are cited from the literature and
-used as hypotheses, not proved: Whitney's normal form for the rank-one map;
-the existence and properties of the Airy function, including its asymptotic
-expansion, its zeros (the constant \num{2.3381}) and the stationary-phase
-reduction of the pupil integral to $\Ai$ (only the change of variables is
-checked, \leanref{canonical_phase}); the Pearcey values of the cusp subsection;
-and every numerical statement about the renderer or the measurements. The
-formalisation therefore certifies the paper's mathematics, not its physics
-measurements, and the two are labelled separately throughout.
+\paragraph{What is not machine-checked.} These are cited, assumed or measured,
+not proved: Whitney's normal form for the rank-one map; the identification of
+the Airy function with a power series (the even solution with $y(0)=1$,
+$y'(0)=0$ is checked to solve $y''=xy$, but $\Ai$ is a linear combination of
+it and the odd solution, and the constants $\Ai(0)$, $\Ai'(0)$ are cited); the
+ODE for the cosine integral itself and the identification of the cosine
+integral with that series; the Airy asymptotic expansion and its zeros (the
+constant \num{2.3381}); the stationary-phase step from the finite-pupil
+cosine integral to the standard $\Ai$ (the exact change of variables and the
+one-sided and symmetric tail bounds are checked,
+\leanref{pupil_eq_truncated_airy}, \leanref{airyIntegral_sub_airyLimit_abs_le},
+\leanref{airySymmetricIntegral_error_le}); the Pearcey values of the cusp
+subsection; and every numerical statement about the renderer or the
+measurements. The formalisation certifies the checked algebraic and analytic
+steps, not the cited analysis or the physics measurements.
 
 %-----------------------------------------------------------------------
 \section{The fold normal form}
@@ -150,22 +161,30 @@ higher-order caustics do not factor.
 
 \paragraph{Why the pupil truncation does not matter.} The integral
 \eqref{eq:phase} is stated over $\rho \in [-1,1]$, a finite pupil, while the
-Airy function is an integral over the whole line. The two agree because the
-phase is stationary at $\rho^2 = \dots$ corresponding to $t = \sqrt{X}$, which
-lies inside the pupil for $|X|$ of order unity, and the integrand decays
-exponentially away from the stationary point. The replacement is therefore
-legitimate precisely in the regime where the profile is used, near the fold,
-and would fail far from it, which is the second reason the correction is
+Airy function is an integral over the whole line. The change of variables is
+exact: with $T_p=(kc/2)^{1/3}$ and the paper's
+$X=-x\,k^{2/3}2^{1/3}c^{-1/3}$,
+\begin{equation}
+\int_{-1}^{1}\cos(k\Phi(\rho))\dd\rho
+\;=\; \frac{1}{T_p}\int_{-T_p}^{T_p}\cos\!\Big(\frac{t^3}{3}-Xt\Big)\dd t ,
+\end{equation}
+and the complex exponential has the same real part because $\Phi$ is odd and
+the pupil is symmetric. For $T_p \ge 1+|X|$ each one-sided tail beyond $T_p$
+is at most $6/T_p^2$ by integration by parts (\leanref{airyTail_abs_le},
+\leanref{airyIntegral_sub_airyLimit_abs_le}); the symmetric finite-pupil error
+is at most $12/T_p^2$, or $12/T_p^3$ after the $1/T_p$ normalisation
+(\leanref{airySymmetricIntegral_error_le}). The normal form, not the pupil
+truncation, limits validity far from the fold, which is why the correction is
 applied only inside the band.
 
 \paragraph{The scaling, assembled.} Writing the canonical coordinate from the
-proof of Proposition~\ref{prop:foldnormal} as $X = -x\,k^{2/3}2^{1/3}c^{-1/3}$,
-the transverse distance at which $|X| = 1$ is
+proof of Proposition~\ref{prop:foldnormal} as
+$X = -x\,k^{2/3}2^{1/3}c^{-1/3}$, the transverse distance at which $|X| = 1$ is
 $d = k^{-2/3}2^{-1/3}c^{1/3} = \frac{\lambda^{2/3}c^{1/3}}{2\pi^{2/3}}$,
 which contains $\lambda$ only as $\lambda^{2/3}$. Setting $|X| = 1$ is the
-natural normalisation for a fringe width because it is the position of the
-first Airy zero beyond the peak: the profile has produced its first complete
-oscillation there.
+natural normalisation for a fringe width because it is where the linear and
+cubic phase terms are comparable (the fringe scale); the first Airy zero is at
+$|X| = 2.3381$, i.e.\ at $15.84\,\mu$m.
 
 %-----------------------------------------------------------------------
 \section{Estimators, formally}

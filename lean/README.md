@@ -29,6 +29,18 @@ gitignored. `lake` comes from [elan](https://github.com/leanprover/elan).
 * `Caustics/Constants.lean` — rigorous enclosures for the paper's numbers
   (`d`, first Airy zero, pixel ratio, solar blur and its ratio), from Mathlib's
   rigorous `π` bounds.
+* `Caustics/AiryDef.lean` — the Airy cosine integral: far-range bounds,
+  integration by parts, the one-sided tail bound `6/T²`, the symmetric bound
+  `12/T²`, Cauchy convergence, and `Ai` as `(1/π)` times the limit.
+* `Caustics/AirySeries.lean` — the **even** solution of `y'' = x y`
+  (`y(0)=1`, `y'(0)=0`; not `Ai` itself): coefficient recursion, absolute
+  convergence, termwise first and second derivatives, and the packaged ODE.
+* `Caustics/PupilToAiry.lean` — the finite-pupil reduction of
+  Prop. `prop:foldnormal` to the Airy integral over the scaled pupil, and the
+  vanishing of the imaginary part.
 
-Not formalised, and stated as cited in the paper: Whitney's normal form, the
-Airy/Pearcey analysis itself, and every renderer or measurement number.
+Not formalised, and stated as cited in the paper: Whitney's normal form; the
+identification of `Ai` with the linear combination of the even and odd series
+solutions and the constants `Ai(0)`, `Ai'(0)`; the cosine-integral ODE; the
+Airy asymptotics and its zeros; the stationary-phase step; the Pearcey closed
+form and values; and every renderer or measurement number.

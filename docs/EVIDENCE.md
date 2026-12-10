@@ -5065,3 +5065,73 @@ constant `6` is the one obtained from the IBP estimates; the plan's target
 
 **Gate.** 40 theorems, `LEAN OK`, audit C13 PASS. `lean/Caustics/PupilToAiry.lean`
 is new; `Caustics.AiryDef` gains the improper-tail bound.
+
+## 69. The paper now cites the Airy formalisation (2026-12-11)
+--------------------------------------------------------------------------------
+
+Same plan, addendum 7. The manuscript's Appendix "Machine-checked results"
+carries the Airy results, in the shared body files so both editions inherit
+them:
+
+* `kinematics.tex`, proof of Prop. `prop:foldnormal`: the Ai definition cites
+  its convergence (`airyIntegral_cauchy`, `airyAi_tendsto`); the substitution
+  is stated with the paper's `X = -x k^{2/3}2^{1/3}c^{-1/3}` and
+  `T_p = (kc/2)^{1/3}`; the complex-to-cosine step cites
+  `pupilSinIntegral_zero`; the finite pupil uses the exact change of variables
+  (`pupil_eq_truncated_airy`) and the one-sided and symmetric tail bounds
+  (`airyIntegral_sub_airyLimit_abs_le`, `airySymmetricIntegral_error_le`),
+  giving `U = (2π/T_p) Ai(-X) + ε` with `|ε| ≤ 12/T_p³`.
+* `appendix.tex`, Table `tab:lean`: Airy rows for the Ai integral definition,
+  the Prop. `prop:foldnormal` change of variables, and its finite-pupil error.
+  The "What is not machine-checked" paragraph says exactly what remains cited:
+  the identification of Ai with the series combination (the even solution is
+  checked, not Ai), the cosine-integral ODE, the asymptotics and zeros, the
+  stationary-phase step, and the Pearcey values.
+
+**Round-0 peer review corrections.** The first review round found, and this
+change fixes: (i) the formalised series is the even solution with y(0)=1,
+y'(0)=0, not Ai (Ai is a combination with the odd solution); the docstring,
+table and EVIDENCE wording are corrected; (ii) the paper's `X` sign in
+`eq:canonical` now matches the proof; the peak moves to `X=+1.0188`; (iii) the
+one-sided `6/T²` is no longer presented as the finite-pupil error: the
+symmetric bound `12/T²` / `12/T³` is stated and machine-checked; (iv) the
+complex pupil integral's imaginary part is shown to vanish
+(`pupilSinIntegral_zero`); (v) the stale appendix paragraph claiming
+exponential decay and a first zero at `|X|=1` is replaced by the IBP tail and
+the correct zero `2.3381`.
+
+**Verification.** `check_lean.py`: 44 theorems, 31 cited in the paper, LEAN OK.
+`check_paper.py`: PAPER REFS OK. CGF build: 28 pages, 0 overfull boxes. IEEE
+build: 29 pages, 0 overfull boxes. `check_dual_format.py`: DUAL-FORMAT OK.
+Audit: ACCEPT 14/14. Summaries updated in the same commit: `README.md`,
+`lean/README.md`, `tools/README.md` (44 checked, 31 cited, EVIDENCE 65-69).
+
+## 70. Corrections to the Airy series records (2026-12-11)
+--------------------------------------------------------------------------------
+
+Append-only corrections to §66-67, found by the round-0 peer review. The
+earlier text is left in place; this section supersedes it where they differ.
+
+* The power series in `AirySeries.lean` is the **even** solution of `y''=xy`
+  with `y(0)=1`, `y'(0)=0`; it is **not** Ai, and no scalar multiple of it is
+  Ai. Ai is the linear combination `Ai(0) y_even + Ai'(0) y_odd` with the
+  cited constants `Ai(0)=3^{-2/3}/Γ(2/3)`, `Ai'(0)=-3^{-1/3}/Γ(1/3)`. §66's
+  phrase "the normalisation scalar" and the earlier module docstring's "fixed
+  positive scalar multiple" are wrong; the theorem is about the even solution
+  only. The paper's table no longer calls it an Ai definition, and the
+  appendix now states the combination explicitly.
+* `airyAi` is the paper's Ai itself: `airyAi x = Ai(x)`, so the paper's
+  `Ai(-X)` is `airyAi (-X)`. The earlier docstring "`Ai(-X)` is `airyAi X`"
+  was wrong; `AiryDef.lean` is corrected.
+* The tail bound `6/T²` is one-sided. The symmetric finite-pupil error is
+  `12/T²` (`12/T³` after the `1/T_p` normalisation), now proved as
+  `airySymmetricIntegral_error_le` and used in the paper's Prop.
+  `prop:foldnormal` proof.
+* Plan addendum 5's "pre-registered before proof" is qualified in plan
+  addendum 7: the correction and the proof landed in one commit; the textual
+  order is author-asserted, not git-timestamped.
+* Addendum 5's "No `ContinuousOn.div` goal appeared outside `airyTail_ibp`"
+  is false: `airyTail_abs_le` also uses `ContinuousOn.div` (for `airyU'`).
+* The earlier appendix claims that the Airy integrand "decays exponentially"
+  and that `|X|=1` is the first zero were false; the appendix now cites the
+  polynomial `6/T²` tail and the first zero `2.3381`.

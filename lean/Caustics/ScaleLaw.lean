@@ -7,10 +7,12 @@ Paper: Proposition `prop:foldnormal` (the change of variables only), eq.
 `eq:scalelaw`, Corollary `cor:scaling`, and the fold/cusp exponents of the cusp
 subsection.
 
-The reduction of the pupil integral to the Airy function is cited, not proved.
-What is proved is the algebra that produced (and later corrected) the paper's
-numbers: the canonical substitution turns `k Φ(ρ)` into `t³/3 + X t` exactly
-when `X = x k^{2/3} 2^{1/3} c^{-1/3}`. The resulting scale is
+The exact finite-pupil change of variables is proved in `PupilToAiry.lean`;
+what remains cited is the identification of the infinite integral with the
+standard Airy function. This file proves the algebra that produced (and later
+corrected) the paper's numbers: the canonical substitution turns `k Φ(ρ)` into
+`t³/3 + X t` exactly when `X = x k^{2/3} 2^{1/3} c^{-1/3}` (the paper's `X`
+carries the opposite sign). The resulting scale is
 `d = k^{-2/3} 2^{-1/3} c^{1/3} = λ^{2/3} c^{1/3} / (2 π^{2/3})`.
 -/
 

@@ -3,26 +3,31 @@ import Mathlib
 /-!
 # The Airy solution by power series
 
-Paper: Prop. `prop:foldnormal` uses `Ai`. Its cosine-integral definition is
-conditionally convergent (the improper-integral route is in progress in
-`AiryDef.lean`). This file builds the *series* route: the solution of
-`y'' = x·y` with `y(0) = 1`, `y'(0) = 0` is an entire function given by
-`∑' j, c_j x^{3j}` with `c₀ = 1` and `c_{j+1} = c_j / ((3j+3)(3j+2))`. The
-paper's `Ai` is a fixed positive scalar multiple of this function
-(`Ai(0) = 3^{-2/3}/Γ(2/3)`; the band-local flux normalization fixes scale, so
-the shape is what the analysis needs). That scalar and the equality with the
-cosine integral are the remaining steps, recorded in the plan.
+Paper: Prop. `prop:foldnormal` uses `Ai`. This file builds the *even* solution
+of `y'' = x·y` as a power series: `∑' j, c_j x^{3j}` with `c₀ = 1` and
+`c_{j+1} = c_j / ((3j+3)(3j+2))`, the solution with `y(0) = 1`, `y'(0) = 0`,
+convergent for every real `x`.
+
+**This series is not `Ai`.** The Airy function is the linear combination
+`Ai = Ai(0)·y_even + Ai'(0)·y_odd` of this solution and the odd solution
+(`y(0) = 0`, `y'(0) = 1`), with the standard constants
+`Ai(0) = 3^{-2/3}/Γ(2/3)` and `Ai'(0) = -3^{-1/3}/Γ(1/3)` cited from the
+literature. The odd solution and those constants are not formalised here, and
+the identification of `Ai` with the cosine integral in `AiryDef.lean` is open.
+What the paper's use of `Ai` needs is the differential equation, and that is
+proved here.
 
 Proved here:
 * the coefficient recursion (`airyCoeff_succ`) and positivity,
 * `airyCoeff_le_inv_factorial_sq`: `c_j ≤ 1/(j!)²`,
-* `airySeries_summable`: absolute convergence at every `x`, by comparison with
-  Mathlib's `Real.summable_pow_div_factorial`,
+* `airySeries_summable`: absolute convergence at every real `x`, by comparison
+  with Mathlib's `Real.summable_pow_div_factorial`,
 * termwise differentiation once (`airyFun_hasDeriv`) and twice
   (`airyFunDeriv_hasDerivAt`) on every bounded interval, with explicit
   summable majorants,
-* `airyFun_ode`: the series satisfies `y'' = x·y`, by the coefficient
-  recursion and `tsum_eq_zero_add`.
+* `airyFun_ode`: the second-derivative series identity
+  `∑ g''_j(x) = x·airyFun x`, and the packaged ODE
+  `airyFun_second_deriv : HasDerivAt airyFunDeriv (x·airyFun x) x`.
 -/
 
 namespace Caustics
@@ -409,9 +414,9 @@ theorem airyFunDeriv_hasDerivAt (x : ℝ) :
       exact airySecondTerm_abs_le (|x| + 1) _ (by positivity) hy' n)
     hmem0 hg0 hmemx
 
-/-- **The ODE for the Airy series: `y'' = x·y`**, in first-derivative form.
-The reindexing uses the coefficient recursion: the `(j+1)`-st second-derivative
-term is `c_{j+1}·(3j+3)(3j+2)·x^{3j+1} = c_j·x^{3j+1}`. -/
+/-- **The ODE for the Airy series: `y'' = x·y`**, as the coefficient identity
+`∑ g''_j(x) = x·airyFun x`. The reindexing uses the coefficient recursion: the
+`(j+1)`-st second-derivative term is `c_{j+1}·(3j+3)(3j+2)·x^{3j+1} = c_j·x^{3j+1}`. -/
 theorem airyFun_ode (x : ℝ) : ∑' j : ℕ, airySecondTerm j x = x * airyFun x := by
   have hrec : ∀ i : ℕ, airySecondTerm (i + 1) x = airyCoeff i * x ^ (3 * i + 1) := by
     intro i
@@ -446,5 +451,15 @@ theorem airyFun_ode (x : ℝ) : ∑' j : ℕ, airySecondTerm j x = x * airyFun x
     ring
   rw [hpt]
   rw [Summable.tsum_mul_left x habs']
+
+/-- The derivative series is the derivative of `airyFun`. -/
+theorem airyFun_hasDeriv_eq (x : ℝ) : HasDerivAt airyFun (airyFunDeriv x) x := by
+  simpa [airyFunDeriv] using airyFun_hasDeriv x
+
+/-- **The ODE `y'' = x·y`, packaged.** The derivative series is differentiable
+with derivative `x * airyFun x`; combined with `airyFun_hasDeriv_eq` this is
+`airyFun'' = x·airyFun`. -/
+theorem airyFun_second_deriv (x : ℝ) : HasDerivAt airyFunDeriv (x * airyFun x) x := by
+  simpa [airyFun_ode x] using airyFunDeriv_hasDerivAt x
 
 end Caustics

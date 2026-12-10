@@ -18,8 +18,11 @@ The integral is conditionally convergent, so it is defined as the limit of
   convergence of the truncated integral as `R → ∞`,
 * `airyIntegral_sub_airyLimit_abs_le`: the improper tail beyond `T` is at most
   `6/T²` for `T ≥ 1 + |x|`,
-* `airyLimit` and `airyAi` with their defining limits; the paper's
-  `Ai(-X) = (1/π) ∫₀^∞ cos(t³/3 − X t) dt` is `airyAi X`.
+* `airySymmetricIntegral_error_le`: the symmetric truncated integral is within
+  `12/T²` of twice the limit,
+* `airyLimit` and `airyAi` with their defining limits. `airyAi x` is the
+  standard `Ai(x) = (1/π) ∫₀^∞ cos(t³/3 + x t) dt`, so the paper's `Ai(-X)`
+  is `airyAi (-X)`.
 
 Still open: the ODE `Ai'' = x Ai` for the cosine integral (differentiation
 under the limit) and its identification with the series solution.
@@ -410,9 +413,9 @@ theorem airyLimit_tendsto (x : ℝ) :
     Tendsto (fun R : ℝ => airyIntegral x R) atTop (𝓝 (airyLimit x)) :=
   Classical.choose_spec (airyIntegral_tendsto x)
 
-/-- The Airy function of the paper: `Ai(-X) = (1/π) ∫₀^∞ cos(t³/3 − X t) dt`,
-i.e. `airyAi x` is `(1/π)` times the limit of `∫₀^R cos(t³/3 + x t)`; the
-paper's `Ai(-X)` is `airyAi X`. -/
+/-- The Airy function: `airyAi x = (1/π) ∫₀^∞ cos(t³/3 + x t) dt`, the
+standard `Ai(x)`. The paper writes `Ai(-X) = (1/π) ∫₀^∞ cos(t³/3 − X t) dt`,
+which is `airyAi (-X)`. -/
 noncomputable def airyAi (x : ℝ) : ℝ :=
   (1 / π) * airyLimit x
 
@@ -446,5 +449,51 @@ theorem airyIntegral_sub_airyLimit_abs_le {x T : ℝ} (hT : 1 + |x| ≤ T) :
     rw [hneg, abs_neg]
     exact airyTail_abs_le hT hR
   exact le_of_tendsto hTend hev
+
+/-- **Symmetric tail bound.** For `T ≥ 1 + |x|`, the symmetric truncated
+integral is within `12/T²` of `2 * airyLimit x`; the factor two is the two
+one-sided tails. -/
+theorem airySymmetricIntegral_error_le {x T : ℝ} (hT : 1 + |x| ≤ T) :
+    |(∫ t in -T..T, cos (airyPhase x t)) - 2 * airyLimit x| ≤ 12 / T ^ 2 := by
+  have hcont : Continuous (fun t : ℝ => cos (airyPhase x t)) := by
+    unfold airyPhase
+    exact Real.continuous_cos.comp
+      (((continuous_id.pow 3).div_const 3).add (continuous_const.mul continuous_id))
+  have heven : ∀ t : ℝ, cos (airyPhase x (-t)) = cos (airyPhase x t) := by
+    intro t
+    have h : airyPhase x (-t) = -airyPhase x t := by
+      unfold airyPhase
+      ring
+    rw [h, Real.cos_neg]
+  have hcomp0 : ∫ t in -T..0, cos (airyPhase x (-t)) = ∫ t in 0..T, cos (airyPhase x t) := by
+    have h := intervalIntegral.integral_comp_neg (a := (-T : ℝ)) (b := (0 : ℝ))
+      (f := fun t => cos (airyPhase x t))
+    simpa using h
+  have hcongr : ∫ t in -T..0, cos (airyPhase x (-t))
+      = ∫ t in -T..0, cos (airyPhase x t) := by
+    apply intervalIntegral.integral_congr
+    intro t _
+    exact heven t
+  have hhalf : ∫ t in -T..0, cos (airyPhase x t) = ∫ t in 0..T, cos (airyPhase x t) := by
+    rw [← hcongr]
+    exact hcomp0
+  have htwo : ∫ t in -T..T, cos (airyPhase x t)
+      = 2 * ∫ t in 0..T, cos (airyPhase x t) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+      (a := -T) (b := 0) (c := T) (f := fun t => cos (airyPhase x t))
+      (hcont.intervalIntegrable (-T) 0) (hcont.intervalIntegrable 0 T)]
+    rw [hhalf]
+    ring
+  rw [htwo]
+  have h1' : |(∫ t in 0..T, cos (airyPhase x t)) - airyLimit x| ≤ 6 / T ^ 2 :=
+    airyIntegral_sub_airyLimit_abs_le (x := x) (T := T) hT
+  have hmul : 2 * (∫ t in 0..T, cos (airyPhase x t)) - 2 * airyLimit x
+      = 2 * ((∫ t in 0..T, cos (airyPhase x t)) - airyLimit x) := by ring
+  rw [hmul, abs_mul]
+  have h2 : |(2 : ℝ)| = 2 := by norm_num
+  rw [h2]
+  have h12 : (12 : ℝ) / T ^ 2 = 2 * (6 / T ^ 2) := by ring
+  rw [h12]
+  linarith [h1']
 
 end Caustics

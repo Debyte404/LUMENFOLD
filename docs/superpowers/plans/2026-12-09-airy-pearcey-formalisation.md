@@ -76,6 +76,14 @@
 - Consumes: `Caustics.canonical_phase`, `Caustics.pupilScale` from `ScaleLaw.lean`; `Caustics.airyAi` from Task 1.
 - Produces: `Caustics.pupil_eq_truncated_airy (k c x : ℝ) (hk : 0 < k) (hc : 0 < c) : ∫ ρ in -1..1, cos (k*(c*ρ^3/6 + x*ρ)) = pupilScale k c * ∫ t in -(1/pupilScale k c)..(1/pupilScale k c), cos (t^3/3 + canonicalX k c x * t)`; `Caustics.truncated_airy_tail (X T : ℝ) (hX : 0 < X) (hT : 0 < T) : ‖∫ t in T..∞, cos (t^3/3 + X*t)‖ ≤ 4/(X*T)` (if the provable constant differs, use it and note it in the commit message and EVIDENCE; the 4 is a target, not a claim).
 
+> **SUPERSEDED — see addenda 5 and 7.** The substitution above is inverted
+> relative to the committed `pupilScale`; the proved identity is
+> `∫_{-1}^{1} cos(kΦ) = (1/pupilScale) ∫_{±pupilScale} cos(t³/3+canonicalX·t)`.
+> The tail theorem actually landed as
+> `Caustics.airyIntegral_sub_airyLimit_abs_le` (`6/T²`, one-sided) plus
+> `Caustics.airySymmetricIntegral_error_le` (`12/T²`, symmetric); no
+> `truncated_airy_tail` exists.
+
 - [ ] **Step 1: Write both theorem statements with `sorry` bodies**
 - [ ] **Step 2: Run `lake build`; expected: builds**
 - [ ] **Step 3: Prove the identity by `intervalIntegral.integral_comp_mul_left` with `canonical_phase` rewriting the integrand (mirror the `kernel_at_fold` substitution pattern in `FoldIntegrals.lean`)**
@@ -107,6 +115,11 @@
 - Modify: `tools/check_lean.py` (`THEOREMS` dict: add the 8 new theorems with their paper items)
 - Modify: `docs/paper/sections/kinematics.tex` (Prop. `prop:foldnormal` proof: replace the "finite pupil is immaterial" sentence with the exact identity + tail reference `\leanref{pupil_eq_truncated_airy}`, `\leanref{truncated_airy_tail}`; Ai-first-use sentence cites `\leanref{airyAi_converges}`; asymptotics paragraph cites `\leanref{airyAi_ode}`)
 - Modify: `docs/paper/sections/appendix.tex` (extend Table `tab:lean` with the 8 rows; extend the out-of-scope paragraph: Airy zeros/location, stationary-phase reduction to `Ai`, Pearcey closed form, Whitney — each with one-line reason)
+
+> **SUPERSEDED — see addendum 7.** The actual integration adds Airy rows for
+> the Ai integral definition, the finite-pupil change of variables and its
+> error bound; the series row was removed (the even series is not Ai). The
+> signed/unnormalised details differ from the text above.
 - Modify: `docs/paper/sections/verification.tex` (cusp exponent paragraph: add `\leanref` to the Pearcey convergence theorem for the integral's well-definedness)
 - Modify: `docs/EVIDENCE.md` (append §66: what was proved, the tail constant actually obtained, what stays cited and why)
 - Modify: `tools/README.md` (one line on the three new modules), `docs/README.md` (extend the Lean bullet), `README.md` (extend the Lean paragraph: Airy ODE + pupil identity + Pearcey convergence)
@@ -209,7 +222,9 @@
   identity had already isolated the quotient differentiability, and the
   remaining assembly only needed `abs_sub`, `integral_mono_on`,
   `abs_integral_le_integral_abs`, and an explicit Cauchy ε-N argument.
-  No `ContinuousOn.div` goal appeared outside `airyTail_ibp`.
+  The only quotient-differentiability work was the `ContinuousOn.div` in
+  `airyTail_ibp` and again for `airyU'` in `airyTail_abs_le`; no new
+  R-unfolding goal appeared beyond those.
 - [ ] Task 1 (cosine-integral route), ODE `Ai'' = x Ai`: **OPEN, hard.**
   Differentiating the truncated integral twice does not converge (the
   boundary term `sin φ(R)` has no limit). The route must rewrite
@@ -222,7 +237,8 @@
   (finite-pupil identity; Pearcey convergence; gate/paper); Task 3's tail
   bound can reuse `airyTail_abs_le`'s machinery.
 
-**Task 3 statement correction (pre-registered 2026-12-11, before proof).**
+**Task 3 statement correction (recorded 2026-12-11; see addendum 7 on the
+commit-order caveat).**
 The original plan statement
 `∫_{-1}^{1} cos(k(cρ³/6+xρ)) = pupilScale · ∫_{±1/pupilScale} cos(t³/3+Xt)`
 inverts the substitution relative to the committed `pupilScale = (kc/2)^{1/3}`.
@@ -258,4 +274,45 @@ The constant and hypothesis change are recorded here before the proof.
   not attempted; any stronger near-range bound would need a different estimate.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as recorded in
   addendum 5 (the route is the once-integrated absolutely convergent form).
-- [ ] Task 4 (Pearcey convergence) and Task 5 (gate/paper) not started.
+- [ ] Task 4 (Pearcey convergence) and Task 5 (gate/paper) not started at the
+  time of this addendum; see addendum 7, which records the paper integration
+  that followed.
+### Status addendum 7 (2026-12-11, seventh execution pass: paper integration)
+
+- [x] Task 5 (paper integration): **LANDED (working tree; committed with this
+  addendum).** The shared body files now cite the Airy work:
+  * `kinematics.tex`, Prop. `prop:foldnormal`: Eq. `eq:canonical` has the
+    proof's sign `X = -x k^{2/3}2^{1/3}c^{-1/3}`; the proposition defines
+    `T_p = (kc/2)^{1/3}` and states the regime `|X| <= T_p - 1`; the proof
+    cites `pupilSinIntegral_zero` (imaginary part vanishes),
+    `pupil_eq_truncated_airy` (exact change of variables),
+    `airyIntegral_sub_airyLimit_abs_le` (one-sided `6/T_p²`) and
+    `airySymmetricIntegral_error_le` (symmetric `12/T_p²`), giving
+    `U = (2π/T_p) Ai(-X) + ε`, `|ε| <= 12/T_p³`; the peak is `X = +1.0188`
+    and the oscillation period shrinks away from the fold.
+  * `appendix.tex`, Table `tab:lean`: rows for the Ai integral definition and
+    for Prop. `prop:foldnormal` (change of variables; finite-pupil error);
+    the series row was removed after review because the even series is not
+    Ai. The "What is not machine-checked" paragraph now lists the series/Ai
+    identification (even solution checked, Ai is the combination with the odd
+    solution and cited constants), the cosine-integral ODE, the asymptotics
+    and zeros, the stationary-phase step, the Pearcey values, and the
+    renderer/measurement numbers. The stale "exponential decay" and
+    "`|X|=1` is the first zero" claims were replaced by the IBP tail and
+    `2.3381`; the appendix's "Why the pupil truncation does not matter"
+    paragraph now carries the exact identity and the `12/T_p²` bound.
+- [x] Task 5, gate and records: **LANDED.** `tools/check_lean.py` now checks
+  44 theorems (31 cited in the paper), including the four new ones
+  (`airyFun_hasDeriv_eq`, `airyFun_second_deriv`, `airySymmetricIntegral_error_le`,
+  `pupilSinIntegral_zero`). EVIDENCE §69 records the integration and §70 the
+  corrections to §66-67. README, `lean/README.md` and `tools/README.md` are
+  updated in the same commit.
+- **Pre-registration caveat.** The Task 3 statement correction, the proof and
+  the EVIDENCE record landed in one commit; the textual order (correction
+  before proof) is author-asserted, not git-timestamped. Future
+  pre-registrations should be committed before the proof.
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral. The
+  even solution alone is not Ai.
