@@ -164,3 +164,17 @@
       R-unfolding elaboration). The two routes are complementary: the series
       route is now the primary one.
 - [ ] Tasks 2-5: not started (dependent on Task 1 completion).
+### Status addendum 3 (2026-12-10, third execution pass)
+
+- [x] Task 1 (series route), first derivative: **LANDED.** `airyFun_hasDeriv`
+  proves the power series differentiates termwise on every bounded interval,
+  via Mathlib's `hasDerivAt_tsum_of_isPreconnected` with an explicit
+  summable majorant (`airyDerivMaj`). This session's friction was manual
+  `mul_le_mul` chains (unification picks the wrong split) plus one
+  mis-indented block; fixed by stating every intermediate with explicit
+  association and adding `linear_combination` for the final assembly step.
+- [ ] Task 1 (series route), remaining: the ODE `y'' = x*y` (second
+  termwise derivative + reindexing with `tsum_eq_zero_add`), the
+  normalization scalar, and the equality with the cosine integral.
+- [ ] Task 1 (cosine-integral route): PARTIAL as recorded in addendum 1.
+- [ ] Tasks 2-5: not started (dependent on Task 1).

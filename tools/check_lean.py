@@ -52,6 +52,7 @@ THEOREMS = {
     "Caustics.airyCoeff_succ": "Airy solution by power series (recursion)",
     "Caustics.airyCoeff_le_inv_factorial_sq": "Airy solution by power series (c_j <= 1/(j!)^2)",
     "Caustics.airySeries_summable": "Airy solution by power series (absolute convergence)",
+    "Caustics.airyFun_hasDeriv": "Airy solution by power series (termwise first derivative)",
 }
 
 
