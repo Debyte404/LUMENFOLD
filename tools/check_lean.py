@@ -58,6 +58,11 @@ THEOREMS = {
     "Caustics.airySecondTerm_summable": "Airy solution by power series (majorant convergence)",
     "Caustics.airyFunDeriv_hasDerivAt": "Airy solution by power series (termwise second derivative)",
     "Caustics.airyFun_ode": "Airy solution by power series (ODE y'' = x y)",
+    "Caustics.airyTail_abs_le": "Ai definition (tail bound 6/T^2)",
+    "Caustics.airyIntegral_cauchy": "Ai definition (Cauchy convergence)",
+    "Caustics.airyIntegral_tendsto": "Ai definition (improper integral converges)",
+    "Caustics.airyLimit_tendsto": "Ai definition (limit of the truncated integral)",
+    "Caustics.airyAi_tendsto": "Ai definition (Ai(-X) = (1/pi) integral)",
 }
 
 

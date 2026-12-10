@@ -7,10 +7,20 @@ Paper: Prop. `prop:foldnormal` and the definition of `Ai` used there,
 `Ai(-X) = (1/π) ∫₀^∞ cos(t³/3 − X t) dt`.
 
 The integral is conditionally convergent, so it is defined as the limit of
-`∫₀^R` as `R → ∞`; the convergence proof (one integration by parts against the
-cubic phase, then a Cauchy argument) is in progress. This file currently holds
-the definitions, the derivative lemmas, the integration-by-parts identity for
-the tail, and the power integral it needs.
+`∫₀^R` as `R → ∞`. Proved here:
+
+* the phase derivatives and the bounds `|1/φ'| ≤ 2/t²`, `|φ''/(φ')²| ≤ 8/t³`
+  and `|sin φ| ≤ 1` on the far range `t ≥ 1 + |x|`,
+* `airyTail_ibp`: one integration by parts against the cubic phase,
+* `airyInvCube_integral`: `∫_T^R 8/t³ = 4/T² − 4/R²`,
+* `airyTail_abs_le`: the tail bound `|∫_T^R cos φ| ≤ 6/T²`,
+* `airyIntegral_cauchy` and `airyIntegral_tendsto`: the Cauchy property and
+  convergence of the truncated integral as `R → ∞`,
+* `airyLimit` and `airyAi` with their defining limits; the paper's
+  `Ai(-X) = (1/π) ∫₀^∞ cos(t³/3 − X t) dt` is `airyAi X`.
+
+Still open: the ODE `Ai'' = x Ai` for the cosine integral (differentiation
+under the limit) and its identification with the series solution.
 -/
 
 namespace Caustics
@@ -236,5 +246,178 @@ theorem airyInvCube_integral {T R : ℝ} (hT : 0 < T) (hTR : T ≤ R) :
           inv_eq_one_div, ← Real.rpow_natCast]
         field_simp
         ring
+
+/-- **Tail bound.** On the far range `T ≥ 1 + |x|`, the tail of the Airy
+integral is `O(1/T²)`: `|∫_T^R cos φ| ≤ 6/T²`. -/
+theorem airyTail_abs_le {x T R : ℝ} (hT : 1 + |x| ≤ T) (hTR : T ≤ R) :
+    |airyTail x T R| ≤ 6 / T ^ 2 := by
+  have hTpos : (0 : ℝ) < T := by
+    have h1 : (0 : ℝ) < 1 + |x| := by positivity
+    exact lt_of_lt_of_le h1 hT
+  have hR : 1 + |x| ≤ R := le_trans hT hTR
+  have hRpos : (0 : ℝ) < R := lt_of_lt_of_le hTpos hTR
+  have hcontPhase : Continuous (fun t : ℝ => airyPhase x t) := by
+    unfold airyPhase
+    exact ((continuous_id.pow 3).div_const 3).add (continuous_const.mul continuous_id)
+  have hcontV : Continuous (fun t : ℝ => airyV x t) := by
+    unfold airyV
+    exact Real.continuous_sin.comp hcontPhase
+  have hcontU' : ContinuousOn (fun t => airyU' x t) (Set.uIcc T R) := by
+    have hd : ContinuousOn (fun t : ℝ => airyPhaseDeriv x t) (Set.uIcc T R) := by
+      unfold airyPhaseDeriv
+      exact ((continuous_id.pow 2).add continuous_const).continuousOn
+    have hnz : ∀ t ∈ Set.uIcc T R, (airyPhaseDeriv x t) ^ 2 ≠ 0 := by
+      intro t ht
+      rw [Set.uIcc_of_le hTR] at ht
+      exact pow_ne_zero 2 (airyPhaseDeriv_pos (le_trans hT ht.1)).ne'
+    have hnum : Continuous (fun t : ℝ => -((2 : ℝ) * t)) := by continuity
+    simp only [airyU']
+    exact ContinuousOn.div hnum.continuousOn (hd.pow 2) hnz
+  have hintAbs : IntervalIntegrable (fun t => |airyU' x t * airyV x t|) volume T R := by
+    apply ContinuousOn.intervalIntegrable
+    exact (hcontU'.mul hcontV.continuousOn).abs
+  have hintInv : IntervalIntegrable (fun t : ℝ => 8 / t ^ 3) volume T R := by
+    apply ContinuousOn.intervalIntegrable
+    have hd : ContinuousOn (fun t : ℝ => t ^ 3) (Set.uIcc T R) :=
+      (continuous_id.pow 3).continuousOn
+    have hnz : ∀ t ∈ Set.uIcc T R, t ^ 3 ≠ 0 := by
+      intro t ht
+      rw [Set.uIcc_of_le hTR] at ht
+      exact pow_ne_zero 3 (ne_of_gt (lt_of_lt_of_le hTpos ht.1))
+    exact ContinuousOn.div continuousOn_const hd hnz
+  have hle : ∀ t ∈ Set.Icc T R, |airyU' x t * airyV x t| ≤ 8 / t ^ 3 := by
+    intro t ht
+    have ht1 : 1 + |x| ≤ t := le_trans hT ht.1
+    have htpos : (0 : ℝ) < t := lt_of_lt_of_le hTpos ht.1
+    rw [abs_mul]
+    calc |airyU' x t| * |airyV x t| ≤ (8 / t ^ 3) * 1 := by
+          apply mul_le_mul (airyU'_abs_le ht1) (airyV_abs_le x t) (abs_nonneg _)
+          exact div_nonneg (by norm_num) (pow_nonneg (le_of_lt htpos) 3)
+      _ = 8 / t ^ 3 := mul_one _
+  have hIntLe : ∫ t in T..R, |airyU' x t * airyV x t| ≤ ∫ t in T..R, 8 / t ^ 3 :=
+    intervalIntegral.integral_mono_on hTR hintAbs hintInv hle
+  have hC : |∫ t in T..R, airyU' x t * airyV x t| ≤ 4 / T ^ 2 - 4 / R ^ 2 := by
+    calc |∫ t in T..R, airyU' x t * airyV x t|
+        ≤ ∫ t in T..R, |airyU' x t * airyV x t| :=
+          intervalIntegral.abs_integral_le_integral_abs hTR
+      _ ≤ ∫ t in T..R, 8 / t ^ 3 := hIntLe
+      _ = 4 / T ^ 2 - 4 / R ^ 2 := airyInvCube_integral hTpos hTR
+  have hA : |airyU x R * airyV x R| ≤ 2 / R ^ 2 := by
+    rw [abs_mul]
+    calc |airyU x R| * |airyV x R| ≤ (2 / R ^ 2) * 1 := by
+          apply mul_le_mul (airyU_abs_le hR) (airyV_abs_le x R) (abs_nonneg _)
+          exact div_nonneg (by norm_num) (pow_nonneg (le_of_lt hRpos) 2)
+      _ = 2 / R ^ 2 := mul_one _
+  have hB : |airyU x T * airyV x T| ≤ 2 / T ^ 2 := by
+    rw [abs_mul]
+    calc |airyU x T| * |airyV x T| ≤ (2 / T ^ 2) * 1 := by
+          apply mul_le_mul (airyU_abs_le hT) (airyV_abs_le x T) (abs_nonneg _)
+          exact div_nonneg (by norm_num) (pow_nonneg (le_of_lt hTpos) 2)
+      _ = 2 / T ^ 2 := mul_one _
+  rw [airyTail_ibp hT hTR]
+  have h1 : |airyU x R * airyV x R - airyU x T * airyV x T
+        - ∫ t in T..R, airyU' x t * airyV x t|
+      ≤ |airyU x R * airyV x R - airyU x T * airyV x T|
+        + |∫ t in T..R, airyU' x t * airyV x t| := by
+    simpa using abs_sub (airyU x R * airyV x R - airyU x T * airyV x T)
+      (∫ t in T..R, airyU' x t * airyV x t)
+  have h2 : |airyU x R * airyV x R - airyU x T * airyV x T|
+      ≤ |airyU x R * airyV x R| + |airyU x T * airyV x T| :=
+    abs_sub _ _
+  calc |airyU x R * airyV x R - airyU x T * airyV x T
+        - ∫ t in T..R, airyU' x t * airyV x t|
+      ≤ |airyU x R * airyV x R - airyU x T * airyV x T|
+        + |∫ t in T..R, airyU' x t * airyV x t| := h1
+    _ ≤ (|airyU x R * airyV x R| + |airyU x T * airyV x T|)
+        + |∫ t in T..R, airyU' x t * airyV x t| := by linarith
+    _ ≤ (2 / R ^ 2 + 2 / T ^ 2) + (4 / T ^ 2 - 4 / R ^ 2) := by linarith
+    _ ≤ 6 / T ^ 2 := by
+        have h2R : (0 : ℝ) ≤ 2 / R ^ 2 := by positivity
+        have hsplit : (2 : ℝ) / R ^ 2 - 4 / R ^ 2 = -(2 / R ^ 2) := by ring
+        have hsum : (2 : ℝ) / T ^ 2 + 4 / T ^ 2 = 6 / T ^ 2 := by ring
+        linarith
+
+/-- **Cauchy property.** The truncated Airy integral is Cauchy as `R → ∞`. -/
+theorem airyIntegral_cauchy (x : ℝ) :
+    CauchySeq (fun R : ℝ => airyIntegral x R) := by
+  rw [Metric.cauchySeq_iff]
+  intro ε hε
+  have hε0 : (0 : ℝ) < ε := hε
+  have h6ε : (0 : ℝ) < 6 / ε := by positivity
+  obtain ⟨N, hN⟩ := exists_nat_gt (max (1 + |x|) (Real.sqrt (6 / ε)))
+  have hN1 : 1 + |x| ≤ (N : ℝ) := le_of_lt (lt_of_le_of_lt (le_max_left _ _) hN)
+  have hNs : Real.sqrt (6 / ε) < (N : ℝ) := lt_of_le_of_lt (le_max_right _ _) hN
+  have hNpos : (0 : ℝ) < (N : ℝ) :=
+    lt_of_lt_of_le (by positivity : (0 : ℝ) < 1 + |x|) hN1
+  have hsq : 6 / ε < (N : ℝ) ^ 2 := by
+    have h1 := Real.sq_sqrt (le_of_lt h6ε)
+    have h2 : (0 : ℝ) ≤ Real.sqrt (6 / ε) := Real.sqrt_nonneg _
+    nlinarith [hNs, h1, h2, hNpos]
+  have hsmall : 6 / (N : ℝ) ^ 2 < ε := by
+    rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (N : ℝ) ^ 2)]
+    have h := mul_lt_mul_of_pos_left hsq hε0
+    have h6 : ε * (6 / ε) = 6 := by field_simp
+    rwa [h6] at h
+  have hcontPhase : Continuous (fun t : ℝ => Real.cos (airyPhase x t)) := by
+    unfold airyPhase
+    exact Real.continuous_cos.comp
+      (((continuous_id.pow 3).div_const 3).add (continuous_const.mul continuous_id))
+  refine ⟨(N : ℝ), fun m hm n hn => ?_⟩
+  have hm1 : 1 + |x| ≤ m := le_trans hN1 hm
+  have hn1 : 1 + |x| ≤ n := le_trans hN1 hn
+  have hm2 : 6 / m ^ 2 ≤ 6 / (N : ℝ) ^ 2 := by
+    have hsq' : (N : ℝ) ^ 2 ≤ m ^ 2 := by nlinarith [hNpos, hm]
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) hsq'
+  have hn2 : 6 / n ^ 2 ≤ 6 / (N : ℝ) ^ 2 := by
+    have hsq' : (N : ℝ) ^ 2 ≤ n ^ 2 := by nlinarith [hNpos, hn]
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) hsq'
+  rcases le_total m n with hmn | hnm
+  · have hΔ : airyIntegral x n - airyIntegral x m = airyTail x m n := by
+      unfold airyIntegral airyTail
+      exact intervalIntegral.integral_interval_sub_left (b := n) (c := m)
+        (hcontPhase.intervalIntegrable 0 n) (hcontPhase.intervalIntegrable 0 m)
+    have hd : dist (airyIntegral x m) (airyIntegral x n) = |airyTail x m n| := by
+      rw [Real.dist_eq]
+      have hneg : airyIntegral x m - airyIntegral x n = -airyTail x m n := by linarith
+      rw [hneg, abs_neg]
+    calc dist (airyIntegral x m) (airyIntegral x n) = |airyTail x m n| := hd
+      _ ≤ 6 / m ^ 2 := airyTail_abs_le hm1 hmn
+      _ ≤ 6 / (N : ℝ) ^ 2 := hm2
+      _ < ε := hsmall
+  · have hΔ : airyIntegral x m - airyIntegral x n = airyTail x n m := by
+      unfold airyIntegral airyTail
+      exact intervalIntegral.integral_interval_sub_left (b := m) (c := n)
+        (hcontPhase.intervalIntegrable 0 m) (hcontPhase.intervalIntegrable 0 n)
+    calc dist (airyIntegral x m) (airyIntegral x n) = |airyTail x n m| := by
+          rw [Real.dist_eq, hΔ]
+      _ ≤ 6 / n ^ 2 := airyTail_abs_le hn1 hnm
+      _ ≤ 6 / (N : ℝ) ^ 2 := hn2
+      _ < ε := hsmall
+
+/-- The truncated Airy integral converges as `R → ∞`. -/
+theorem airyIntegral_tendsto (x : ℝ) :
+    ∃ v : ℝ, Tendsto (fun R : ℝ => airyIntegral x R) atTop (𝓝 v) :=
+  cauchySeq_tendsto_of_complete (airyIntegral_cauchy x)
+
+/-- The limit of the truncated Airy integral. -/
+noncomputable def airyLimit (x : ℝ) : ℝ :=
+  Classical.choose (airyIntegral_tendsto x)
+
+/-- The defining limit of `airyLimit`. -/
+theorem airyLimit_tendsto (x : ℝ) :
+    Tendsto (fun R : ℝ => airyIntegral x R) atTop (𝓝 (airyLimit x)) :=
+  Classical.choose_spec (airyIntegral_tendsto x)
+
+/-- The Airy function of the paper: `Ai(-X) = (1/π) ∫₀^∞ cos(t³/3 − X t) dt`,
+i.e. `airyAi x` is `(1/π)` times the limit of `∫₀^R cos(t³/3 + x t)`; the
+paper's `Ai(-X)` is `airyAi X`. -/
+noncomputable def airyAi (x : ℝ) : ℝ :=
+  (1 / π) * airyLimit x
+
+/-- `airyAi` is the limit of the normalised truncated integral. -/
+theorem airyAi_tendsto (x : ℝ) :
+    Tendsto (fun R : ℝ => (1 / π) * airyIntegral x R) atTop (𝓝 (airyAi x)) := by
+  unfold airyAi
+  exact tendsto_const_nhds.mul (airyLimit_tendsto x)
 
 end Caustics

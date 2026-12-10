@@ -4996,3 +4996,45 @@ in that order, not `(0 <= a) (0 <= c)`; `Nat.two_mul` is `2*n = n+n` while
 `Nat.mul_two` is `n*2 = n+n`; `le_div_iff₀` (not `div_le_iff₀`) is the lemma
 for `a <= b/c`; and `tsum_congr` takes the pointwise identity, so a function
 equality rewrites with `rw [h]` directly rather than through `tsum_congr`.
+
+## 67. Machine-checked Airy cosine integral: convergence and the definition of Ai (2026-12-11)
+--------------------------------------------------------------------------------
+
+Same plan, addendum 5. The plan's original Task 1 deliverable
+(`airyAi_converges`) is now landed on the cosine-integral route itself, not
+only by the series substitute. `lean/Caustics/AiryDef.lean` proves, with no
+`sorry` and standard axioms only:
+
+| theorem | statement |
+|---|---|
+| `airyTail_abs_le` | `|∫_T^R cos(t^3/3 + x t) dt| <= 6/T^2` for `T >= 1 + |x|` |
+| `airyIntegral_cauchy` | the truncated integral is Cauchy as `R -> infinity` |
+| `airyIntegral_tendsto` | the truncated integral converges |
+| `airyLimit` / `airyLimit_tendsto` | the limit function and its defining limit |
+| `airyAi` / `airyAi_tendsto` | `Ai(-X) = (1/pi) ∫_0^inf cos(t^3/3 - X t) dt` as a limit |
+
+The proof is the pre-registered route: one integration by parts against the
+cubic phase (`airyTail_ibp`, already landed), the explicit boundary bounds
+(`|1/phi'| <= 2/t^2`, `|phi''/(phi')^2| <= 8/t^3`, `|sin phi| <= 1`), the exact
+power integral `∫_T^R 8/t^3 = 4/T^2 - 4/R^2`, then the tail bound and the
+Cauchy criterion in the complete space `R` (`Metric.cauchySeq_iff` with an
+explicit `N`, `cauchySeq_tendsto_of_complete`). No completeness or
+compactness machinery beyond that; the epsilon argument is explicit.
+
+**Still open on this route:** the ODE `Ai'' = x Ai` for the cosine integral.
+The naive double differentiation of the truncated integral does not converge
+(the boundary term `sin phi(R)` has no limit), so the proof must go through
+the once-integrated, absolutely convergent form
+`F(x) = ∫_0^inf sin(phi) * 2t/(phi')^2 dt` and differentiate *that* twice
+under the integral sign. This is a separate, larger formalisation and is
+recorded in the plan as the next step of Task 1, not attempted here.
+
+**Identification with the series.** The series route (§66) constructs an
+entire solution of `y'' = x y`; the cosine route defines `Ai` and proves its
+integral converges. Identifying the two (and the normalisation scalar
+`Ai(0) = 3^{-2/3}/Gamma(2/3)`) still requires the cosine-integral ODE and is
+recorded as open. The paper's appendix text remains accurate: it says the
+existence/properties of the Airy function are cited, and the two machine-checked
+partial results are recorded here and in the plan, not in the manuscript.
+
+**Gate.** 38 theorems, `LEAN OK`, audit C13 PASS, audit ACCEPT 14/14.

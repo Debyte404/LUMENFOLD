@@ -196,3 +196,28 @@
   relation) and the equality with the cosine integral.
 - [ ] Task 1 (cosine-integral route): PARTIAL as recorded in addendum 1.
 - [ ] Tasks 2-5: not started (dependent on Task 1).
+### Status addendum 5 (2026-12-11, fifth execution pass)
+
+- [x] Task 1 (cosine-integral route), convergence: **LANDED.** The original
+  Task 1 deliverable `airyAi_converges` is now proved on the cosine-integral
+  route: `airyTail_abs_le` (`|∫_T^R cos φ| ≤ 6/T²` for `T ≥ 1+|x|`),
+  `airyIntegral_cauchy` (explicit ε-N via `Metric.cauchySeq_iff`),
+  `airyIntegral_tendsto`, `airyLimit`, and `airyAi` with
+  `airyAi_tendsto` (`Ai(-X) = (1/π)∫₀^∞ cos(t³/3 − Xt)dt` as a limit). Gate:
+  38 theorems, LEAN OK, audit ACCEPT; EVIDENCE §67.
+  The previous "blocked on R-unfolding" note did not reproduce: the IBP
+  identity had already isolated the quotient differentiability, and the
+  remaining assembly only needed `abs_sub`, `integral_mono_on`,
+  `abs_integral_le_integral_abs`, and an explicit Cauchy ε-N argument.
+  No `ContinuousOn.div` goal appeared outside `airyTail_ibp`.
+- [ ] Task 1 (cosine-integral route), ODE `Ai'' = x Ai`: **OPEN, hard.**
+  Differentiating the truncated integral twice does not converge (the
+  boundary term `sin φ(R)` has no limit). The route must rewrite
+  `F(x) = ∫₀^∞ sin φ · 2t/(φ')² dt` (one IBP, absolutely convergent) and
+  differentiate that twice under the integral; this is a larger formalisation
+  and is the next Task 1 step.
+- [ ] Task 1 (series route), remaining: normalisation scalar and equality
+  with the cosine integral (needs the cosine-integral ODE above).
+- [ ] Tasks 3, 4, 5 can proceed independently of the cosine-integral ODE
+  (finite-pupil identity; Pearcey convergence; gate/paper); Task 3's tail
+  bound can reuse `airyTail_abs_le`'s machinery.
