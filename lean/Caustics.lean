@@ -5,3 +5,4 @@ import Caustics.ScaleLaw
 import Caustics.Constants
 import Caustics.AiryDef
 import Caustics.AirySeries
+import Caustics.PupilToAiry

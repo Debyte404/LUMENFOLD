@@ -16,6 +16,8 @@ The integral is conditionally convergent, so it is defined as the limit of
 * `airyTail_abs_le`: the tail bound `|∫_T^R cos φ| ≤ 6/T²`,
 * `airyIntegral_cauchy` and `airyIntegral_tendsto`: the Cauchy property and
   convergence of the truncated integral as `R → ∞`,
+* `airyIntegral_sub_airyLimit_abs_le`: the improper tail beyond `T` is at most
+  `6/T²` for `T ≥ 1 + |x|`,
 * `airyLimit` and `airyAi` with their defining limits; the paper's
   `Ai(-X) = (1/π) ∫₀^∞ cos(t³/3 − X t) dt` is `airyAi X`.
 
@@ -419,5 +421,30 @@ theorem airyAi_tendsto (x : ℝ) :
     Tendsto (fun R : ℝ => (1 / π) * airyIntegral x R) atTop (𝓝 (airyAi x)) := by
   unfold airyAi
   exact tendsto_const_nhds.mul (airyLimit_tendsto x)
+
+/-- **Improper tail bound.** For `T ≥ 1 + |x|`, the truncated integral is
+within `6/T²` of the limit: `|∫₀^T cos φ − airyLimit x| ≤ 6/T²`. -/
+theorem airyIntegral_sub_airyLimit_abs_le {x T : ℝ} (hT : 1 + |x| ≤ T) :
+    |airyIntegral x T - airyLimit x| ≤ 6 / T ^ 2 := by
+  have hTend : Tendsto (fun R : ℝ => |airyIntegral x T - airyIntegral x R|)
+      atTop (𝓝 (|airyIntegral x T - airyLimit x|)) := by
+    have h : Tendsto (fun R : ℝ => airyIntegral x T - airyIntegral x R)
+        atTop (𝓝 (airyIntegral x T - airyLimit x)) :=
+      tendsto_const_nhds.sub (airyLimit_tendsto x)
+    exact (continuous_abs.tendsto _).comp h
+  have hev : ∀ᶠ R in atTop, |airyIntegral x T - airyIntegral x R| ≤ 6 / T ^ 2 := by
+    filter_upwards [eventually_ge_atTop T] with R hR
+    have hcontPhase : Continuous (fun t : ℝ => Real.cos (airyPhase x t)) := by
+      unfold airyPhase
+      exact Real.continuous_cos.comp
+        (((continuous_id.pow 3).div_const 3).add (continuous_const.mul continuous_id))
+    have hΔ : airyIntegral x R - airyIntegral x T = airyTail x T R := by
+      unfold airyIntegral airyTail
+      exact intervalIntegral.integral_interval_sub_left (b := R) (c := T)
+        (hcontPhase.intervalIntegrable 0 R) (hcontPhase.intervalIntegrable 0 T)
+    have hneg : airyIntegral x T - airyIntegral x R = -airyTail x T R := by linarith
+    rw [hneg, abs_neg]
+    exact airyTail_abs_le hT hR
+  exact le_of_tendsto hTend hev
 
 end Caustics

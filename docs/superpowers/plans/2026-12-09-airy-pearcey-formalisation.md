@@ -221,3 +221,41 @@
 - [ ] Tasks 3, 4, 5 can proceed independently of the cosine-integral ODE
   (finite-pupil identity; Pearcey convergence; gate/paper); Task 3's tail
   bound can reuse `airyTail_abs_le`'s machinery.
+
+**Task 3 statement correction (pre-registered 2026-12-11, before proof).**
+The original plan statement
+`∫_{-1}^{1} cos(k(cρ³/6+xρ)) = pupilScale · ∫_{±1/pupilScale} cos(t³/3+Xt)`
+inverts the substitution relative to the committed `pupilScale = (kc/2)^{1/3}`.
+The consistent change of variables is `t = pupilScale · ρ` (the same variable
+that `canonical_phase` uses): the phase becomes `t³/3 + canonicalX·t` and the
+Jacobian contributes `1/pupilScale`, with `t` ranging over
+`[-pupilScale, pupilScale]`. The original version corresponds to
+`t = ρ/pupilScale`, under which the phase is `k²c²t³/12 + ...`, not
+`t³/3 + Xt`. The corrected identity is therefore
+`∫_{-1}^{1} cos(k(cρ³/6+xρ)) dρ
+  = (1/pupilScale) ∫_{-pupilScale}^{pupilScale} cos(t³/3 + canonicalX·t) dt`.
+The Task 3 tail bound is also restated: this formalisation proves the
+improper-tail bound `|airyLimit x − ∫₀^T cos φ| ≤ 6/T²` under the far-range
+hypothesis `T ≥ 1 + |x|` (the regime the paper uses: `|X|` not large,
+`T = pupilScale` large), rather than the plan's `4/(XT)` under `X > 0`, `T > 0`.
+The constant and hypothesis change are recorded here before the proof.
+
+### Status addendum 6 (2026-12-11, sixth execution pass)
+
+- [x] Task 3, finite-pupil identity: **LANDED.**
+  `lean/Caustics/PupilToAiry.lean` proves `pupil_eq_truncated_airy` in the
+  corrected form (see the pre-registration above): with
+  `t = pupilScale·ρ`, the pupil integral equals `1/pupilScale` times the Airy
+  integral over `[-pupilScale, pupilScale]`, via
+  `intervalIntegral.integral_comp_mul_left` and `canonical_phase`.
+  `pupilScale_pos` is added. Module imported in `Caustics.lean`.
+- [x] Task 3, tail bound: **LANDED (restated).**
+  `airyIntegral_sub_airyLimit_abs_le` in `AiryDef.lean`:
+  `|∫₀^T cos φ − airyLimit x| ≤ 6/T²` for `T ≥ 1+|x|`. With the identity, the
+  finite symmetric pupil differs from the infinite Airy integral by at most
+  `12/T²` in the far range. No improper-limit definitions beyond `airyLimit`.
+- [ ] Task 3, remainder: the plan's original `4/(XT)` form is superseded and
+  not attempted; any stronger near-range bound would need a different estimate.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as recorded in
+  addendum 5 (the route is the once-integrated absolutely convergent form).
+- [ ] Task 4 (Pearcey convergence) and Task 5 (gate/paper) not started.

@@ -63,6 +63,8 @@ THEOREMS = {
     "Caustics.airyIntegral_tendsto": "Ai definition (improper integral converges)",
     "Caustics.airyLimit_tendsto": "Ai definition (limit of the truncated integral)",
     "Caustics.airyAi_tendsto": "Ai definition (Ai(-X) = (1/pi) integral)",
+    "Caustics.airyIntegral_sub_airyLimit_abs_le": "Ai definition (improper tail <= 6/T^2)",
+    "Caustics.pupil_eq_truncated_airy": "Proposition prop:foldnormal (finite-pupil change of variables)",
 }
 
 

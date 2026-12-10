@@ -5038,3 +5038,30 @@ existence/properties of the Airy function are cited, and the two machine-checked
 partial results are recorded here and in the plan, not in the manuscript.
 
 **Gate.** 38 theorems, `LEAN OK`, audit C13 PASS, audit ACCEPT 14/14.
+
+## 68. Machine-checked finite-pupil reduction and improper Airy tail (2026-12-11)
+--------------------------------------------------------------------------------
+
+Same plan, addenda 5-6. Two more results, both with no `sorry` and standard
+axioms only:
+
+| theorem | statement |
+|---|---|
+| `pupil_eq_truncated_airy` | `∫_{-1}^{1} cos(k(cρ³/6+xρ)) dρ = (1/pupilScale) ∫_{-pupilScale}^{pupilScale} cos(t³/3 + canonicalX·t) dt` |
+| `airyIntegral_sub_airyLimit_abs_le` | `|∫₀^T cos φ − airyLimit x| ≤ 6/T²` for `T ≥ 1+|x|` |
+
+The first is Proposition `prop:foldnormal`'s change of variables, exact:
+`t = pupilScale·ρ`, the phase is `canonical_phase`, and the Jacobian is
+`1/pupilScale`. **The plan's original statement was wrong** (it had the
+substitution inverted: `t = ρ/pupilScale` gives `k²c²t³/12 + ...`, not
+`t³/3 + Xt`); the correction was pre-registered in the plan before the proof
+and is recorded there. This is the kind of error the formalisation is for.
+
+The second is the quantitative form of "the finite pupil is immaterial": for
+`T = pupilScale` in the far range, the truncated symmetric pupil integral
+differs from the infinite Airy integral by at most `12/T²` (two tails). The
+constant `6` is the one obtained from the IBP estimates; the plan's target
+`4/(XT)` under different hypotheses is superseded, as recorded in the plan.
+
+**Gate.** 40 theorems, `LEAN OK`, audit C13 PASS. `lean/Caustics/PupilToAiry.lean`
+is new; `Caustics.AiryDef` gains the improper-tail bound.
