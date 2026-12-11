@@ -55,6 +55,10 @@ def main():
                 got = float((base * shape).sum())
                 k = (want / got) if got > 0 else 0.0
                 ch[band] = np.minimum(base * shape * k, cap * 1.35)
+            # Pass 4 of Algorithm 1: the display ceiling is global in the
+            # benchmark bake (src/app/showcase_main.cpp).  The band-local
+            # cap above is the per-channel pass the code also applies.
+            ch = np.minimum(ch, cap * 1.35)
             rgb[..., c] = ch
         return fold, rgb
 

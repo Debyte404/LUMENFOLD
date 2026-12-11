@@ -126,8 +126,9 @@ k^{*} \;=\;
 
 \begin{lemma}[Band-local flux is conserved]
 \label{lem:flux}
-With $I_i = \min(\bar G_i,\kappa)\,b(s_i)\,k^{*}$ for $i \in B_w$ and no ceiling
-applied, the corrected band carries exactly the geometric band's flux:
+With $I_i = \min(\bar G_i,\kappa)\,b(s_i)\,k^{*}$ for $i \in B_w$ and no
+$1.35\kappa$ display clip applied, the corrected band carries exactly the
+geometric band's flux:
 $\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$.
 \end{lemma}
 
@@ -146,9 +147,15 @@ chain does not fit a single column measure,
 Machine-checked as \leanref{band_flux_conserved}.
 \end{proof}
 
-The display ceiling in the actual construction is applied globally: after the
+The display ceiling in the benchmark bake
+(\texttt{src/app/showcase\_main.cpp}) is applied globally: after the
 per-channel loop, $I_i \gets \min(I_i,\,1.35\kappa)$ for every receiver pixel.
-Within $B_w$ it can
+The legacy library baker \texttt{caust::bake} (\texttt{src/render/caustic.cpp})
+and the Python parity reference \texttt{correct\_bandlocal} apply the same cap
+only inside $B_w$; the quantitative field results reported here use the
+benchmark bake, while the parity check in Section~\ref{sec:verify-parity}
+compares the band-only library path.
+Within $B_w$ the global cap can
 clip the brightest band pixels and breaks the exact equality of
 Lemma~\ref{lem:flux} (a one-pixel instance at $\kappa = 6$ is machine-checked as
 \leanref{clip_breaks_flux}). We state the lemma for the unclipped case and report the clip's extent in Section~\ref{sec:verify-energy}. We do not claim an exactness the implementation does not have.
@@ -163,12 +170,12 @@ difference between a bounded field and an unbounded one.
 
 \begin{remark}[The ratio is not evidence]
 \label{rem:circular}
-Equation~\eqref{eq:kstar} divides the measured band flux by the measured band
-flux by construction, so quoting $k^{*}$ as evidence of energy conservation is
-circular. It is a bookkeeping step; no measurement is involved. The non-circular
-statement is the throughput audit of Section~\ref{sec:verify-energy}, which
-follows the light through every interface with the Fresnel weights of
-\eqref{eq:fresnel}.
+Equation~\eqref{eq:kstar} is defined so that the output band sum equals the
+input band sum by construction, so quoting $k^{*}$ as evidence of energy
+conservation is circular. It is a bookkeeping step; no measurement is involved.
+The non-circular statement is the throughput audit of
+Section~\ref{sec:verify-energy}, which follows the light through every interface
+with the Fresnel weights of \eqref{eq:fresnel}.
 \end{remark}
 
 \subsection{The algorithm}
@@ -206,6 +213,7 @@ evaluating surface cells in a single cache-local sweep.
 \State $s \gets$ Euclidean distance transform of $B$
 \Statex
 \Statex \textbf{Pass 3 --- per-channel Airy replacement}
+\State $I \gets G$ \Comment{outside $B_w$ the geometric field is kept}
 \ForAll{channels $c \in \{R,G,B\}$}
     \State $w_c \gets w_{\text{ref}}\,(\lambda_c/550\,\text{nm})^{2/3}$
           \Comment{Corollary~\ref{cor:scaling}}
@@ -215,7 +223,7 @@ evaluating surface cells in a single cache-local sweep.
     \State $\bar G \gets$ spatially smoothed $G$; \quad
            $k^{*} \gets$ ratio \eqref{eq:kstar} on $B_w$
     \ForAll{$i \in B_w$}
-        \State $I_i \gets \min\big(\min(\bar G_i,\kappa)\,b(s_i)\,k^{*},\;1.35\kappa\big)$
+        \State $I_i \gets \min(\bar G_i,\kappa)\,b(s_i)\,k^{*}$
     \EndFor
 \EndFor
 \Statex
@@ -287,7 +295,8 @@ measures the sensitivity to each; it does not assert a value.
       this scene is $d \approx 6.8\,\mu\text{m}$ (Section~\ref{sec:scaling});
       for visibility and raster demonstration an operational scale may be specified,
       while physical evaluations retain the uninflated value.
-\item \textbf{Ceiling $\kappa$.} Bounds the field. It interacts with
+\item \textbf{Ceiling $\kappa$.} The base formula caps the smoothed field at
+      $\kappa$; the display bound is $1.35\kappa$. It interacts with
       Lemma~\ref{lem:flux} as described, and the audit of
       Section~\ref{sec:verify-energy} quantifies the interaction.
 \end{itemize}

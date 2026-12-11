@@ -39,7 +39,8 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
 | field vs independent geometric trace | **r = 0.917** at 40 mm; 0.721 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
 | coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
-| Airy profile | **8.118e-03** of peak | `scipy.special.airy` | 14.1 |
+| Airy header table `kAiryLUT` | **7.699e-08** of peak; first local minimum 1.800e-6 at u=2.3371 | `scipy.special.airy` | 14.1, 77 |
+| showcase runtime amplitude | **8.118e-03** amplitude; **1.576e-02** squared intensity | `scipy.special.airy` | 14.1, 77 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
@@ -57,7 +58,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "both caustics peak at the same level" | both images clipped at 255 | withdrawn as vacuous |
 | "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 96.41% (14.5b) |
 | "1.65x more accurate than Monte Carlo" | self-referenced target | 0.917 / 0.721 against the brute-force trace |
-| fringe scale 123 um / 12.2x | dimensionally mismatched normal form | canonical **6.8 um**, first zero 15.8 um (Eq. 14) |
+| fringe scale 123 um / 12.2x | dimensionally mismatched normal form | physical scene scale **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (61) |
 | "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.3% vs 33.9% (ours 1.62% after ties; 61) |
@@ -70,11 +71,14 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "5w_c is where the profile reaches the 0.15 floor" | the LUT at u=5 is 0.43 (b≈0.52); the floor is at the Airy zeros (first 2.338) | 5w_c is a support choice; the floor keeps the zeros nonzero (74, 75) |
 | "all three ripple rows use the 0.123 mm Airy width" | Cycles/SPPM are geometric references | our row only; the reference rows have no Airy width (74, 75) |
 | analytic Ai^2 control 0.669 labelled "0.4% below" | it is 0.4% above 2/3 | control +0.4%, finite-pupil shift about -2.6%, net -2.2% (74, 75) |
+| "shipped intensity table matches Ai^2 to 1.6e-6" | 1.8e-6 is the first-minimum value; the max error is 7.7e-8 | kAiryLUT 7.699e-8; squared runtime amplitude 1.576e-2 (77) |
+| "ceiling 4x-8x leaves the field unaltered (RMSE 0.0000)" | the sensitivity tool capped only in the band; the global cap binds at 4x | 4x: peak 5.400, RMSE 0.0344; 6x-8x unaltered (77) |
+| "8.5% loss is four-interface Fresnel" | it is the two air-glass interfaces | two air-glass 8.5%; four-interface transmission 90.7% (loss 9.3%) (77) |
 
 ### 0.3 The limits that remain
 
 * **A saturated core at 1024^2.** 2.2% of the receiver sits at the 1.35-kappa
-  ceiling and holds 65% of the field's power. The half-power area is 1.50x the
+  ceiling and holds 65% of the green channel's power. The half-power area is 1.50x the
   brute-force trace's, while the 80%-power area is 0.89x. The plateau comes from
   the ceiling plus the band rescale, not from the Airy profile, and is absent at
   4096^2 (61).
@@ -5468,3 +5472,71 @@ place energy is removed in the shipped clipped field (§75/§76).
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261211T041945Z.md`, gitignored).
+
+## 77. Round-7 corrections: global sensitivity ceiling, two Airy tables, decimal grouping, bake path (2026-12-11)
+--------------------------------------------------------------------------------
+
+The eighth review round (round 7) found no Criticals in the round-6 corrections
+but found two claim-level errors and one shipped-PDF defect. This section records
+the corrections.
+
+**The sensitivity table now uses the global cap.** `tools/parameter_sensitivity_study.py`
+capped only inside `B_w`, while Algorithm 1 applies `1.35 kappa` globally. The
+tool now applies `ch = min(ch, cap*1.35)` after the band step. Rerun output:
+
+- ceiling 4.0x: peak 5.400, RMSE 0.03445 (was 7.549 / 0.0000);
+- ceiling 6.0x and 8.0x: 7.549 / 0.0000 (unchanged).
+
+The correct claim is: 6x-8x leaves the field unaltered; at 4x the global cap
+5.40x clips the 7.55x geometric core while band flux itself is unchanged; the
+non-binding threshold is kappa >= 6 (7.549/1.35 = 5.59). Updated Table 6,
+`results.tex`, `limitations.tex`, `verification.tex`, and CRITIQUE.
+
+**Two Airy tables are now measured separately.** The new
+`tools/check_airy_lut.py` parses `kAiryLUT` and also evaluates the showcase
+runtime formula. Output:
+
+- `kAiryLUT` (scipy, 2048 entries): max error vs `Ai^2` = 7.699e-8 at
+  u=3.0171; first local minimum 1.800e-6 at u=2.3371; linear interpolation
+  error 1.199e-5.
+- showcase runtime amplitude: 8.118e-3 on [0,12] at 200 points; squared
+  intensity error 1.576e-2 (200 points and the 2048-point table); its first
+  local minimum is 5.699e-8 at u=2.3410.
+
+The earlier `1.6e-6` is withdrawn: it was the first-minimum value, not the
+maximum error. Updated `verification.tex`, CRITIQUE, README, and EVIDENCE 0.1.
+
+**Decimal grouping.** Both preambles now set `group-digits=integer`. Before the
+fix the shipped PDFs rendered `1.000,000` and `6.774,4 um`; after rebuilding,
+`pdftotext` finds `1.000000` and `6.7744` in both editions and no grouped
+decimal remains.
+
+**Algorithm and bake path.** Algorithm 1 now sets `I <- G` before Pass 3, so
+the field is defined outside `B_w`; the per-channel line leaves the display cap
+to Pass 4. The construction names `src/app/showcase_main.cpp` as the benchmark
+bake and `src/render/caustic.cpp` / `correct_bandlocal` as the band-only parity
+path. `verification.tex` calls the latter the parity build.
+
+**Fresnel and bookkeeping wording.** The 8.5% / 91.5% figures are the two
+air-glass interfaces; adding the two glass-water interfaces gives 90.7%
+transmission (9.3% loss). The receiver heading is now "bookkeeping"; 1.000000 is
+the ratio of the unclipped receiver sum to the geometric sum, not a sum; 0.64%
+is the ceiling-alone, band-disabled green ablation at 1024^2; 65% is the green
+channel's power. `rem:circular` says the ratio is bookkeeping, not a ratio of
+measured fluxes. CRITIQUE C5 points to the 96.41% interface audit.
+
+**Supersession notes.** §75's "0.617 at 3200" is the truncated 0.6179; §76's
+heading says "entropy", it is energy bookkeeping; §76's path inventory omits
+the sensitivity tool (it is a third, band-only-at-the-time path, now fixed);
+§14.5f's "shipped clips use 0.000123 m" is scoped to our row by §75/§77.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python tools/parameter_sensitivity_study.py`: the ceiling rows above.
+`python tools/check_airy_lut.py`: the table numbers above.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261211T091643Z.md`, gitignored).

@@ -86,7 +86,9 @@ The band-local step *renormalises* the flux to the target by construction
 (`kk = want/got`). Measuring 1.0000 afterwards tests that the division worked,
 not that the physics conserves energy. It should never have been listed beside
 independent results. The non-circular version — does the total energy leaving the
-glass equal the energy entering it? — has **not** been measured.
+glass equal the energy entering it? — is the interface transport audit:
+**96.41%** throughput, 3.59% loss (EVIDENCE §14.5b). That is a transport
+measurement, not a field-energy measurement.
 
 ### C6. Accuracy — NOW INDEPENDENTLY GROUNDED (upgraded after the audit).
 
@@ -146,9 +148,11 @@ photograph (C13).
 Previously asserted from theory. Now checked three ways
 (`tools/verify_wave_correction.py`):
 
-* the verification's amplitude LUT matches $\Ai(-u)$ to
-  **8.1e-03 of peak**, with the first sign change at u = 2.2915 in both; the
-  shipped intensity table matches $|\Ai|^2$ to 1.6e-6;
+* two tables are measured separately: the shipped `kAiryLUT` intensity table
+  matches $|\Ai(-u)|^2$ to **7.7e-08** of peak (first local minimum 1.8e-6 at
+  u = 2.3371), while the showcase runtime amplitude formula matches $\Ai(-u)$
+  to **8.1e-03** and its square to **1.6e-2**; the amplitude's first sign
+  change is at u = 2.2915 in both;
 * the fold diffraction integral, computed from scratch (a cubic-phase wavefront
   integrated over the pupil), peaks at **X = +1.00** where Ai² peaks at
   **+1.0188** (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00`

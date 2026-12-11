@@ -489,12 +489,45 @@ is in addendum 7.
 - [x] 0.618 at 3200: the tool prints weak 1600/3200 = 0.6108/0.6179; all
   summaries use 0.611/0.618.
 - [x] Profile table vs amplitude LUT: verification distinguishes the amplitude
-  formula (8.118e-3 vs scipy Ai) from the shipped intensity table (1.6e-6 vs
-  |Ai|²); CRITIQUE matches.
+  formula (8.118e-3 vs scipy Ai) from the squared runtime table (1.6e-2); the
+  header table is 7.699e-8 and the earlier 1.6e-6 is withdrawn (addendum 14).
 - [x] Scoping: README 2 px -> 0.1 px physical/2 px clip; conclusion and
   docs/README/tools README scope 0.123 mm to our row; insert_paper_figures and
   make_red_media docstrings corrected; results "three kinds of scale"; §14.5b
   supersession noted in §76.
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 14 (2026-12-11, fourteenth execution pass: round-7 corrections)
+
+- [x] Sensitivity table: `parameter_sensitivity_study.py` now applies Pass 4
+  globally (`ch = min(ch, cap*1.35)`) after the band step. Rerun: 4x peak
+  5.400, RMSE 0.03445 (was 7.549/0.0000); 6x/8x unchanged. Table 6, results,
+  limitations, verification, CRITIQUE corrected: 6x-8x unaltered; kappa>=6
+  non-binding; at 4x band flux unchanged but the geometric core clips.
+- [x] Two Airy tables: new `tools/check_airy_lut.py` parses `kAiryLUT`
+  (7.699e-8 max, first min 1.800e-6 at 2.3371, interpolation 1.199e-5) and
+  measures the showcase runtime amplitude (8.118e-3 amplitude, 1.576e-2
+  squared; runtime first min 5.699e-8 at 2.3410). The 1.6e-6 claim is
+  withdrawn; verification, CRITIQUE, README, EVIDENCE 0.1 updated.
+- [x] Decimal grouping: both preambles now set `group-digits=integer`; the PDFs
+  render 1.000000 and 6.7744 instead of 1.000,000 and 6.774,4.
+- [x] Algorithm 1: `I <- G` added before Pass 3; the per-channel line leaves
+  the cap to Pass 4; the construction names `showcase_main.cpp` as the
+  benchmark bake and `caustic.cpp`/`correct_bandlocal` as the band-only parity
+  path.
+- [x] Bookkeeping/Fresnel/wording: receiver heading renamed bookkeeping;
+  1.000000 is a ratio; 0.64% is the ceiling-alone, band-disabled green
+  ablation; 65% is the green channel's power; 8.5%/91.5% are the two air-glass
+  interfaces, four-interface 90.7% (9.3% loss); rem:circular reworded;
+  CRITIQUE C5 points to 96.41%.
+- [x] Minors: README 5w band 2 px (w_c 0.39 px); tool docstrings say showcase
+  runtime formula; tools/README lists check_airy_lut and the 1600/3200 weak
+  runs; EVIDENCE §0.2 rows for the 1.6e-6 and 4x-8x withdrawals.
+- [x] Gates: 45/34 LEAN OK; CGF 29 pages, IEEE 30, both 0 overfull; 12/12
+  figures; eq:scalelaw=14; DUAL-FORMAT OK; audit ACCEPT 14/14.
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants

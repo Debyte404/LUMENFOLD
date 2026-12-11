@@ -18,7 +18,8 @@ These share no code with the estimator, which is the point.
 |---|---|
 | `verify_ray_map.py` | **Primary ground truth.** 810 k explicit rays, no parametrisation, no Jacobian, no renormalisation — the hit density *is* the caustic. Also the importable module the other comparison tools build on. |
 | `analytic_caustic.py` | Closed-form caustic of a solid refracting cylinder: every step exact Snell, fold found by bisection. Reproduced to 0.1 mm. |
-| `verify_wave_correction.py` | Airy profile vs `scipy.special.airy`; the canonical cubic-phase fold integral; the λ^(2/3) exponent. Needs scipy. |
+| `verify_wave_correction.py` | Showcase runtime amplitude formula vs `scipy.special.airy`; the canonical cubic-phase fold integral; the λ^(2/3) exponent (weak fold printed at 1600 and 3200 points). Needs scipy. |
+| `check_airy_lut.py` | Parses the shipped `kAiryLUT` (`src/render/airy_lut.hpp`) and prints its error against `|Ai|²`, the first local minimum, and the interpolation error; separately prints the runtime amplitude and squared errors. |
 | `energy_audit.py` | Fresnel-weighted power entering vs landing — the non-circular replacement for the withdrawn flux claim. |
 | `ensemble_study.py` | Agreement across 8 wave phases, to show the single-phase numbers are representative. |
 
@@ -229,8 +230,9 @@ assumes physical reality.
 
 `colour_experiments.AIRY_FACTOR` derives the number dynamically from the two lengths, so it cannot
 go stale. Panels (c) and (d) of Figure 11 state it in their titles and caption ($\approx 220\times$);
-panels (a) and (b) are computed from the canonical wave integral at micro-scale and say they are not
-exaggerated. The shipped ripple clips use 0.123 mm, which is **18×** the canonical 6.8 µm — an
+panels (a) and (b) are computed from the canonical wave integral at micro-scale, and the caption
+supplies the micro-scale explanation. The shipped ripple clips use 0.123 mm, which is **18×** the
+physical scene scale 6.8 µm — an
 earlier operational width, still sub-pixel at the delivered raster, and labelled as such rather than
 called physical.
 

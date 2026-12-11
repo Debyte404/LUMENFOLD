@@ -11,22 +11,28 @@ three errors in our own earlier work that the checks exposed.
 \subsection{The profile is the true Airy function}
 \label{sec:verify-profile}
 
-The implementation evaluates the fold profile through a 2048-entry table
-($u \in [0, 8]$, $\Delta u \approx 0.0039$). The amplitude LUT used by the
-verification script, built from the defining $(1/\pi)\int\cos$ formula, matches
-\verb|scipy.special.airy| to \num{8.118e-03} of peak; squaring it gives the
-shipped intensity table, which matches $|\Ai(-u)|^2$ to \num{1.6e-6}. In the
-shipped table, the first local minimum reaches $1.8 \times 10^{-6}$ at
-$u = 2.3371$, within $0.0010$ of the analytic zero $u = 2.3381$. When evaluated
-on a coarse 200-point validation grid over $[0, 12]$ ($\Delta u \approx 0.0603$
-in \texttt{tools/verify\_wave\_correction.py}), the amplitude LUT's discrete sign
-change registers at index 38 ($u = 2.2915$), exactly matching the reference
+The profile is evaluated through two explicitly different tables. The shipped
+intensity table \texttt{kAiryLUT} in \texttt{src/render/airy\_lut.hpp} is a
+2048-entry table ($u \in [0, 8]$, $\Delta u \approx 0.0039$) generated from
+\verb|scipy.special.airy|; it matches $|\Ai(-u)|^2/\max_u|\Ai(-u)|^2$ to
+\num{7.699e-08} of peak, and linear interpolation of the table raises the error
+to \num{1.2e-05}. Its first local minimum is $1.80 \times 10^{-6}$ at
+$u = 2.3371$, within $0.0010$ of the analytic zero $u = 2.3381$. The runtime
+amplitude formula in \texttt{showcase\_main.cpp},
+$(1/\pi)\int_0^{12}\cos(t^3/3-ut)\,dt$, is a different path: on the verification
+grid it matches $\Ai(-u)$ to \num{8.118e-03} of peak, and squaring it gives an
+intensity error of \num{1.6e-2}, which is the runtime path's accuracy, not the
+header table's. Both numbers are printed by
+\texttt{tools/check\_airy\_lut.py}. When evaluated on a coarse 200-point
+validation grid over $[0, 12]$ ($\Delta u \approx 0.0603$ in
+\texttt{tools/verify\_wave\_correction.py}), the amplitude formula's discrete
+sign change registers at index 38 ($u = 2.2915$), exactly matching the reference
 $\Ai(-u)$ evaluated on the same discrete step.
 
 \subsection{The fold pattern peaks where $|\Ai|^2$ says}
 \label{sec:verify-peak}
 
-In the shipped lookup table, the intensity maximum sits at $u = 1.0200$, matching
+In \texttt{kAiryLUT}, the intensity maximum sits at $u = 1.0200$, matching
 the analytic maximum of $|\Ai(-u)|^2$ at $u = 1.0188$ within table discretization
 (Table~\ref{tab:airyfacts}). This agreement confirms that the profile's peak
 is displaced into the illuminated region by the physical diffraction phase rather
@@ -100,8 +106,11 @@ a net transmission of \SI{96.41}{\percent} across the three wavelengths, with th
 \SI{3.59}{\percent} loss attributable primarily to internal Fresnel reflections
 (dominated by the glass--air exit interface).
 When all four air--glass and glass--water interfaces are accounted for starting from
-the distant source, normal-incidence Fresnel losses total $\approx \SI{8.5}{\percent}$,
-yielding an absolute four-interface transmission of $\approx \SI{91.5}{\percent}$.
+the distant source, the two air--glass interfaces alone lose
+$\approx \SI{8.5}{\percent}$ at normal incidence (transmission
+$\approx \SI{91.5}{\percent}$); adding the two glass--water interfaces gives a
+four-interface transmission of $\approx \SI{90.7}{\percent}$ (loss
+$\approx \SI{9.3}{\percent}$).
 
 \paragraph{Band-local conservation.} Within the corrected band
 $B_w = \{\,i : s_i < 5w_c\,\}$, the wave correction preserves \SI{100}{\percent}
@@ -109,13 +118,14 @@ of the incident geometric flux
 ($\int_{B_w} I_{\text{wave}} = \int_{B_w} I_{\text{geom}}$,
 Lemma~\ref{lem:flux}).
 
-\paragraph{Receiver energy conservation.} Outside $B_w$, the wave term is not
-applied; the global display ceiling may still cap geometric outliers
-(\SI{0.64}{\percent} of the receiver at $1024^2$).
+\paragraph{Receiver bookkeeping.} Outside $B_w$, the wave term is not
+applied; the global display ceiling may still cap geometric outliers. With the
+band step disabled, the ceiling alone caps \SI{0.64}{\percent} of the native
+green receiver at $1024^2$ (\SI{0.62}{\percent} red, \SI{0.70}{\percent} blue).
 Inside $B_w$, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:kstar} is strictly flux-neutral ($\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$).
-Across the receiver grid, before the display ceiling, the band-local bookkeeping closes by construction (Remark~\ref{rem:circular}): the unclipped sum is $\num{1.000000}$ in double precision.
-In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$ ($< 1.35\kappa = 8.10\times$), so the ceiling is non-binding there and band flux is conserved. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
-In the unclipped case, the band-local bookkeeping closes by construction; the non-circular transport audit gives \SI{96.41}{\percent} throughput across the three wavelengths (Section~\ref{sec:verify-energy}), and in the shipped clipped field the display ceiling is the one place energy is removed.
+Across the receiver grid, before the display ceiling, the band-local bookkeeping closes by construction (Remark~\ref{rem:circular}): the ratio of the unclipped receiver sum to the geometric sum is $\num{1.000000}$ in double precision.
+In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$; at the base $\kappa=6$ the bound $1.35\kappa = 8.10\times$ makes the ceiling non-binding and band flux is conserved. The $\kappa=4$ case is reported in Table~\ref{tab:sensitivity}: band flux is unchanged, but the global cap clips the geometric core. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
+In the unclipped case, the band-local bookkeeping closes by construction; the non-circular interface audit above gives \SI{96.41}{\percent} throughput across the three wavelengths. In the shipped clipped field the display ceiling is the one place field energy is removed; the remaining \SI{3.59}{\percent} is transport loss at the interfaces, not a field-construction loss.
 
 \subsection{An index model that was wrong}
 \label{sec:verify-index}

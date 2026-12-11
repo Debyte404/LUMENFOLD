@@ -6,8 +6,10 @@ The solver's whole "wave-corrected" claim rests on three things:
   A. near a fold, the light field's intensity really follows an Airy function;
   B. the fold's spatial scale goes as lambda^(2/3), which is why the code sets
      fringe width w = airy_scale * (lambda/550)^(2/3);
-  C. the table it uses (airy_prof_1d, a 2048-entry LUT built from
-     (1/pi) * int_0^12 cos(t^3/3 - u t) dt) really equals the Airy function.
+  C. the showcase runtime amplitude formula, (1/pi) * int_0^12
+     cos(t^3/3 - u t) dt, really equals the Airy function.  The header
+     table kAiryLUT is a different path and is checked by
+     tools/check_airy_lut.py.
 
 Each is checked here against an independent computation, not against the code's
 own output.
@@ -25,7 +27,7 @@ from scipy.special import airy
 
 
 def airy_lut_as_cpp(u):
-    """Reproduce the C++ LUT formula exactly: (1/pi) * int_0^12 cos(t^3/3-ut) dt."""
+    """Reproduce the showcase runtime amplitude formula exactly."""
     S = 4000
     h = 12.0 / S
     t = np.arange(S + 1) * h
@@ -75,7 +77,7 @@ def airy_scale(lam, c):
 
 
 def main():
-    print("=== C. does the solver's LUT equal the Airy function? ===")
+    print("=== C. does the showcase runtime amplitude formula equal Ai? ===")
     us = np.linspace(0.0, 12.0, 200)
     mine = airy_lut_as_cpp(us)
     ref = airy(-us)[0]                      # Ai(-u): the bright side of a fold

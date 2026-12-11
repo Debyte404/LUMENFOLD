@@ -522,14 +522,14 @@ Scale $w = 0.5\times$ & \SI{2.00}{\percent} & 7.624 & 0.7602 \\
 Scale $w = 1.0\times$ (base) & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
 Scale $w = 2.0\times$ & \SI{2.00}{\percent} & 7.033 & 0.8157 \\
 \midrule
-Ceiling $= 4.0\times$ & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
+Ceiling $= 4.0\times$ & \SI{2.00}{\percent} & 5.400 & 0.0344 \\
 Ceiling $= 6.0\times$ (base) & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
 Ceiling $= 8.0\times$ & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs physical $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$, and fringe scale by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). Conversely, the display ceiling between $4\times$ and $8\times$ leaves the field unaltered ($\text{RMSE} = 0.0000$): the ceiling acts only on the band profile ($\bar G \le \kappa$, Airy $\le 1.35\kappa$), where the smoothed base reaches $2.94\times$ and the wave peak reaches $5.10\times$ ($< 1.35 \times 4.0 = 5.40\times$), while the global peak ($7.55\times$) sits outside the band in the geometric core.
+Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs physical $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$, and fringe scale by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). The display ceiling is non-binding between $6\times$ and $8\times$ ($\text{RMSE} = 0.0000$): at those settings $1.35\kappa \ge 8.10\times$ exceeds the $7.55\times$ geometric peak. At $4\times$ the global cap $1.35\kappa = 5.40\times$ clips that geometric core, lowering the peak to $5.40\times$ and changing the field ($\text{RMSE} = 0.0344$); band flux itself remains unchanged. The non-binding threshold is $\kappa \ge 6$, so the base setting is safe.
 
 \begin{figure*}[tp]
 \centering
