@@ -175,15 +175,16 @@ is at most $6/T_p^2$ by integration by parts (\leanref{airyTail_abs_le},
 \leanref{airyIntegral_sub_airyLimit_abs_le}); the symmetric finite-pupil error
 is at most $12/T_p^2$, or $12/T_p^3$ after the $1/T_p$ normalisation
 (\leanref{airySymmetricIntegral_error_le}). Within this checked regime, the
-relative error of the truncated Airy approximation is at most
-$6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from the
+relative error of the truncated Airy approximation to the field amplitude is at
+most $6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from the
 Airy zeros, and for the reference scene ($T_p\approx77$) it is below $0.1$ for
 $|X|\lesssim3.4$ on the shadow side, order unity at $|X|\approx4.5$, where the
 Airy tail falls below the finite-pupil endpoint contribution, and for
 $|X|\gtrsim5$ the truncated Airy form is not a controlled relative
 approximation. The C++ renderer evaluates only the
-illuminated branch ($u=s/w\ge0$ on a $[0,8]$ table). For that reason the
-correction is confined to $B_w$.
+illuminated branch ($u=s/w\ge0$ on a $[0,8]$ table). The correction is confined
+to $B_w$; the $5w_c$ support is a display choice, and the floor keeps the Airy
+zeros nonzero.
 
 \paragraph{The scaling, assembled.} Writing the canonical coordinate from the
 proof of Proposition~\ref{prop:foldnormal} as
@@ -275,7 +276,8 @@ Surface amplitudes $A_i$    & \num{0.65}, \num{0.40}, \num{0.25}, \num{0.15} \si
 Surface wavelengths $\Lambda_i$ & 42, 27, 17, 11 \si{\milli\meter} \\
 Source & distant, $0.53^\circ$, direction \eqref{eq:snell} \\
 Detector threshold $\epsilon$ & $\num{0.0592}$ ($\approx 2\%$ at $1024^2$) \\
-Reference widths & shipped/colour \SI{1.5}{\milli\meter} ($220\times$) \\
+Reference widths & shipped and Fig.~11(c,d) \SI{1.5}{\milli\meter} ($220\times$) \\
+ & Fig.~11(a,b) \SI{1.565}{\micro\metre} (1D canonical) \\
  & ripple clips \SI{0.123}{\milli\meter} ($18\times$) \\
  & sensitivity \SI{0.02}{\meter} \\
  & physical scale law $d\approx6.8\,\mu$m \\

@@ -44,13 +44,14 @@ wave diffraction integral of the cubic phase \eqref{eq:phase} at 450, 550, and
 power law to the peak-to-first-lit-side-minimum distances. On a fixed physical
 grid (1600 points, the same samples at every wavelength) the fitted exponent is
 $0.652$, \SI{2.2}{\percent} below $2/3$. The analytic $\Ai^2$ control on the
-same grid gives $0.669$ (\SI{0.4}{\percent} below), so the residual is the
-finite-pupil shift of the broad peak ($T_p = 41.2, 38.5, 36.4$ at the three
-wavelengths), not the discrete estimator. A grid scaled by $d(\lambda)$ returns
+same grid gives $0.669$ (\SI{0.4}{\percent} above $2/3$), so the finite-pupil
+shift dominates the \SI{2.2}{\percent} shortfall; the discrete estimator is not
+the cause. A grid scaled by $d(\lambda)$ returns
 $0.6667$, a coordinate-scaling check rather than an independent exponent. At
-the weaker $c=\SI{1e-3}{\metre}$ the fixed-grid estimator gives $0.611$, the
-same finite-pupil effect more strongly. The analytic exponent $2/3$ is the
-asymptotic law; at finite $T_p$ the measured value is $0.652$.
+the weaker $c=\SI{1e-3}{\metre}$ the fixed-grid estimator gives $0.611$
+($0.617$ at 3200 points), the same finite-pupil effect more strongly. The
+analytic exponent $2/3$ is the asymptotic law; at finite $T_p$ the measured
+value is $0.652$.
 
 \subsection{The ray map survives a second implementation}
 \label{sec:verify-parity}
@@ -108,13 +109,13 @@ of the incident geometric flux
 ($\int_{B_w} I_{\text{wave}} = \int_{B_w} I_{\text{geom}}$,
 Lemma~\ref{lem:flux}).
 
-\paragraph{Receiver energy conservation.} Outside $B_w$, the wave
-correction leaves geometric flux unmodified ($I_i = G_i$).
+\paragraph{Receiver energy conservation.} Outside $B_w$, the wave term is not
+applied; the global display ceiling may still cap geometric outliers
+(\SI{0.64}{\percent} of the receiver at $1024^2$).
 Inside $B_w$, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:kstar} is strictly flux-neutral ($\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$).
 Across the receiver grid, before the display ceiling, the corrected field carries \SI{100.000}{\percent} of total geometric energy in double precision ($\num{1.000000}$, and $> \SI{99.999}{\percent}$ in 32-bit accumulation).
-In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$ ($< 1.35\kappa = 8.10\times$), so the ceiling is non-binding there and band flux is conserved. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
-The audit confirms that the wave correction redistributes energy without creating
-or destroying it.
+In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$ ($< 1.35\kappa = 8.10\times$), so the ceiling is non-binding there and band flux is conserved. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
+In the unclipped case, the audit confirms that the wave correction redistributes energy without creating or destroying it; the display ceiling is the one place energy is removed.
 
 \subsection{An index model that was wrong}
 \label{sec:verify-index}
@@ -234,8 +235,7 @@ approaches on which the geometric estimator diverges.
 \begin{table}[tbp]
 \centering
 \caption{Divergence, measured by approaching each stratum. The fold is entered
-from its lit side; the shadow column is the same approach from the other side,
-where the two merging rays are complex and the amplitude is flat. The corrected
+from its lit side; the shadow side is flat (not tabulated). The corrected
 column is $|\mathrm{Pe}|^2$ on the same points, and is bounded everywhere.}
 \label{tab:cusp}
 \footnotesize

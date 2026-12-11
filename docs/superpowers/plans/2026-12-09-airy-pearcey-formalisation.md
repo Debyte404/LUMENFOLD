@@ -432,15 +432,42 @@ is in addendum 7.
   the corrected area band-dependent; the add-on is removed from the method
   paragraph.
 - [x] Exponent: fixed grid 1600 -> 0.652 (2.2% below), analytic Ai² control
-  0.669 (0.4%), d-scaled 400 -> 0.6667 (coordinate check), weak fixed 1600 ->
-  0.611; the residual is the finite-pupil peak shift, not grid
-  discretization. Tool reordered so the fixed grid is primary.
+  0.669 (0.4% above; addendum 12 corrects the sign), d-scaled 400 -> 0.6667
+  (coordinate check), weak fixed 1600 -> 0.611; the analytic control is +0.4%,
+  the finite-pupil shift about -2.6%, net -2.2%. Tool reordered so the fixed
+  grid is primary.
 - [x] Shadow: "on the shadow side" and reference `T_p≈77` added in the proof
   and appendix; `≈3.4/4.5/5`; heading "controlled away from the Airy zeros".
 - [x] Records: §0.2 rows for the withdrawn shadow/Blender/0.6667 claims; C08
   top-1% masks (ours 1.62% after ties); C13 metric-major; CRITIQUE 99.9/54.7;
   tools/README EVIDENCE 65-74; `B_w` in the notation table; ablation labelled
   signed-profile control; EVIDENCE §74.
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 12 (2026-12-11, twelfth execution pass: round-5 corrections)
+
+- [x] Fig. 10: the 0.123 mm operational width is scoped to our row; Cycles/SPPM
+  are geometric references with no Airy width; footer regenerated; 12/12
+  figures pass.
+- [x] Analytic control: 0.669 is +0.4% above 2/3, not below; the tool prints
+  signed deviations; the correction is recorded in §75; decomposition grid
+  +0.4%, finite-pupil about -2.6%, net -2.2%.
+- [x] 5w floor: the profile at u=5 is 0.43 (b~0.52); the floor is at the Airy
+  zeros (first 2.338); 5w_c is a support choice. Kinematics/appendix corrected.
+- [x] Outside B_w: wave term not applied; the global ceiling can cap geometric
+  outliers (0.64% at 1024²); 2.2% native green = 0.64% ceiling + ~1.6 band;
+  the energy/audit sentence is scoped to the unclipped field.
+- [x] Propagation: README/CRITIQUE use 0.611 (0.617 at 3200) and
+  "coordinate-scaling"; appendix lists Fig. 11(a,b) at 1.565 um and (c,d) at
+  1.5 mm; 6.8 um is the physical scene scale.
+- [x] Records/tools: §73 restored; §0.2 pipes escaped/rows added; EVIDENCE §75;
+  `airy_honesty_sweep` distinguishes 6.8 um physical from 0.123 mm operational;
+  verify_against_photo/frame_test2/tools.README corrected; README no longer
+  says the paper uses 6.8 um; CRITIQUE 1.62%; cusp caption; amplitude bound;
+  "physical scene scale" wording.
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants

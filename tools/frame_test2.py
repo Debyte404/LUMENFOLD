@@ -51,7 +51,7 @@ def render(out, az, elev, dist, lens, caustic=True):
 
 def main():
     if not os.path.exists(CAUSTIC):
-        print("baking physical-width field ...")
+        print("baking operational-width field ...")
         subprocess.run([f"{ROOT}/build/src/app/Release/showcase.exe",
                         "--res", "1024", "--airy", "0.000123",
                         "--n", "400", "--ssaa", "1", "--wave-t", "0.0",

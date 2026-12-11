@@ -62,10 +62,14 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (61) |
 | "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.3% vs 33.9% (ours 1.62% after ties; 61) |
 | fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
-| fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 is finite-pupil-limited (71-74) |
-| fringe exponent 0.6667 as a law test | the d-scaled grid imposes the sampling scale | 0.652 on a fixed physical grid; the 2.2% residual is the finite-pupil peak shift (72-74) |
-| "shadow range remains small until |X|≳5" | at |X|=5 the relative bound is 2.94, order unity at 4.5 | <0.1 for |X|≲3.4 for the reference scene (T_p≈77); uncontrolled beyond (73, 74) |
+| fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 is finite-pupil-limited (71-75) |
+| fringe exponent 0.6667 as a law test | the d-scaled grid imposes the sampling scale | 0.652 on a fixed physical grid; the analytic Ai^2 control is 0.669 (+0.4%); the finite-pupil shift is about -2.6% (72-75) |
+| fringe exponent 0.621 as a law test | the d-scaled 400-point protocol; the fixed-grid value is 0.611 | 0.611 at 1600 points (0.617 at 3200) (72-75) |
+| "shadow range remains small until \|X\|≳5" | at \|X\|=5 the relative bound is 2.94, order unity at 4.5 | <0.1 for \|X\|≲3.4 for the reference scene (T_p≈77); uncontrolled beyond (73, 74) |
 | "Blender add-on evaluates the shadow branch" | the shipped ridge_distance is unsigned | both shipped paths evaluate u≥0; the [-4,8] LUT is signed-capable but not fed negative values (73, 74) |
+| "5w_c is where the profile reaches the 0.15 floor" | the LUT at u=5 is 0.43 (b≈0.52); the floor is at the Airy zeros (first 2.338) | 5w_c is a support choice; the floor keeps the zeros nonzero (74, 75) |
+| "all three ripple rows use the 0.123 mm Airy width" | Cycles/SPPM are geometric references | our row only; the reference rows have no Airy width (74, 75) |
+| analytic Ai^2 control 0.669 labelled "0.4% below" | it is 0.4% above 2/3 | control +0.4%, finite-pupil shift about -2.6%, net -2.2% (74, 75) |
 
 ### 0.3 The limits that remain
 
@@ -5297,7 +5301,7 @@ one numerical claim was over-precise. This section records the corrections.
 `python tools/build_paper_ieee.py`: 29 pages, 0 overfull, `eq:scalelaw` = 14.
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14
-(report `out/audit/report_20261211T014827Z.md`, C13 45/34; `out/` is gitignored).
+(report `out/audit/report_20261211T014827Z.md`, C13 45/34).
 
 ## 74. Round-4 corrections: scale labels, B_w verification, finite-pupil exponent (2026-12-11)
 --------------------------------------------------------------------------------
@@ -5351,3 +5355,61 @@ lists $B_w$; the $u<-1$ ablation is labelled a signed-profile control.
 `python tools/build_paper_ieee.py`: 29 pages, 0 overfull, `eq:scalelaw` = 14.
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34).
+
+## 75. Round-5 corrections: reference rows, analytic-control sign, 5w floor, ceiling scope (2026-12-11)
+--------------------------------------------------------------------------------
+
+The sixth review round confirmed the paper's scale labels and the B_w/ceiling
+scoping, but found three claim-level errors and one record error. This section
+records the corrections; it supersedes §73/§74 where they differ.
+
+**Ripple baselines.** The Fig.~10 caption and footer now state that *our row*
+uses the 0.123 mm operational width (18x physical); the Cycles and SPPM rows
+are geometric references with no Airy band width. The earlier "all three use
+the same width" sentence is withdrawn.
+
+**Analytic control sign.** The analytic Ai^2 control on the fixed grid is
+0.6692, which is 0.4% **above** 2/3, not below. The decomposition is: grid /
+estimator control +0.4%, finite-pupil shift about -2.6%, net -2.2% (0.652).
+The tool now prints signed deviations; §74's "0.4% below" is superseded.
+
+**The 5w floor claim.** The shipped profile at u=5 is 0.43 (b ~ 0.52), not the
+0.15 floor; the floor is reached at the Airy zeros, the first at u=2.338. The
+5w_c cutoff is a support/display choice, not the floor. The kinematics and
+appendix paragraphs now say this; "the profile would fall to zero at the band
+edge" is withdrawn.
+
+**Ceiling scope.** Outside B_w the wave term is not applied, but the global
+display ceiling can still cap geometric outliers (0.64% of the receiver at
+1024^2). The 2.2% clip in the shipped field is 0.64% from the geometric field
+alone plus about 1.6 percentage points from the band rescale, and is measured
+on the native green channel. The 100.000% energy statement and the audit
+sentence are scoped to the unclipped field; the display ceiling is the one
+place energy is removed.
+
+**Propagation.** README and CRITIQUE now use 0.611 at the weak fold (0.617 at
+3200 points) and the "coordinate-scaling" label; the earlier 0.621/0.6667
+remain only as annotated withdrawals in §0.2. The appendix lists Fig.~11(a,b)
+at 1.565 um (1D canonical) and Fig.~11(c,d)/shipped at 1.5 mm (220x); 6.8 um is
+the physical scene scale, not a render width.
+
+**Records and tools.** §73 is restored to its 678f104 text (the `out/` note is
+recorded here: `out/` is gitignored, so audit report paths are local). §0.2
+escapes the `|X|` pipes, keeps the 0.621 row annotated, and registers the 5w
+floor, reference-row, and control-sign withdrawals. `tools/airy_honesty_sweep.py`
+now distinguishes the physical 6.8 um from the 0.123 mm operational clip
+(`PHYSICAL_MM=0.0068`, `OPERATIONAL_MM=0.123`); `tools/verify_against_photo.py`,
+`tools/frame_test2.py`, and `tools/README.md` say the same. README's "No
+exaggerated fringes" section no longer claims the paper uses 6.8 um; CRITIQUE
+notes the 1.62% tie area; the cusp caption no longer refers to a missing
+"shadow column"; the Airy bound is labelled as a field-amplitude bound with the
+intensity error twice it; "canonical 6.8 um" is renamed "physical scene scale".
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 29 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261211T033957Z.md`, gitignored).

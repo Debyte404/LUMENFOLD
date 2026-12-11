@@ -516,8 +516,8 @@ def fig_ripple():
             if i == 0:
                 ax.set_title(f"phase {f}/72", fontsize=7)
     if ok:
-        fig.text(0.5, 0.005, "shared camera, operational fringe width "
-                             "(18x canonical), subject exposure matched",
+        fig.text(0.5, 0.005, "shared camera; our row operational 18x width; "
+                             "reference rows geometric",
                  ha="center", fontsize=6.5)
         save(fig, "fig10_ripple", "ripple, three methods")
     else:

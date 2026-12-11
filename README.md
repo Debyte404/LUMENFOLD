@@ -123,7 +123,7 @@ Python side: `numpy` for the analysis tools, plus `scipy` for
 
 Verified independently of the solver: the profile equals true Airy to **8.118e-03** of
 peak, the canonical cubic-phase fold integral peaks at `X = +1.00` against the analytic
-`+1.0188` (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00` against `−1.0188`). The fringe exponent measures **0.652** on a fixed physical grid at 1600 points, 2.2% below the analytic `2/3 = 0.6667` (which the renderer evaluates exactly); a grid scaled by `d(λ)` returns `0.6667` by construction, a self-similarity check, and at `c = 0.001 m` the same estimator gives `0.621` because the finite pupil shifts the broad peak. A closed-form cylinder caustic is reproduced to **0.1 mm**.
+`+1.0188` (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00` against `−1.0188`). The fringe exponent measures **0.652** on a fixed physical grid at 1600 points, 2.2% below the analytic `2/3 = 0.6667` (which the renderer evaluates exactly); the analytic Ai² control on the same grid is 0.669 (0.4% above), a grid scaled by `d(λ)` returns `0.6667` by construction (a coordinate-scaling check), and at `c = 0.001 m` the fixed-grid estimator gives `0.611` (`0.617` at 3200 points) because the finite pupil shifts the broad peak. A closed-form cylinder caustic is reproduced to **0.1 mm**.
 
 The paper's algebra and the Airy backbone are machine-checked: 45 theorems in
 Lean 4 + Mathlib (`lean/`), 34 of them cited in the paper, no `sorry`, standard
@@ -149,7 +149,7 @@ That covers geometric transport only, simulation against simulation, on one mesh
 
 ## No exaggerated fringes
 
-Earlier versions of this repo baked the fold band at `airy_scale = 1.5 mm` so the fringes
+The shipped stills bake the fold band at `airy_scale = 1.5 mm` so the fringes
 would be visible on screen. That value is exaggerated ($\approx 220\times$) relative to the
 physical fringe width derived from Eq. 14 for this geometry ($d \approx 6.8\,\mu\text{m}$, first zero at $15.8\,\mu\text{m}$).
 At physical scale on a 1024² raster, fringes are deeply sub-pixel and average into a smooth bright ridge,
@@ -160,8 +160,9 @@ so the visible fringes are an operational choice for raster demonstration rather
        alt="Physical fringe width, the same band stretched for visibility, and the difference between them">
 </p>
 
-Left: our solution at the **physical** fringe scale ($d \approx 6.8\,\mu\text{m}$) — what the physical paper results use.
-Middle: the band expanded for visibility, which is what the visual demo stills show. Right: the difference.
+Left: the physical scale ($d \approx 6.8\,\mu\text{m}$), which is the scale law, not the width used by the shipped stills.
+Middle: the band expanded for visibility (`1.5 mm`, $\approx220\times$ physical), which is what the stills show; the ripple clips use `0.123 mm` ($18\times$).
+Right: the difference.
 
 Worth noticing from the difference panel: exaggeration changes the *fringe structure*
 inside the band, not the position or the extent of the caustic — the bright region keeps

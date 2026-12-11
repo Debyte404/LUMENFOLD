@@ -307,11 +307,12 @@ tail is at most twice that (\leanref{airySymmetricIntegral_error_le}). Hence
 \[
 U(x) \;=\; \frac{2\pi}{T_p}\,\Ai(-X) + \varepsilon,
 \]
-with $|\varepsilon| \le 12/T_p^{3}$. The relative error is at most
-$6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from the
-Airy zeros. For the reference scene ($T_p\approx77$) it is below $0.1$ for
+with $|\varepsilon| \le 12/T_p^{3}$. The relative error of the field amplitude is
+at most $6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from
+the Airy zeros. For the reference scene ($T_p\approx77$) it is below $0.1$ for
 $|X|\lesssim3.4$ on the shadow side, order unity at $|X|\approx4.5$, and
-uncontrolled for $|X|\gtrsim5$.
+uncontrolled for $|X|\gtrsim5$. The intensity error is twice this to first
+order.
 \end{proof}
 
 The profile is finite for every $X$, is maximal at
@@ -462,10 +463,9 @@ b(s) \;&=\; 0.15 + 0.85\,P(s;w) .
 \end{aligned}
 \label{eq:profile}
 \end{equation}
-The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The implementation coordinate is $u=s/w\ge0$, where $s$ is the unsigned Euclidean distance to the detected fold band (zero on the band, increasing outward; Section~\ref{sec:ours-distance}); the $[0,8]$ table therefore evaluates the illuminated branch of $|\Ai(-u)|^2$. With the physical width $w=d$ this is the paper's $X$ on the illuminated side, up to the finite band half-width; the shadow branch ($u<0$) is not represented by either shipped path. The C++ renderer uses the unsigned EDT. The additive floor $0.15$ keeps the
-band's skirt nonzero and softens the seam with the geometric field outside it;
-without it the
-profile would fall to zero at the band edge and print a visible seam. The
+The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The implementation coordinate is $u=s/w\ge0$, where $s$ is the unsigned Euclidean distance to the detected fold band (zero on the band, increasing outward; Section~\ref{sec:ours-distance}); the $[0,8]$ table therefore evaluates the illuminated branch of $|\Ai(-u)|^2$. With the physical width $w=d$ this is the paper's $X$ on the illuminated side, up to the finite band half-width; the shadow branch ($u<0$) is not represented by the shipped path. The C++ renderer uses the unsigned EDT. The additive floor $0.15$ keeps the
+profile nonzero at the Airy zeros (the first at $u=2.338$), so the band does not
+print a zero ring; the $5w_c$ support is a separate display choice. The
 profile is evaluated through a 2048-entry table on $u \in [0,8]$ with linear
 interpolation, and $s$ is the Euclidean distance transform of the detected band.
 

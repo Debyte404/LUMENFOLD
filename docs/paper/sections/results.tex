@@ -253,7 +253,7 @@ Three distinct spatial scales operate in this study and must not be conflated:
       at 650, 550, and 450\,nm, reproducing the theoretical $(\lambda/\lambda_0)^{2/3}$
       ratio.
 \item \emph{Physical 3D scene scale}: In the full 3D cylinder geometry,
-      the normal-form cubic parameter $c \approx \SI{0.08115}{\meter}$ yields a canonical physical fringe width of
+      the normal-form cubic parameter $c \approx \SI{0.08115}{\meter}$ yields a physical scene scale of
       $d \approx 6.8\,\mu\text{m}$ at \SI{550}{\nano\meter} via \eqref{eq:scalelaw}
       (Section~\ref{sec:scaling}).
 \item \emph{Visual demonstration scale}: At $1024^2$ resolution across a
@@ -375,8 +375,8 @@ Figure~\ref{fig:redmedia} renders each case in turn.
 \centering
 \includegraphics[width=\textwidth]{figures/fig12_red_media.pdf}
 \caption{The tinted medium, one variable at a time. The same animation, camera,
-operational Airy width (\SI{0.123}{\milli\meter}, $18\times$ the canonical
-$6.8\,\mu$m) and frame as Figure~\ref{fig:ripple}; only the medium differs.
+operational Airy width (\SI{0.123}{\milli\meter}, $18\times$ the physical
+scene scale $6.8\,\mu$m) and frame as Figure~\ref{fig:ripple}; only the medium differs.
 The coefficients are per-metre Beer--Lambert chosen so each medium transmits about
 \num{0.90}, \num{0.15}, \num{0.03} over its real path, roughly
 \SI{90}{\milli\meter} of water and \SI{3.5}{\milli\meter} of glass. They are experiment parameters. They are not measurements of specific materials. Exposure is deliberately not
@@ -536,11 +536,12 @@ Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an oper
 \caption{Three phases of the animating caustic, one row per method, taken from
 the supplementary clips. All three rows share one camera, verified identical by
 projecting known world points through both camera models to a disagreement of
-\num{0.0000}, and all three use the same \emph{operational} fringe width of
-\SI{0.123}{\milli\meter}, which is $18\times$ the canonical physical scale
-$d\approx6.8\,\mu$m; the fringe \emph{count} is therefore a display choice, not
-a physical prediction, and no physical fringe width is claimed. The colour shown
-is the measured dispersion at that operational width. The
+\num{0.0000}. Our row uses the operational fringe width of
+\SI{0.123}{\milli\meter}, which is $18\times$ the physical scene scale
+$d\approx6.8\,\mu$m; the Cycles and SPPM rows are geometric references and have
+no Airy band width. The fringe \emph{count} in our row is therefore a display
+choice, not a physical prediction, and no physical fringe width is claimed. The
+colour shown is the measured dispersion at that operational width. The
 subject exposure is matched across rows; the SPPM background is black because the reference PBRT scene is bare. The black background is not an exposure choice.}
 \label{fig:ripple}
 \end{figure*}

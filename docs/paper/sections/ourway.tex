@@ -22,8 +22,8 @@ field untouched. Inside it, replace the geometric weight with the
 peak-normalised Airy profile evaluated at the (unsigned) distance to the band,
 and rescale that band's values so it integrates to the flux it had before.
 Because the correction is confined to the corrected band and conserves its own
-power, it cannot change the image outside the feature
-and cannot introduce energy at all.
+power, it cannot change the image outside the feature apart from the global
+display ceiling, and cannot introduce energy at all.
 
 \subsection{Fold detection}
 \label{sec:ours-detect}
@@ -58,7 +58,8 @@ against a physical scale parameter:
 B \;=\; \big\{\,\mathbf{x} \in \recv : |\detJ(\mathbf{x})| \le \epsilon\,\big\},
 \label{eq:physicaldetector}
 \end{equation}
-where the threshold $\epsilon$ relates directly to the physical fringe width $w \propto \lambda^{2/3}$.
+where the threshold $\epsilon$ relates directly to the physical fringe scale $w \propto \lambda^{2/3}$
+(the scaling; the shipped width is an operational multiple of it).
 Transverse to the fold curve $\fold$ in the surface domain, let $x_{\perp}$ denote the
 normal distance. By Taylor expansion around the critical set, the Jacobian determinant
 scales as $|\detJ(\mathbf{x})| \approx |\nabla_{\perp}(\detJ)|\,|x_{\perp}|$.
@@ -94,9 +95,10 @@ Euclidean distance transform (EDT) \cite{felzenszwalb2012}.
 Here, $s_i \ge 0$ is the distance to the detected band $B$: zero on $B$ and
 increasing outward. The correction is applied on the dilated band
 $B_w = \{\,i : s_i < 5\,w_c\,\}$, where $w_c$ is the channel's correction
-width ($5w_c$ is where the profile reaches its $0.15$ floor); it maps $s_i$ to
-the illuminated branch of the canonical fold profile,
-$u = s_i/w_c \ge 0$. The evaluation table spans $u \in [0, 8]$,
+width. The $5w_c$ support is a display choice: the profile there is
+$\approx0.52$ of its peak, and the $0.15$ floor is reached at the Airy zeros,
+the first at $2.338\,w_c$. It maps $s_i$ to the illuminated branch of the
+canonical fold profile, $u = s_i/w_c \ge 0$. The evaluation table spans $u \in [0, 8]$,
 encompassing the primary caustic peak at $u = 1.0188$ and the first several
 diffraction fringes. The shadow branch $u<0$ is not represented by this table.
 Outside $B_w$, the uncorrected geometric splat field is preserved unmodified.

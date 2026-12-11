@@ -29,7 +29,7 @@ These share no code with the estimator, which is the point.
 | `accuracy_vs_ground_truth.py` | Three-way accuracy: ours vs Cycles vs the brute-force truth, tiled. Its coverage line uses an asymmetric top-5% mask (withdrawn, EVIDENCE 61); use `breadth_study.py`. |
 | `band_norm_eval.py`, `test_band_norm.py` | Band-normalisation candidates behind `showcase --band-norm shipped\|U\|N` (`--dump-gain` for storage headroom), scored against the brute-force truth by pre-registered criteria; the test checks that the default stays byte-identical and that U conserves band flux. EVIDENCE 62 (both candidates MISS). |
 | `flux_weight_eval.py` | `showcase --splat-weight flux` (cos(theta_in) per wall sample, no 1/\|J\|) scored against the truth: raw estimator vs jac, and the pipeline with the shipped and U bands. EVIDENCE 63. |
-| `check_lean.py` | Builds `lean/` (Lean 4 + Mathlib), rejects `sorry`/`admit`/`axiom`, prints `#print axioms` for all 45 theorems (34 cited in the paper), and fails if a theorem the paper cites via `\leanref{}` is missing. Audit C13. EVIDENCE 65-74. |
+| `check_lean.py` | Builds `lean/` (Lean 4 + Mathlib), rejects `sorry`/`admit`/`axiom`, prints `#print axioms` for all 45 theorems (34 cited in the paper), and fails if a theorem the paper cites via `\leanref{}` is missing. Audit C13. EVIDENCE 65-75. |
 | `flux_u_float_remeasure.py` | flux + U and shipped scored from unclipped float dumps (`showcase --dump-float x.npy`: float32 (N, N, 3), row 0 = +Y). EVIDENCE 64. |
 | `breadth_study.py` | Threshold-free breadth: the smallest receiver area holding 50% / 80% of the power, for a field vs the brute-force truth, plus top-1% core coverage and the ceiling-plateau fraction. `--bake` runs the pipeline ablation through `showcase --ablate raw\|cap\|band\|full --splat-weight jac\|count` (defaults bit-identical to the shipped bake). EVIDENCE 61. |
 | `spmm_vs_groundtruth.py` | SPPM scored on the same axis, with the sign convention stated. |
@@ -82,7 +82,7 @@ These share no code with the estimator, which is the point.
 | `check_paper.py` | Dangling \ref targets, uncited bibliography entries, missing citations. |
 | `scan_ai_tells.py` | AI-writing tells in the manuscript (strips LaTeX comments first; the naive version over-counted em dashes 20x). |
 | `verify_refs.py`, `verify_refs2.py` | Every citation checked against the Crossref API; caught three wrong references. |
-| `airy_honesty_sweep.py` | What narrowing the Airy band to the physical width costs (fringe colour vs aliasing). |
+| `airy_honesty_sweep.py` | What narrowing the Airy band to the operational clip width (0.123 mm, 18× the physical 6.8 µm) costs (fringe colour vs aliasing). |
 | `colour_study.py` | Caustic + fringe colour over the full 4x5x4 factorial, from the traced ray map (3 traces serve all 80 combinations). |
 | `colour_experiments.py` | The rendered visual proof: medium grid, fixed-camera sun orbit (needs `--cam-fixed`), source sweep as a palindrome. `--mode verify` proves the az/el flags reproduce the default bit-exactly. |
 | `make_colour_figure.py` | Figure 11: mechanism, band colour, the full factorial, and the rotating-source strip. |

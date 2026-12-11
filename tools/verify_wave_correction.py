@@ -145,11 +145,11 @@ def main():
         widths_f.append(abs(xf[jj] - xf[ip]))
     widths_f = np.array(widths_f)
     fit_f = np.polyfit(np.log(lams), np.log(widths_f), 1)[0]
+    dev_f = (fit_f - 2/3) / (2/3) * 100
     print(f"  fixed physical grid, c = {cB:.0e} m "
           f"(T_p ~ 39), 1600 points, same x samples:")
     print(f"    widths {[f'{w*1e6:.3f}' for w in widths_f]} um; "
-          f"fitted exponent {fit_f:.4f} "
-          f"({abs(fit_f-2/3)/(2/3)*100:.1f}% below 2/3)")
+          f"fitted exponent {fit_f:.4f} ({dev_f:+.1f}% vs 2/3)")
 
     # Analytic Ai(Xc)^2 on the SAME fixed grid: isolates the finite-pupil
     # shift from the discrete estimator.
@@ -164,8 +164,9 @@ def main():
         widths_a.append(abs(xf[jj] - xf[ip]))
     widths_a = np.array(widths_a)
     fit_a = np.polyfit(np.log(lams), np.log(widths_a), 1)[0]
+    dev_a = (fit_a - 2/3) / (2/3) * 100
     print(f"    analytic Ai^2 control on the same grid: "
-          f"exponent {fit_a:.4f} ({abs(fit_a-2/3)/(2/3)*100:.1f}% below 2/3)")
+          f"exponent {fit_a:.4f} ({dev_a:+.1f}% vs 2/3)")
 
     # d(lambda)-scaled 400-point grid: a coordinate-scaling check, not an
     # independent exponent (the sampling itself carries the lambda^(2/3)).

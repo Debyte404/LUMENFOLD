@@ -104,7 +104,8 @@ on all sides:
 | 64 | 5 mm | **0.720** | 0.400 |
 
 Of the ground truth's caustic core (its brightest 1%), our field's brightest 1%
-covers **71.3%** and Cycles' **33.9%** (EVIDENCE 61). The earlier 99.9% / 54.7%
+covers **71.3%** and Cycles' **33.9%** (EVIDENCE 61; our mask is 1.62% of the
+frame after ceiling ties). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the
 independent reference at every scale, and the margin widens as the scale
@@ -153,11 +154,12 @@ Previously asserted from theory. Now checked three ways
   against `−1.0188`);
 * the fringe scale's wavelength dependence, fitted from the same integral at 450,
   550 and 650 nm with `c = 0.01 m` (`T_p ≈ 39`), is **0.652** on a fixed
-  physical grid (2.2% below 2/3); a grid scaled by `d(λ)` returns 0.6667 by
-  construction (a self-similarity check), and at `c = 0.001 m` (`T_p ≈ 18`) the
-  estimator gives 0.621 because the finite pupil shifts the broad peak. The
+  physical grid (2.2% below 2/3); the analytic Ai² control is 0.669 (0.4%
+  above), a grid scaled by `d(λ)` returns 0.6667 by construction (a
+  coordinate-scaling check), and at `c = 0.001 m` (`T_p ≈ 18`) the fixed-grid
+  estimator gives 0.611 because the finite pupil shifts the broad peak. The
   earlier 0.698 is withdrawn as a window-edge search on the dark side
-  (EVIDENCE 71-73).
+  (EVIDENCE 71-74).
 
 That last one is the load-bearing number for the whole dispersion story.
 
