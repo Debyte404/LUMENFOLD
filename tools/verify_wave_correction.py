@@ -186,22 +186,23 @@ def main():
           f"exponent {fit:.4f}")
 
     # Weak fold c=1e-3 on the same fixed-grid protocol: the finite-pupil
-    # shift of the broad peak is stronger there.
+    # shift of the broad peak is stronger there.  Two resolutions show the
+    # trend.
     cW = 1e-3
     dmax_w = max(airy_scale(L, cW) for L in lams)
-    xw = np.linspace(-3.2 * dmax_w, 1.6 * dmax_w, 1600)
-    widths_w = []
-    for L in lams:
-        II = fold_intensity(xw, L, cW)
-        ip = int(np.argmax(II))
-        seg = II[:ip]
-        mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
-        jj = int(mins[-1]) if len(mins) else ip
-        widths_w.append(abs(xw[jj] - xw[ip]))
-    widths_w = np.array(widths_w)
-    fit_w = np.polyfit(np.log(lams), np.log(widths_w), 1)[0]
-    print(f"  weak fold c = {cW:.0e} m (T_p ~ 18), fixed 1600 grid: "
-          f"exponent {fit_w:.4f} (finite-pupil-limited)")
+    for npts in (1600, 3200):
+        xw = np.linspace(-3.2 * dmax_w, 1.6 * dmax_w, npts)
+        widths_w = []
+        for L in lams:
+            II = fold_intensity(xw, L, cW)
+            ip = int(np.argmax(II))
+            seg = II[:ip]
+            mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
+            jj = int(mins[-1]) if len(mins) else ip
+            widths_w.append(abs(xw[jj] - xw[ip]))
+        fit_w = np.polyfit(np.log(lams), np.log(np.array(widths_w)), 1)[0]
+        print(f"  weak fold c = {cW:.0e} m (T_p ~ 18), fixed {npts} grid: "
+              f"exponent {fit_w:.4f} (finite-pupil-limited)")
 
 
 if __name__ == "__main__":

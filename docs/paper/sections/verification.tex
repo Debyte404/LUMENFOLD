@@ -12,16 +12,16 @@ three errors in our own earlier work that the checks exposed.
 \label{sec:verify-profile}
 
 The implementation evaluates the fold profile through a 2048-entry table
-($u \in [0, 8]$, $\Delta u \approx 0.0039$). We recomputed the table's defining
-integral independently and compared it against \verb|scipy.special.airy|. The
-maximum absolute deviation from $\Ai(-u)$, normalised to the peak, is
-\num{8.118e-03}, confirming accuracy under one percent of peak.
-In the shipped table, the first local minimum reaches $1.8 \times 10^{-6}$ at
+($u \in [0, 8]$, $\Delta u \approx 0.0039$). The amplitude LUT used by the
+verification script, built from the defining $(1/\pi)\int\cos$ formula, matches
+\verb|scipy.special.airy| to \num{8.118e-03} of peak; squaring it gives the
+shipped intensity table, which matches $|\Ai(-u)|^2$ to \num{1.6e-6}. In the
+shipped table, the first local minimum reaches $1.8 \times 10^{-6}$ at
 $u = 2.3371$, within $0.0010$ of the analytic zero $u = 2.3381$. When evaluated
 on a coarse 200-point validation grid over $[0, 12]$ ($\Delta u \approx 0.0603$
-in \texttt{tools/verify\_wave\_correction.py}), the discrete sign change registers
-at index 38 ($u = 2.2915$), exactly matching the reference $\Ai(-u)$ evaluated
-on the same discrete step.
+in \texttt{tools/verify\_wave\_correction.py}), the amplitude LUT's discrete sign
+change registers at index 38 ($u = 2.2915$), exactly matching the reference
+$\Ai(-u)$ evaluated on the same discrete step.
 
 \subsection{The fold pattern peaks where $|\Ai|^2$ says}
 \label{sec:verify-peak}
@@ -49,7 +49,7 @@ shift dominates the \SI{2.2}{\percent} shortfall; the discrete estimator is not
 the cause. A grid scaled by $d(\lambda)$ returns
 $0.6667$, a coordinate-scaling check rather than an independent exponent. At
 the weaker $c=\SI{1e-3}{\metre}$ the fixed-grid estimator gives $0.611$
-($0.617$ at 3200 points), the same finite-pupil effect more strongly. The
+($0.618$ at 3200 points), the same finite-pupil effect more strongly. The
 analytic exponent $2/3$ is the asymptotic law; at finite $T_p$ the measured
 value is $0.652$.
 
@@ -113,9 +113,9 @@ Lemma~\ref{lem:flux}).
 applied; the global display ceiling may still cap geometric outliers
 (\SI{0.64}{\percent} of the receiver at $1024^2$).
 Inside $B_w$, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:kstar} is strictly flux-neutral ($\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$).
-Across the receiver grid, before the display ceiling, the corrected field carries \SI{100.000}{\percent} of total geometric energy in double precision ($\num{1.000000}$, and $> \SI{99.999}{\percent}$ in 32-bit accumulation).
-In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$ ($< 1.35\kappa = 8.10\times$), so the ceiling is non-binding there and band flux is conserved. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
-In the unclipped case, the audit confirms that the wave correction redistributes energy without creating or destroying it; the display ceiling is the one place energy is removed.
+Across the receiver grid, before the display ceiling, the band-local bookkeeping closes by construction (Remark~\ref{rem:circular}): the unclipped sum is $\num{1.000000}$ in double precision.
+In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$ ($< 1.35\kappa = 8.10\times$), so the ceiling is non-binding there and band flux is conserved. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
+In the unclipped case, the band-local bookkeeping closes by construction; the non-circular transport audit gives \SI{96.41}{\percent} throughput across the three wavelengths (Section~\ref{sec:verify-energy}), and in the shipped clipped field the display ceiling is the one place energy is removed.
 
 \subsection{An index model that was wrong}
 \label{sec:verify-index}

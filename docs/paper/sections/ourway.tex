@@ -101,7 +101,8 @@ the first at $2.338\,w_c$. It maps $s_i$ to the illuminated branch of the
 canonical fold profile, $u = s_i/w_c \ge 0$. The evaluation table spans $u \in [0, 8]$,
 encompassing the primary caustic peak at $u = 1.0188$ and the first several
 diffraction fringes. The shadow branch $u<0$ is not represented by this table.
-Outside $B_w$, the uncorrected geometric splat field is preserved unmodified.
+Outside $B_w$, the wave term is not applied; the global display
+ceiling (below) may still cap geometric outliers.
 
 \subsection{Normalisation, and why it is a discrete ratio}
 \label{sec:ours-normalisation}
@@ -145,8 +146,9 @@ chain does not fit a single column measure,
 Machine-checked as \leanref{band_flux_conserved}.
 \end{proof}
 
-The ceiling in the actual construction is
-$I_i = \min\big(\min(\bar G_i,\kappa)b(s_i)k^{*},\,1.35\kappa\big)$, which can
+The display ceiling in the actual construction is applied globally: after the
+per-channel loop, $I_i \gets \min(I_i,\,1.35\kappa)$ for every receiver pixel.
+Within $B_w$ it can
 clip the brightest band pixels and breaks the exact equality of
 Lemma~\ref{lem:flux} (a one-pixel instance at $\kappa = 6$ is machine-checked as
 \leanref{clip_breaks_flux}). We state the lemma for the unclipped case and report the clip's extent in Section~\ref{sec:verify-energy}. We do not claim an exactness the implementation does not have.
@@ -216,6 +218,9 @@ evaluating surface cells in a single cache-local sweep.
         \State $I_i \gets \min\big(\min(\bar G_i,\kappa)\,b(s_i)\,k^{*},\;1.35\kappa\big)$
     \EndFor
 \EndFor
+\Statex
+\Statex \textbf{Pass 4 --- global display ceiling}
+\State $I_i \gets \min(I_i,\,1.35\,\kappa)$ for all receiver pixels $i$
 \State \Return $I$
 \end{algorithmic}
 \end{algorithm}

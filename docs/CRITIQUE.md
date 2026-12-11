@@ -146,8 +146,9 @@ photograph (C13).
 Previously asserted from theory. Now checked three ways
 (`tools/verify_wave_correction.py`):
 
-* the solver's 2048-entry profile table equals the true Airy function to
-  **8.1e-03 of peak**, with the first sign change at u = 2.2915 in both;
+* the verification's amplitude LUT matches $\Ai(-u)$ to
+  **8.1e-03 of peak**, with the first sign change at u = 2.2915 in both; the
+  shipped intensity table matches $|\Ai|^2$ to 1.6e-6;
 * the fold diffraction integral, computed from scratch (a cubic-phase wavefront
   integrated over the pupil), peaks at **X = +1.00** where Ai² peaks at
   **+1.0188** (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00`
@@ -157,9 +158,10 @@ Previously asserted from theory. Now checked three ways
   physical grid (2.2% below 2/3); the analytic Ai² control is 0.669 (0.4%
   above), a grid scaled by `d(λ)` returns 0.6667 by construction (a
   coordinate-scaling check), and at `c = 0.001 m` (`T_p ≈ 18`) the fixed-grid
-  estimator gives 0.611 because the finite pupil shifts the broad peak. The
+  estimator gives 0.611 (0.618 at 3200) because the finite pupil shifts the
+  broad peak. The
   earlier 0.698 is withdrawn as a window-edge search on the dark side
-  (EVIDENCE 71-74).
+  (EVIDENCE 71-76).
 
 That last one is the load-bearing number for the whole dispersion story.
 

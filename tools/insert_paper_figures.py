@@ -147,10 +147,12 @@ FIG10 = r"""
 \caption{Three phases of the animating caustic, one row per method, taken from
 the supplementary clips. All three rows share one camera, verified identical by
 projecting known world points through both camera models to a disagreement of
-\num{0.0000}, and all three use the \emph{physical} fringe width rather than a
-visibility-exaggerated one, so the colour shown is the measured dispersion. The
-subject exposure is matched across rows; the SPPM background is black because
-the reference PBRT scene is bare, not because of an exposure choice.}
+\num{0.0000}. Our row uses the operational fringe width of 0.123 mm (18x the
+physical scene scale d~6.8 um); the Cycles and SPPM rows are geometric
+references with no Airy band width. The fringe count in our row is a display
+choice; no physical fringe width is claimed. The subject exposure is matched
+across rows; the SPPM background is black because the reference PBRT scene is
+bare.}
 \label{fig:ripple}
 \end{figure*}
 """

@@ -9,7 +9,8 @@ Four panels from the shipped clips, one medium variable changed at a time:
   clear  |  red water  |  red glass  |  both
 
 Sources are docs/media/ripple_{ours,water_red,glass_red,both_red}.gif -- the same
-animation, same camera, same physical Airy width, so the only variable is the
+animation, same camera, same operational Airy width (0.123 mm, 18x the physical
+6.8 um), so the only variable is the
 medium. Frames are read from the GIFs rather than re-rendered so the figure cannot
 disagree with the artefacts it shows.
 

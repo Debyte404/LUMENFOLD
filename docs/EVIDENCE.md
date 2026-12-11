@@ -41,7 +41,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy profile | **8.118e-03** of peak | `scipy.special.airy` | 14.1 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
-| fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-74 |
+| fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
@@ -62,9 +62,9 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (61) |
 | "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.3% vs 33.9% (ours 1.62% after ties; 61) |
 | fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
-| fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 is finite-pupil-limited (71-75) |
-| fringe exponent 0.6667 as a law test | the d-scaled grid imposes the sampling scale | 0.652 on a fixed physical grid; the analytic Ai^2 control is 0.669 (+0.4%); the finite-pupil shift is about -2.6% (72-75) |
-| fringe exponent 0.621 as a law test | the d-scaled 400-point protocol; the fixed-grid value is 0.611 | 0.611 at 1600 points (0.617 at 3200) (72-75) |
+| fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 (0.618 at 3200) is finite-pupil-limited (71-76) |
+| fringe exponent 0.6667 as a law test | the d-scaled grid imposes the sampling scale | 0.652 on a fixed physical grid; the analytic Ai^2 control is 0.669 (+0.4%); the finite-pupil shift is about -2.6% (72-76) |
+| fringe exponent 0.621 as a law test | the d-scaled 400-point protocol; the fixed-grid value is 0.611 | 0.611 at 1600 points (0.618 at 3200) (72-76) |
 | "shadow range remains small until \|X\|≳5" | at \|X\|=5 the relative bound is 2.94, order unity at 4.5 | <0.1 for \|X\|≲3.4 for the reference scene (T_p≈77); uncontrolled beyond (73, 74) |
 | "Blender add-on evaluates the shadow branch" | the shipped ridge_distance is unsigned | both shipped paths evaluate u≥0; the [-4,8] LUT is signed-capable but not fed negative values (73, 74) |
 | "5w_c is where the profile reaches the 0.15 floor" | the LUT at u=5 is 0.43 (b≈0.52); the floor is at the Airy zeros (first 2.338) | 5w_c is a support choice; the floor keeps the zeros nonzero (74, 75) |
@@ -5413,3 +5413,58 @@ intensity error twice it; "canonical 6.8 um" is renamed "physical scene scale".
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261211T033957Z.md`, gitignored).
+
+## 76. Round-6 corrections: global ceiling, entropy bookkeeping, 0.618, scoping (2026-12-11)
+--------------------------------------------------------------------------------
+
+The seventh review round found no Criticals. It found one substantive omission
+and two sentence-level issues, plus propagation minors; this section records
+the corrections.
+
+**Global display ceiling in the method.** Algorithm 1 now has a final Pass 4
+`I_i <- min(I_i, 1.35 kappa)` over all receiver pixels, and the construction
+paragraph states that the ceiling is applied globally. Outside `B_w` the wave
+term is not applied, but the global ceiling may still cap geometric outliers
+(0.64% of the receiver at 1024^2). The `showcase` path applies the cap
+globally; the older `caustic.cpp` library path caps only in the band and is not
+the path the paper describes.
+
+**Bookkeeping vs audit.** The 100.000% receiver statement is the band-local
+ratio the paper itself calls circular (`rem:circular`); the text now says the
+bookkeeping closes by construction and cites the non-circular transport audit
+(96.41% throughput) separately. The shipped clipped field is where the display
+ceiling removes energy.
+
+**2.2% attribution.** The `1.35 kappa` clip binds over 2.2% of the receiver in
+the native green channel: 0.64% from the geometric field alone, about 1.6
+percentage points added by the band rescale. The earlier wording made the band
+rescale the cause of the whole 2.2%.
+
+**0.618 at 3200.** The tool now prints the weak-fold exponent at 1600 and 3200
+points: 0.6108 and 0.6179, i.e. 0.611 and 0.618. The paper/README/CRITIQUE/§0.1
+and §0.2 use 0.618 for the 3200-point protocol.
+
+**Profile table vs amplitude LUT.** The verification paragraph now distinguishes
+the amplitude LUT (the `(1/pi) int cos` formula; matches scipy Ai to 8.118e-3 of
+peak) from the shipped intensity table (matches |Ai|^2 to 1.6e-6). CRITIQUE
+says the same.
+
+**Scoping minors.** README's "2 px" is corrected to 0.1 px physical / 2 px for
+the 0.123 mm clip; the conclusion and `docs/README`/`tools/README` scope the
+0.123 mm width to our row; `tools/insert_paper_figures.py` and
+`tools/make_red_media_figure.py` no longer carry the old physical-width
+sentences; `results.tex` says "three kinds of spatial scale"; the cusp caption
+and amplitude/intensity wording were already fixed in §75.
+
+**Historical note.** The older §14.5b attribution of the ~72% removal to "Airy
+replacement + display ceiling" is superseded: the display ceiling is the one
+place energy is removed in the shipped clipped field (§75/§76).
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 29 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261211T041945Z.md`, gitignored).

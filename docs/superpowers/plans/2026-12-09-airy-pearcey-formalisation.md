@@ -460,7 +460,8 @@ is in addendum 7.
 - [x] Outside B_w: wave term not applied; the global ceiling can cap geometric
   outliers (0.64% at 1024²); 2.2% native green = 0.64% ceiling + ~1.6 band;
   the energy/audit sentence is scoped to the unclipped field.
-- [x] Propagation: README/CRITIQUE use 0.611 (0.617 at 3200) and
+- [x] Propagation: README/CRITIQUE use 0.611 (0.617 at 3200; addendum 13
+  corrects this to 0.618) and
   "coordinate-scaling"; appendix lists Fig. 11(a,b) at 1.565 um and (c,d) at
   1.5 mm; 6.8 um is the physical scene scale.
 - [x] Records/tools: §73 restored; §0.2 pipes escaped/rows added; EVIDENCE §75;
@@ -468,6 +469,32 @@ is in addendum 7.
   verify_against_photo/frame_test2/tools.README corrected; README no longer
   says the paper uses 6.8 um; CRITIQUE 1.62%; cusp caption; amplitude bound;
   "physical scene scale" wording.
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 13 (2026-12-11, thirteenth execution pass: round-6 corrections)
+
+- [x] Global display ceiling: Algorithm 1 has a final Pass 4
+  `I_i <- min(I_i, 1.35 kappa)` over all receiver pixels; the construction says
+  the cap is global; outside `B_w` the wave term is not applied but the ceiling
+  may cap geometric outliers (0.64% at 1024²). `showcase` is the described
+  path; `caustic.cpp`'s band-only cap is not.
+- [x] Bookkeeping vs audit: 100.000% is the circular band-local ratio
+  (`rem:circular`); the non-circular transport audit (96.41%) is cited
+  separately; the clipped field's only energy removal is the display ceiling.
+- [x] 2.2% attribution: 0.64% geometric + ~1.6 pp band, not "the band rescale
+  drives 2.2%".
+- [x] 0.618 at 3200: the tool prints weak 1600/3200 = 0.6108/0.6179; all
+  summaries use 0.611/0.618.
+- [x] Profile table vs amplitude LUT: verification distinguishes the amplitude
+  formula (8.118e-3 vs scipy Ai) from the shipped intensity table (1.6e-6 vs
+  |Ai|²); CRITIQUE matches.
+- [x] Scoping: README 2 px -> 0.1 px physical/2 px clip; conclusion and
+  docs/README/tools README scope 0.123 mm to our row; insert_paper_figures and
+  make_red_media docstrings corrected; results "three kinds of scale"; §14.5b
+  supersession noted in §76.
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants

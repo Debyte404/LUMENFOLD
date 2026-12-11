@@ -29,7 +29,7 @@ These share no code with the estimator, which is the point.
 | `accuracy_vs_ground_truth.py` | Three-way accuracy: ours vs Cycles vs the brute-force truth, tiled. Its coverage line uses an asymmetric top-5% mask (withdrawn, EVIDENCE 61); use `breadth_study.py`. |
 | `band_norm_eval.py`, `test_band_norm.py` | Band-normalisation candidates behind `showcase --band-norm shipped\|U\|N` (`--dump-gain` for storage headroom), scored against the brute-force truth by pre-registered criteria; the test checks that the default stays byte-identical and that U conserves band flux. EVIDENCE 62 (both candidates MISS). |
 | `flux_weight_eval.py` | `showcase --splat-weight flux` (cos(theta_in) per wall sample, no 1/\|J\|) scored against the truth: raw estimator vs jac, and the pipeline with the shipped and U bands. EVIDENCE 63. |
-| `check_lean.py` | Builds `lean/` (Lean 4 + Mathlib), rejects `sorry`/`admit`/`axiom`, prints `#print axioms` for all 45 theorems (34 cited in the paper), and fails if a theorem the paper cites via `\leanref{}` is missing. Audit C13. EVIDENCE 65-75. |
+| `check_lean.py` | Builds `lean/` (Lean 4 + Mathlib), rejects `sorry`/`admit`/`axiom`, prints `#print axioms` for all 45 theorems (34 cited in the paper), and fails if a theorem the paper cites via `\leanref{}` is missing. Audit C13. EVIDENCE 65-76. |
 | `flux_u_float_remeasure.py` | flux + U and shipped scored from unclipped float dumps (`showcase --dump-float x.npy`: float32 (N, N, 3), row 0 = +Y). EVIDENCE 64. |
 | `breadth_study.py` | Threshold-free breadth: the smallest receiver area holding 50% / 80% of the power, for a field vs the brute-force truth, plus top-1% core coverage and the ceiling-plateau fraction. `--bake` runs the pipeline ablation through `showcase --ablate raw\|cap\|band\|full --splat-weight jac\|count` (defaults bit-identical to the shipped bake). EVIDENCE 61. |
 | `spmm_vs_groundtruth.py` | SPPM scored on the same axis, with the sign convention stated. |
@@ -73,7 +73,7 @@ These share no code with the estimator, which is the point.
 | Tool | Purpose |
 |---|---|
 | `production_renders.py` | The deliverable stills and clips (`--combined-only`, `--cycles-clips`). |
-| `ripple_gifs.py` | The three ripple GIFs, one camera, operational 0.123 mm Airy width (18× canonical; `--validate` for frame 0 only, `--encode-only`). |
+| `ripple_gifs.py` | The three ripple GIFs, one camera; our row uses the operational 0.123 mm Airy width (18× physical), the Cycles/SPPM rows are geometric references (`--validate` for frame 0 only, `--encode-only`). |
 | `make_no_exaggeration_figure.py` | Canonical physical fringe width (6.8 µm) vs the ~220× exaggeration, side by side, for the README. |
 | `make_paper_figures_pdf.py` | The paper's figures as vector PDF (incl. Fig. 1 as a to-scale technical drawing) with alpha flattened. |
 | `build_paper_pdf.py` | Compile the CGF paper with tectonic or pdflatex and report the page count. |
