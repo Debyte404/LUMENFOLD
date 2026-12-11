@@ -43,13 +43,14 @@ wave diffraction integral of the cubic phase \eqref{eq:phase} at 450, 550, and
 650\,nm with fold strength $c=\SI{1e-2}{\metre}$ ($T_p\approx39$) and fits a
 power law to the peak-to-first-lit-side-minimum distances. On a fixed physical
 grid (1600 points, the same samples at every wavelength) the fitted exponent is
-$0.652$, \SI{2.2}{\percent} below $2/3$; the residual is the discrete
-first-minimum estimator. If the grid is scaled by $d(\lambda)$ instead, the
-same estimator returns $0.6667$ by construction, which checks the
-self-similarity of the integral rather than the exponent. At the weaker
-$c=\SI{1e-3}{\metre}$ ($T_p\approx18$) the estimator returns $0.621$ because
-the finite pupil shifts the broad peak. The analytic exponent $2/3$ derived
-from catastrophe optics remains the exact governing law.
+$0.652$, \SI{2.2}{\percent} below $2/3$. The analytic $\Ai^2$ control on the
+same grid gives $0.669$ (\SI{0.4}{\percent} below), so the residual is the
+finite-pupil shift of the broad peak ($T_p = 41.2, 38.5, 36.4$ at the three
+wavelengths), not the discrete estimator. A grid scaled by $d(\lambda)$ returns
+$0.6667$, a coordinate-scaling check rather than an independent exponent. At
+the weaker $c=\SI{1e-3}{\metre}$ the fixed-grid estimator gives $0.611$, the
+same finite-pupil effect more strongly. The analytic exponent $2/3$ is the
+asymptotic law; at finite $T_p$ the measured value is $0.652$.
 
 \subsection{The ray map survives a second implementation}
 \label{sec:verify-parity}
@@ -101,16 +102,17 @@ When all four air--glass and glass--water interfaces are accounted for starting 
 the distant source, normal-incidence Fresnel losses total $\approx \SI{8.5}{\percent}$,
 yielding an absolute four-interface transmission of $\approx \SI{91.5}{\percent}$.
 
-\paragraph{Band-local conservation.} Within the detected fold band, the wave
-correction preserves \SI{100}{\percent} of the incident geometric flux
-($\int_{\mathcal{B}} I_{\text{wave}} = \int_{\mathcal{B}} I_{\text{geom}}$,
+\paragraph{Band-local conservation.} Within the corrected band
+$B_w = \{\,i : s_i < 5w_c\,\}$, the wave correction preserves \SI{100}{\percent}
+of the incident geometric flux
+($\int_{B_w} I_{\text{wave}} = \int_{B_w} I_{\text{geom}}$,
 Lemma~\ref{lem:flux}).
 
-\paragraph{Receiver energy conservation.} Outside the band $B$, the wave
+\paragraph{Receiver energy conservation.} Outside $B_w$, the wave
 correction leaves geometric flux unmodified ($I_i = G_i$).
-Inside the band, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:kstar} is strictly flux-neutral ($\sum_{i \in B} I_i = \sum_{i \in B} G_i$).
-Across the receiver grid, the corrected field carries \SI{100.000}{\percent} of total geometric energy in double precision ($\num{1.000000}$, and $> \SI{99.999}{\percent}$ in 32-bit accumulation).
-Inside the band, the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$ ($< 1.35\kappa = 8.10\times$), so the ceiling is non-binding and causes no loss. The peak ($7.55\times$) occurs outside the band in the geometric core.
+Inside $B_w$, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:kstar} is strictly flux-neutral ($\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$).
+Across the receiver grid, before the display ceiling, the corrected field carries \SI{100.000}{\percent} of total geometric energy in double precision ($\num{1.000000}$, and $> \SI{99.999}{\percent}$ in 32-bit accumulation).
+In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$ ($< 1.35\kappa = 8.10\times$), so the ceiling is non-binding there and band flux is conserved. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
 The audit confirms that the wave correction redistributes energy without creating
 or destroying it.
 

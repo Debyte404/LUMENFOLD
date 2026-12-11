@@ -64,7 +64,7 @@ explicit rays that neither method produced — with an identical metric:
 |---|---|---|---|
 | 40 mm tiles | **0.917** | 0.853 | 0.828 |
 | 5 mm tiles | 0.721 | **0.722** | 0.405 |
-| coverage of the ground-truth caustic core (equal-area masks) | **71.3 %** | — | 33.9 % |
+| coverage of the ground-truth caustic core (top-1% masks; ours 1.62% area after ties) | **71.3 %** | — | 33.9 % |
 
 Production cost for **one fixed geometry family** — not a general speed-up claim:
 

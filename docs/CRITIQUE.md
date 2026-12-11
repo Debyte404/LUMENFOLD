@@ -104,7 +104,7 @@ on all sides:
 | 64 | 5 mm | **0.720** | 0.400 |
 
 Of the ground truth's caustic core (its brightest 1%), our field's brightest 1%
-covers **71.3%** and Cycles' **33.9%** (EVIDENCE 61). The earlier 100.0% / 54.7%
+covers **71.3%** and Cycles' **33.9%** (EVIDENCE 61). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the
 independent reference at every scale, and the margin widens as the scale

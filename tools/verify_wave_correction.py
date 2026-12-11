@@ -130,30 +130,9 @@ def main():
     print("=== B. does the fringe scale really go as lambda^(2/3)? ===")
     lams = np.array([450e-9, 550e-9, 650e-9])
     cB = 1e-2
-    widths = []
-    for L in lams:
-        dd = airy_scale(L, cB)
-        xx = np.linspace(-3.2 * dd, 1.6 * dd, 400)
-        II = fold_intensity(xx, L, cB)
-        ip = int(np.argmax(II))
-        seg = II[:ip]
-        mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
-        jj = int(mins[-1]) if len(mins) else ip
-        widths.append(abs(xx[jj] - xx[ip]))
-    widths = np.array(widths)
-    fit = np.polyfit(np.log(lams), np.log(widths), 1)[0]
-    print(f"  fold strength c = {cB:.0e} m "
-          f"(T_p = (k c/2)^(1/3) ~ 39, well resolved)")
-    print(f"  wavelengths {[f'{l*1e9:.0f}' for l in lams]} nm")
-    print(f"  peak-to-first-lit-side-minimum {[f'{w*1e6:.3f}' for w in widths]} um")
-    print(f"  numerically fitted exponent in lambda : {fit:.4f}")
-    print(f"  analytic prediction (see airy_scale)  : {2/3:.4f}")
-    print(f"  solver's dispersion uses              : 0.6667")
-    print(f"  |error| = {abs(fit - 2/3):.4f}")
 
-    # Fixed physical grid (same x samples for all wavelengths): the window is
-    # no longer scaled by d(lambda), so the fit is an independent exponent
-    # measurement rather than a self-similarity check.
+    # Fixed physical grid (same x samples for all wavelengths): the independent
+    # exponent measurement.  The window is not scaled by d(lambda).
     dmax = max(airy_scale(L, cB) for L in lams)
     xf = np.linspace(-3.2 * dmax, 1.6 * dmax, 1600)
     widths_f = []
@@ -166,27 +145,62 @@ def main():
         widths_f.append(abs(xf[jj] - xf[ip]))
     widths_f = np.array(widths_f)
     fit_f = np.polyfit(np.log(lams), np.log(widths_f), 1)[0]
-    print(f"  fixed-grid check (1600 points, same x samples):")
+    print(f"  fixed physical grid, c = {cB:.0e} m "
+          f"(T_p ~ 39), 1600 points, same x samples:")
     print(f"    widths {[f'{w*1e6:.3f}' for w in widths_f]} um; "
-          f"fitted exponent {fit_f:.4f} ({abs(fit_f-2/3)/(2/3)*100:.1f}% below 2/3)")
+          f"fitted exponent {fit_f:.4f} "
+          f"({abs(fit_f-2/3)/(2/3)*100:.1f}% below 2/3)")
 
-    # Weak fold c=1e-3: the finite-pupil peak shift limits the same estimator.
-    cW = 1e-3
-    widths_w = []
+    # Analytic Ai(Xc)^2 on the SAME fixed grid: isolates the finite-pupil
+    # shift from the discrete estimator.
+    widths_a = []
     for L in lams:
-        dd = airy_scale(L, cW)
+        dd = airy_scale(L, cB)
+        IIa = np.abs(airy(xf / dd)[0]) ** 2
+        ip = int(np.argmax(IIa))
+        seg = IIa[:ip]
+        mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
+        jj = int(mins[-1]) if len(mins) else ip
+        widths_a.append(abs(xf[jj] - xf[ip]))
+    widths_a = np.array(widths_a)
+    fit_a = np.polyfit(np.log(lams), np.log(widths_a), 1)[0]
+    print(f"    analytic Ai^2 control on the same grid: "
+          f"exponent {fit_a:.4f} ({abs(fit_a-2/3)/(2/3)*100:.1f}% below 2/3)")
+
+    # d(lambda)-scaled 400-point grid: a coordinate-scaling check, not an
+    # independent exponent (the sampling itself carries the lambda^(2/3)).
+    widths = []
+    for L in lams:
+        dd = airy_scale(L, cB)
         xx = np.linspace(-3.2 * dd, 1.6 * dd, 400)
-        II = fold_intensity(xx, L, cW)
+        II = fold_intensity(xx, L, cB)
         ip = int(np.argmax(II))
         seg = II[:ip]
         mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
         jj = int(mins[-1]) if len(mins) else ip
-        widths_w.append(abs(xx[jj] - xx[ip]))
+        widths.append(abs(xx[jj] - xx[ip]))
+    widths = np.array(widths)
+    fit = np.polyfit(np.log(lams), np.log(widths), 1)[0]
+    print(f"  d-scaled 400-point grid (coordinate-scaling check): "
+          f"exponent {fit:.4f}")
+
+    # Weak fold c=1e-3 on the same fixed-grid protocol: the finite-pupil
+    # shift of the broad peak is stronger there.
+    cW = 1e-3
+    dmax_w = max(airy_scale(L, cW) for L in lams)
+    xw = np.linspace(-3.2 * dmax_w, 1.6 * dmax_w, 1600)
+    widths_w = []
+    for L in lams:
+        II = fold_intensity(xw, L, cW)
+        ip = int(np.argmax(II))
+        seg = II[:ip]
+        mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
+        jj = int(mins[-1]) if len(mins) else ip
+        widths_w.append(abs(xw[jj] - xw[ip]))
     widths_w = np.array(widths_w)
     fit_w = np.polyfit(np.log(lams), np.log(widths_w), 1)[0]
-    print(f"  weak-fold c = {cW:.0e} m (T_p ~ 18, finite-pupil-limited):")
-    print(f"    widths {[f'{w*1e6:.3f}' for w in widths_w]} um; "
-          f"fitted exponent {fit_w:.4f}")
+    print(f"  weak fold c = {cW:.0e} m (T_p ~ 18), fixed 1600 grid: "
+          f"exponent {fit_w:.4f} (finite-pupil-limited)")
 
 
 if __name__ == "__main__":

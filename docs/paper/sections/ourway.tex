@@ -18,7 +18,7 @@ changes.
 Sample the surface, refract, splat, and compute $|\detJ|$ by finite differences
 of the map \eqref{eq:raymap}. Threshold $|\detJ|$ to find the band. Outside the
 corrected band (the detected band plus a narrow shell), keep the geometric
-field untouched. Inside it, replace the divergent weight with the
+field untouched. Inside it, replace the geometric weight with the
 peak-normalised Airy profile evaluated at the (unsigned) distance to the band,
 and rescale that band's values so it integrates to the flux it had before.
 Because the correction is confined to the corrected band and conserves its own
@@ -72,8 +72,7 @@ For a given scene and physical wavelength $\lambda$, $\epsilon$ is a \emph{fixed
 Holding $\epsilon = 0.0592$ fixed as the computational grid resolution $N$ increases ($N = 256 \to 2048$):
 the cell count scales from $1{,}311$ cells at $256^2$ ($\SI{2.00}{\percent}$ of grid, due to coarse discrete cell quantization)
 to $19{,}600$ at $1024^2$ ($\SI{1.87}{\percent}$) and $78{,}495$ at $2048^2$ ($\SI{1.87}{\percent}$),
-converging to a stable physical area fraction of $\approx \SI{1.87}{\percent}$ of the receiver domain
-and accurately sampling the interior diffraction profile.
+converging to a stable physical area fraction of $\approx \SI{1.87}{\percent}$ of the receiver domain.
 Conversely, in the geometric limit $\lambda \to 0$ (or $w \to 0$), the physical threshold $\epsilon \to 0$,
 contracting the physical band area $\operatorname{area}(B) \to 0$ onto the measure-zero fold curve $\Hm(\fold)$.
 
@@ -95,7 +94,8 @@ Euclidean distance transform (EDT) \cite{felzenszwalb2012}.
 Here, $s_i \ge 0$ is the distance to the detected band $B$: zero on $B$ and
 increasing outward. The correction is applied on the dilated band
 $B_w = \{\,i : s_i < 5\,w_c\,\}$, where $w_c$ is the channel's correction
-width; it maps $s_i$ to the illuminated branch of the canonical fold profile,
+width ($5w_c$ is where the profile reaches its $0.15$ floor); it maps $s_i$ to
+the illuminated branch of the canonical fold profile,
 $u = s_i/w_c \ge 0$. The evaluation table spans $u \in [0, 8]$,
 encompassing the primary caustic peak at $u = 1.0188$ and the first several
 diffraction fringes. The shadow branch $u<0$ is not represented by this table.
@@ -147,7 +147,7 @@ The ceiling in the actual construction is
 $I_i = \min\big(\min(\bar G_i,\kappa)b(s_i)k^{*},\,1.35\kappa\big)$, which can
 clip the brightest band pixels and breaks the exact equality of
 Lemma~\ref{lem:flux} (a one-pixel instance at $\kappa = 6$ is machine-checked as
-\leanref{clip_breaks_flux}). We state the lemma for the unclipped case and report the size of the discrepancy from a separate audit (Section~\ref{sec:verify-energy}). We do not claim an exactness the implementation does not have.
+\leanref{clip_breaks_flux}). We state the lemma for the unclipped case and report the clip's extent in Section~\ref{sec:verify-energy}. We do not claim an exactness the implementation does not have.
 
 The tempting alternative is to rescale the whole channel after the display clamp
 so the overall level looks right. That fails: the clamp has already bounded the

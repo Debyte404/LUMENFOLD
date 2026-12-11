@@ -90,10 +90,13 @@ Table~\ref{tab:cost} are the unoptimised ones, and anyone extending this
 implementation should expect to make it substantially faster without touching
 the parts of the method that matter.
 
-The other cost is scene-dependent in a way worth flagging. The correction's
-expense scales with the measure of the band, and the band's measure scales with
-how much of the receiver the caustic covers. On the scene here that is a small
-fraction, which is why the correction is affordable. A scene whose caustic
+The other cost is scene-dependent in a way worth flagging. The corrected area
+$B_w$ scales with how much of the receiver the caustic covers; on this scene the
+detected band $B$ occupies $\approx\SI{1.87}{\percent}$ and $B_w$ adds a
+$5w_c$ shell, both small, which is why the correction is affordable. The shipped
+$k^{*}$ pass and the EDT sweep the full grid, however, so the cost is
+$O(N^2)$ rather than proportional to the band; restricting the pass to $B_w$ is
+the optimisation. A scene whose caustic
 covers a large part of the receiver would change the trade, and we have not
 measured where the crossover lies (Section~\ref{sec:limits-cost}).
 

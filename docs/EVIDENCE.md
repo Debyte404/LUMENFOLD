@@ -38,10 +38,10 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 |---|---|---|---|
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
 | field vs independent geometric trace | **r = 0.917** at 40 mm; 0.721 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
-| coverage of the ground-truth caustic core, equal-area masks | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
+| coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy profile | **8.118e-03** of peak | `scipy.special.airy` | 14.1 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
-| fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid (self-similarity); 0.621 at c=1e-3 is finite-pupil-limited | independent numerical quadrature | 14.3, 71-73 |
+| fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-74 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
@@ -60,10 +60,12 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fringe scale 123 um / 12.2x | dimensionally mismatched normal form | canonical **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (61) |
-| "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | equal-area masks: 71.3% vs 33.9% (61) |
+| "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.3% vs 33.9% (ours 1.62% after ties; 61) |
 | fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
-| fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.6667 at c=0.01; 0.621 at c=1e-3 is finite-pupil-limited (71, 72) |
-| fringe exponent 0.621 as a law test | finite-pupil shift of the broad peak at T_p~18 | 0.6667 at c=0.01, T_p~39 (72) |
+| fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 is finite-pupil-limited (71-74) |
+| fringe exponent 0.6667 as a law test | the d-scaled grid imposes the sampling scale | 0.652 on a fixed physical grid; the 2.2% residual is the finite-pupil peak shift (72-74) |
+| "shadow range remains small until |X|≳5" | at |X|=5 the relative bound is 2.94, order unity at 4.5 | <0.1 for |X|≲3.4 for the reference scene (T_p≈77); uncontrolled beyond (73, 74) |
+| "Blender add-on evaluates the shadow branch" | the shipped ridge_distance is unsigned | both shipped paths evaluate u≥0; the [-4,8] LUT is signed-capable but not fed negative values (73, 74) |
 
 ### 0.3 The limits that remain
 
@@ -5295,4 +5297,57 @@ one numerical claim was over-precise. This section records the corrections.
 `python tools/build_paper_ieee.py`: 29 pages, 0 overfull, `eq:scalelaw` = 14.
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14
-(report `out/audit/report_20261211T014827Z.md`, C13 45/34).
+(report `out/audit/report_20261211T014827Z.md`, C13 45/34; `out/` is gitignored).
+
+## 74. Round-4 corrections: scale labels, B_w verification, finite-pupil exponent (2026-12-11)
+--------------------------------------------------------------------------------
+
+The fifth review round found no error in the formalised identities or the
+measurements, but two scale claims were false and several records/explanations
+were imprecise. This section records the corrections.
+
+**Scale labels.** The ripple clips use \SI{0.123}{\milli\meter}, $18\times$ the
+canonical \SI{6.8}{\micro\metre} physical scale; the shipped/colour panels use
+\SI{1.5}{\milli\meter} ($220\times$); the sensitivity study uses \SI{0.02}{\meter}.
+The Fig.~10/12 captions, the conclusion, and the appendix parameter table now
+state these operational widths and reserve "physical" for $d\approx6.8\,\mu$m;
+the Fig.~10 footer was regenerated ("operational fringe width, 18x canonical").
+No physical fringe count is claimed.
+
+**Method/code consistency.** `verification.tex` now uses the corrected band
+$B_w=\{s<5w_c\}$, not $B$; outside $B_w$ the field is untouched, and the shell
+$B_w\setminus B$ is included in the flux ratio. The ceiling paragraph is
+scoped: in the $256^2$ sensitivity configuration ($w=0.02$ m) it is
+non-binding; in the shipped $1024^2$ field ($w=1.5$ mm) the $1.35\kappa$ clip
+binds over 2.2% of the receiver and the clipped flux is not conserved. The
+100.000% energy statement is qualified "before the display ceiling". The cost
+text no longer claims the shipped pass scales with the band: the corrected
+area $B_w$ is band-dependent, but the $k^{*}$ pass and EDT are full-grid
+$O(N^2)$. The Blender add-on is no longer described as a shipped path in the
+method paragraph; its distance is unsigned and the $[-4,8]$ LUT is
+signed-capable but not fed negative values.
+
+**Exponent protocol.** The fixed physical grid (1600 points) gives 0.652
+(2.2% below 2/3); the analytic $\Ai^2$ control on the same grid gives 0.669
+(0.4% below), so the residual is the finite-pupil shift of the broad peak
+($T_p = 41.2/38.5/36.4$), not grid discretization. The $d$-scaled 400-point
+grid gives 0.6667 as a coordinate-scaling check; the weak fold $c=10^{-3}$ on
+the fixed grid gives 0.611. The tool prints the fixed-grid fit first, then the
+analytic control, the scaled check, and the weak fold. README/CRITIQUE/§0.1
+and the paper use 0.652.
+
+**Records.** §0.2 now registers the withdrawn 0.6977/0.6667-as-law values, the
+"shadow small until $|X|\gtrsim5$" claim, and the "Blender evaluates the
+shadow branch" claim, with the current replacements; C08 is labelled top-1%
+masks (ours 1.62% after ties); C13 is ordered by metric; CRITIQUE's
+100.0/54.7 is corrected to 99.9/54.7; `tools/README.md` says EVIDENCE 65-74;
+the appendix heading is "controlled away from the Airy zeros"; the notation
+lists $B_w$; the $u<-1$ ablation is labelled a signed-profile control.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 29 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34).

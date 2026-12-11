@@ -101,7 +101,7 @@ Eq.~\eqref{eq:scalelaw} & \leanref{fringeScale_eq} \\
 Corollary~\ref{cor:scaling} & \leanref{fringeScale_ratio} \\
 cusp and fold exponents & \leanref{cusp_amplitude}, \leanref{fold_amplitude} \\
 $d \approx 6.77\,\mu$m & \leanref{dScene_bounds} \\
-first-zero position ($2.3381\,d$; constant standard) & \leanref{first_zero_bounds} \\
+first-zero position ($2.3381\,d$; standard constant) & \leanref{first_zero_bounds} \\
 pixel / $d \approx 46$ & \leanref{pixel_ratio_bounds} \\
 solar blur $\approx 925\,\mu$m & \leanref{sunBlur_bounds}, \leanref{sunBlur_ratio_bounds} \\
 withdrawn $123.1\,\mu$m value & \leanref{withdrawn_value_not_fringeScale} \\
@@ -125,8 +125,8 @@ $0.1$\,m diameter) are the scene's stated values. The Lean coordinate
 \texttt{canonicalX} is the negative of the paper's $X$ in \eqref{eq:canonical}.
 The one-sided truncated integral's limit is
 $\mathtt{airyLimit}(-X)=\pi\Ai(-X)$, i.e.\ $\Ai(-X)$ after dividing by $\pi$;
-the symmetric integral's limit is twice that, $2\pi\Ai(-X)$, which is the
-$2\pi/T_p$ factor in $U$.
+the symmetric integral's limit is twice that, $2\pi\Ai(-X)$; after the
+$1/T_p$ normalisation this gives the $2\pi/T_p$ factor in $U$.
 
 \paragraph{What is not machine-checked.} Not proved here: Whitney's normal form
 for the rank-one map; the identification of the Airy function with a power
@@ -160,7 +160,7 @@ wavelength-dependent scale. A single cubic phase therefore carries the entire
 result, and the fold is the one catastrophe that can be treated this way:
 higher-order caustics do not factor.
 
-\paragraph{Why the pupil truncation is controlled in the band.} The integral
+\paragraph{Why the pupil truncation is controlled away from the Airy zeros.} The integral
 \eqref{eq:phase} is stated over $\rho \in [-1,1]$, a finite pupil, while the
 Airy function is an integral over the whole line. The change of variables is
 exact: with $T_p=(kc/2)^{1/3}$ and the paper's
@@ -176,13 +176,14 @@ is at most $6/T_p^2$ by integration by parts (\leanref{airyTail_abs_le},
 is at most $12/T_p^2$, or $12/T_p^3$ after the $1/T_p$ normalisation
 (\leanref{airySymmetricIntegral_error_le}). Within this checked regime, the
 relative error of the truncated Airy approximation is at most
-$6/(\pi T_p^2|\Ai(-X)|)$: it is below $0.1$ for $|X|\lesssim3.4$, reaches
-order unity at $|X|\approx4.5$, where the Airy tail falls below the
-finite-pupil endpoint contribution, and for $|X|\gtrsim5$ the truncated Airy
-form is not a controlled relative approximation. The C++ renderer evaluates only the
-illuminated branch ($u=s/w\ge0$ on a $[0,8]$ table); the Blender add-on's
-shipped bake also supplies an unsigned distance, although its LUT is defined on
-$[-4,8]$. For that reason the correction is confined to the band.
+$6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from the
+Airy zeros, and for the reference scene ($T_p\approx77$) it is below $0.1$ for
+$|X|\lesssim3.4$ on the shadow side, order unity at $|X|\approx4.5$, where the
+Airy tail falls below the finite-pupil endpoint contribution, and for
+$|X|\gtrsim5$ the truncated Airy form is not a controlled relative
+approximation. The C++ renderer evaluates only the
+illuminated branch ($u=s/w\ge0$ on a $[0,8]$ table). For that reason the
+correction is confined to $B_w$.
 
 \paragraph{The scaling, assembled.} Writing the canonical coordinate from the
 proof of Proposition~\ref{prop:foldnormal} as
@@ -256,7 +257,8 @@ $\dir, \trn, \eta$ & source direction, refracted direction \eqref{eq:snell}, ind
 $c_i, c_t, T$ & cosines of incidence/transmission, Fresnel power \eqref{eq:fresnel} \\
 $\Hm, \Jm, \detJ$ & ray map \eqref{eq:raymap}, Jacobian, and determinant \\
 $\fold, \recv, I$ & fold locus $\{\detJ = 0\}$, receiver footprint, irradiance \eqref{eq:irradiance} \\
-$B, s, w_c$ & detected fold band, distance to $B$, fringe width \eqref{eq:perchannel} \\
+$B, B_w$ & detected fold band, corrected band $\{\,s<5w_c\,\}$ \\
+$s, w_c$ & distance to $B$, fringe width \eqref{eq:perchannel} \\
 $\Ai, X, b(s)$ & Airy function, canonical coordinate \eqref{eq:canonical}, profile \eqref{eq:profile} \\
 $\kappa, k^{*}$ & display ceiling, band flux ratio \eqref{eq:kstar} \\
 \bottomrule
@@ -273,13 +275,20 @@ Surface amplitudes $A_i$    & \num{0.65}, \num{0.40}, \num{0.25}, \num{0.15} \si
 Surface wavelengths $\Lambda_i$ & 42, 27, 17, 11 \si{\milli\meter} \\
 Source & distant, $0.53^\circ$, direction \eqref{eq:snell} \\
 Detector threshold $\epsilon$ & $\num{0.0592}$ ($\approx 2\%$ at $1024^2$) \\
-Reference width $w_{\text{ref}}$ & $\approx 6.8\,\mu\text{m}$ (physical \eqref{eq:scalelaw}), 2048-LUT on $[0,8]$ \\
+Reference widths & shipped/colour \SI{1.5}{\milli\meter} ($220\times$) \\
+ & ripple clips \SI{0.123}{\milli\meter} ($18\times$) \\
+ & sensitivity \SI{0.02}{\meter} \\
+ & physical scale law $d\approx6.8\,\mu$m \\
+ & C++ 2048-LUT on $[0,8]$ \\
 Profile floor \& ceiling & floor \num{0.15}, ceiling $1.35\,\kappa$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The reference width is the physical fringe scale for this geometry, derived
-from \eqref{eq:scalelaw} as $d \approx 6.8\,\mu\text{m}$ (first zero at $15.8\,\mu\text{m}$).
-The width is deliberately not inflated for visibility in full-receiver physical renders:
-the renders use this physical scale, showing true chromatic dispersion.
+The physical fringe scale for this geometry is $d \approx 6.8\,\mu$m (first
+zero at $15.8\,\mu$m), derived from \eqref{eq:scalelaw}; at $1024^2$ over
+$320$\,mm it is $\approx1/46$ pixel. The renders therefore use the operational
+widths listed above: \SI{1.5}{\milli\meter} ($220\times$) for the shipped and
+colour panels, \SI{0.123}{\milli\meter} ($18\times$) for the ripple clips, and
+\SI{0.02}{\meter} for the sensitivity study. The $\lambda^{2/3}$ chromatic
+scaling is physical; the fringe count is a display choice.

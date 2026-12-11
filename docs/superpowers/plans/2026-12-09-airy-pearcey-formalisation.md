@@ -401,16 +401,46 @@ is in addendum 7.
   The false "Blender evaluates the shadow branch" claim is removed.
 - [x] Shadow range quantified: `6/(πT_p²|Ai(-X)|)` is below 0.1 for
   `|X|≲3.4`, order unity at `|X|≈4.5`, uncontrolled for `|X|≳5`.
+  (Addendum 11 adds "on the shadow side" and the reference `T_p≈77`.)
 - [x] Verification: the tool now also runs a fixed physical grid (1600 points),
   giving exponent 0.652 (2.2% below 2/3), and the weak fold c=1e-3, giving
   0.621; the d-scaled grid gives 0.6667 by construction (self-similarity).
   Paper/README/CRITIQUE/§0.1 updated; `verification.tex` no longer claims
-  "to printed precision" as an independent measurement.
+  "to printed precision" as an independent measurement. (Addendum 11: the
+  0.6667 is a coordinate-scaling check; the weak fixed-grid value is 0.611;
+  the 0.652 residual is the finite-pupil peak shift.)
 - [x] Records: appendix `π Ai` factor wording (one-sided `πAi`, symmetric
   `2πAi`), heading "controlled in the band", caption grammar; `CLAIMS.md`
   C08/C13 updated to the current 71.3/33.9 and 1.50/0.71, 0.89/0.73 (the
   99.9/54.7 and 2.30/1.87 were withdrawn in EVIDENCE §61); tool ablation
   label; AirySeries "Proved here" lists the ODE pair; EVIDENCE §73.
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 11 (2026-12-11, eleventh execution pass: round-4 corrections)
+
+- [x] Scale labels: the ripple clips are 0.123 mm (18x canonical), the
+  shipped/colour panels 1.5 mm (220x), the sensitivity 0.02 m; 6.8 um is the
+  physical scale law only. Fig. 10/12 captions, conclusion, and the appendix
+  parameter table corrected; Fig. 10 footer regenerated; 12/12 figures pass.
+- [x] Method/code: `verification.tex` uses `B_w`, not `B`; outside `B_w` the
+  field is untouched; the ceiling paragraph is scoped (256² sensitivity
+  non-binding, shipped 1024² 2.2% clipped); the 100.000% energy statement is
+  "before the display ceiling"; the cost text says full-grid O(N²), with only
+  the corrected area band-dependent; the add-on is removed from the method
+  paragraph.
+- [x] Exponent: fixed grid 1600 -> 0.652 (2.2% below), analytic Ai² control
+  0.669 (0.4%), d-scaled 400 -> 0.6667 (coordinate check), weak fixed 1600 ->
+  0.611; the residual is the finite-pupil peak shift, not grid
+  discretization. Tool reordered so the fixed grid is primary.
+- [x] Shadow: "on the shadow side" and reference `T_p≈77` added in the proof
+  and appendix; `≈3.4/4.5/5`; heading "controlled away from the Airy zeros".
+- [x] Records: §0.2 rows for the withdrawn shadow/Blender/0.6667 claims; C08
+  top-1% masks (ours 1.62% after ties); C13 metric-major; CRITIQUE 99.9/54.7;
+  tools/README EVIDENCE 65-74; `B_w` in the notation table; ablation labelled
+  signed-profile control; EVIDENCE §74.
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants

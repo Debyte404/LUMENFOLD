@@ -375,7 +375,8 @@ Figure~\ref{fig:redmedia} renders each case in turn.
 \centering
 \includegraphics[width=\textwidth]{figures/fig12_red_media.pdf}
 \caption{The tinted medium, one variable at a time. The same animation, camera,
-physical Airy width and frame as Figure~\ref{fig:ripple}; only the medium differs.
+operational Airy width (\SI{0.123}{\milli\meter}, $18\times$ the canonical
+$6.8\,\mu$m) and frame as Figure~\ref{fig:ripple}; only the medium differs.
 The coefficients are per-metre Beer--Lambert chosen so each medium transmits about
 \num{0.90}, \num{0.15}, \num{0.03} over its real path, roughly
 \SI{90}{\milli\meter} of water and \SI{3.5}{\milli\meter} of glass. They are experiment parameters. They are not measurements of specific materials. Exposure is deliberately not
@@ -496,21 +497,21 @@ Inside the discrete renderer pipeline, where $u \ge 0$ is evaluated via the dist
 and physical fringes ($d \approx 6.8\,\mu\text{m}$) are sub-pixel at standard rasters ($312.5\,\mu\text{m}$ at $1024^2$),
 a smooth Gaussian redistribution yields a comparable coarse-scale irradiance, demonstrating
 that the renderer's primary numerical stability derives from band-local flux conservation and
-singularity bounding, while the Airy profile specifically supplies physical chromatic fringe
-separation and exact boundary matching.
+singularity bounding, while the Airy profile specifically supplies the
+$\lambda^{2/3}$ chromatic scaling and exact boundary matching.
 
 \begin{table}[tbp]
 \centering
 \caption{Parameter sensitivity study on a $256^2$ grid. Measured across variations in fold-detector
 threshold percentile $p$, Airy fringe scale multiplier $w$, and display ceiling cap on the
-benchmark scene. Response is quantified by fold-band area fraction, maximum peak
+benchmark scene. Response is quantified by detected-band ($B$) area fraction, maximum peak
 intensity, and RMSE relative to baseline ($p=2.0\%$, operational visibility width $w_{\text{base}}=\SI{0.02}{\meter}$,
 $\kappa=6.0\times$).}
 \label{tab:sensitivity}
 \small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-Configuration & Band & Peak & RMSE \\
+Configuration & Band $B$ & Peak & RMSE \\
 \midrule
 Threshold $p = 1.0\%$ & \SI{1.00}{\percent} & 7.549 & 0.5118 \\
 Threshold $p = 2.0\%$ (base) & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
@@ -535,7 +536,11 @@ Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an oper
 \caption{Three phases of the animating caustic, one row per method, taken from
 the supplementary clips. All three rows share one camera, verified identical by
 projecting known world points through both camera models to a disagreement of
-\num{0.0000}, and all three use the \emph{physical} fringe width, so the colour shown is the measured dispersion; no width is exaggerated for visibility. The
+\num{0.0000}, and all three use the same \emph{operational} fringe width of
+\SI{0.123}{\milli\meter}, which is $18\times$ the canonical physical scale
+$d\approx6.8\,\mu$m; the fringe \emph{count} is therefore a display choice, not
+a physical prediction, and no physical fringe width is claimed. The colour shown
+is the measured dispersion at that operational width. The
 subject exposure is matched across rows; the SPPM background is black because the reference PBRT scene is bare. The black background is not an exposure choice.}
 \label{fig:ripple}
 \end{figure*}

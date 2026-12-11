@@ -99,8 +99,10 @@ feasible, and we regard it as the natural continuation.
 \label{sec:limits-cost}
 
 The timing figures are from one machine and one implementation. The method's
-advantage is a boundedness argument with a cost attached, and the cost scales
-with the band's measure, which is scene-dependent. On a scene whose caustic
+advantage is a boundedness argument with a cost attached. The corrected area
+$B_w$ scales with the caustic's footprint and is scene-dependent, but the
+shipped pass and EDT are full-grid $O(N^2)$, so the cost is not proportional to
+the band. On a scene whose caustic
 covers a large fraction of the receiver, the wave term, already two thirds of
 a bake on this scene, would grow. We have not measured the crossover
 fraction, and we do not claim the method's cost profile generalises beyond the
