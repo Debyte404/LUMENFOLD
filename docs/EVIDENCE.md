@@ -37,7 +37,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | claim | current value | instrument that did not share our estimator | section |
 |---|---|---|---|
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
-| field vs independent geometric trace | **r = 0.917** at 40 mm; 0.721 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
+| field vs independent geometric trace | **r = 0.912** at 40 mm; 0.720 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
 | coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy header table `kAiryLUT` | **7.699e-08** of peak; first local minimum 1.800e-6 at u=2.3371 | `scipy.special.airy` | 14.1, 77 |
 | showcase runtime amplitude | **8.118e-03** amplitude; **1.576e-02** squared intensity | `scipy.special.airy` | 14.1, 77 |
@@ -57,10 +57,10 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "17-18x less caustic noise" | scored against each method's own noisy reference | no ratio claimed; use the independent-axis correlation |
 | "both caustics peak at the same level" | both images clipped at 255 | withdrawn as vacuous |
 | "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 98.17% (14.5b, 80) |
-| "1.65x more accurate than Monte Carlo" | self-referenced target | 0.917 / 0.721 against the brute-force trace |
+| "1.65x more accurate than Monte Carlo" | self-referenced target | 0.912 / 0.720 against the brute-force trace |
 | fringe scale 123 um / 12.2x | dimensionally mismatched normal form | physical scene scale **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
-| "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (61) |
+| "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.43x / 0.85x at 1024^2, 0.68x / 0.70x at 4096^2 (81) |
 | "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.3% vs 33.9% (ours 1.62% after ties; 61) |
 | fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
 | fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 (0.618 at 3200) is finite-pupil-limited (71-76) |
@@ -77,14 +77,16 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 98.17%; two air-glass 91.5%; four-interface 90.7% (78, 80) |
 | "96.41% post-entry throughput / 3.59% deficit" | the audit discarded rays whose inner-wall hit is below the receiver plane; they cross the plane first and land on the table | 98.17%; 1.3 points Fresnel + 0.5 points escape; below-table and off-patch 0 (80) |
 | "1.75% below-table loss" | those 7062/7094/7018 rays cross z=0 before the inner wall, inside the patch | table flux, not loss; below-table term 0.00% (79, 80) |
+| "A50/A80 1.50x/0.89x, 0.71x/0.73x" | the 810k truth discarded early receiver-plane rays | 1.43x/0.85x at 1024^2; 0.68x/0.70x at 4096^2; truth 395349 hits (81) |
+| "0.917/0.721, Cycles 0.828" | same truth discard | 0.912/0.720, Cycles 0.823, SPPM 0.853/0.726 (81) |
 
 ### 0.3 The limits that remain
 
 * **A saturated core at 1024^2.** 2.2% of the receiver sits at the 1.35-kappa
-  ceiling and holds 65% of the green channel's power. The half-power area is 1.50x the
-  brute-force trace's, while the 80%-power area is 0.89x. The plateau comes from
+  ceiling and holds 65% of the green channel's power. The half-power area is 1.43x the
+  brute-force trace's, while the 80%-power area is 0.85x. The plateau comes from
   the ceiling plus the band rescale, not from the Airy profile, and is absent at
-  4096^2 (61).
+  4096^2 (61, 81).
 * **Not uniformly faster.** Plain geometric Monte Carlo is better below ~262 k
   splats; the static-camera ripple clip is marginally slower than Cycles
   (17). The 2-3 order-of-magnitude production cost applies to one geometry family.
@@ -5746,3 +5748,40 @@ Table 7/Table 11 (`tab:tail`/`tab:sensitivity`). §79's "§417" is §10.1; its
 0.6521/0.6692/0.6667/0.6108/0.6179.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261211T110753Z.md`, gitignored).
+
+## 81. Round-10 truth correction: early receiver-plane rays in the 810k trace (2026-12-11)
+--------------------------------------------------------------------------------
+
+The audit correction in §80 applies to the ground truth too. `verify_ray_map.py`
+discarded rays whose inner-wall hit is below z=0 (`ttab > 0`); those rays cross
+the receiver plane first and land on the table. It now counts them with the
+glass path `t0` and zero water path, matching the audit's early-table term.
+
+**Truth change.** 395349 hits (was 388287; +1.82%). The 1400^2 truth used by the
+breadth study has 956204 hits; its A50/A80 are 1.195%/3.839%.
+
+**Re-run statistics.**
+
+- `accuracy_vs_ground_truth.py`: ours 0.912/0.866/0.793/0.720 at 40/20/10/5 mm;
+  Cycles 0.819/0.601/0.475/0.399. Top-1% coverage 100.0% vs Cycles 53.8%.
+- `spmm_vs_groundtruth.py`, side by side at 512^2: ours
+  0.912/0.867/0.794/0.720; SPPM 0.853/0.814/0.796/0.726; Cycles
+  0.823/0.607/0.481/0.404. Ranking at 40 mm unchanged: ours > SPPM > Cycles.
+- `breadth_study.py` 1024^2: stored field A50 1.713%, A80 3.250%; truth
+  1.195%/3.839%; ratios 1.43x/0.85x; coverage 71.3%; plateau 1.62%.
+- `breadth_study.py --bake --res 4096 --airy 0.000375`: jac/full A50 0.813%,
+  A80 2.684%; ratios 0.68x/0.70x; no plateau.
+
+**Propagation.** The abstract (both editions), results table/prose, conclusion,
+current, limitations, README, CRITIQUE, CLAIMS C06/C07/C13, and §0.1/§0.2/§0.3
+now use 0.912/0.853/0.823, 0.720 vs 0.726, 1.43/0.85 at 1024^2, 0.68/0.70 at
+4096^2. The old §14.8/§61 rows are historical; this section supersedes them.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261211T111944Z.md`, gitignored).

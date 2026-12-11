@@ -27,23 +27,23 @@ tile sizes, with all three methods on the same axis and the same metric. Tile si
 \toprule
 Tile size & Ours & SPPM & Cycles \\
 \midrule
-\SI{40}{\milli\meter} & \textbf{0.917} & 0.853 & 0.828 \\
-\SI{20}{\milli\meter} & \textbf{0.869} & 0.811 & 0.609 \\
-\SI{10}{\milli\meter} & \textbf{0.795} & 0.794 & 0.481 \\
-\SI{5}{\milli\meter}  & 0.721 & \textbf{0.722} & 0.405 \\
+\SI{40}{\milli\meter} & \textbf{0.912} & 0.853 & 0.823 \\
+\SI{20}{\milli\meter} & \textbf{0.867} & 0.814 & 0.607 \\
+\SI{10}{\milli\meter} & 0.794 & \textbf{0.796} & 0.481 \\
+\SI{5}{\milli\meter}  & 0.720 & \textbf{0.726} & 0.404 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Only the first of the readings below is a win.
 
-The coarse-scale ranking is ours $0.917$, SPPM $0.853$, Cycles $0.828$. The
+The coarse-scale ranking is ours $0.912$, SPPM $0.853$, Cycles $0.823$. The
 coarse scale is the stable one: at fine tiles the correlation is dominated by
 grain, which is why the numbers fall for everyone and why the ranking at the
 finest tile is not a ranking at all. At \SI{5}{\milli\meter} SPPM and ours are
-tied at $0.722$ and $0.721$: on the smallest scales our advantage disappears.
+tied at $0.726$ and $0.720$: on the smallest scales our advantage disappears.
 
-Cycles falls away much faster than the other two ($0.828 \to 0.405$). This is
+Cycles falls away much faster than the other two ($0.823 \to 0.404$). This is
 the fold problem showing up as a resolution-dependent loss of structure, and it
 is consistent with the coverage measurement of Section~\ref{sec:current-quality}:
 a method that cannot place energy at the fold loses its correlation first.
@@ -555,8 +555,8 @@ subject exposure is matched across rows; the SPPM background is black because th
 Two further studies bound the result; they do not extend it.
 
 \textbf{Resolution.} By the smallest receiver area holding half the power,
-the field is $1.50\times$ the independent brute-force ground truth at $1024^2$ and
-$0.71\times$ at $4096^2$. By the area holding \SI{80}{\percent}, it is $0.89\times$ and $0.73\times$.
+the field is $1.43\times$ the independent brute-force ground truth at $1024^2$ and
+$0.68\times$ at $4096^2$. By the area holding \SI{80}{\percent}, it is $0.85\times$ and $0.70\times$.
 The $1024^2$ excess is a saturated plateau at the display ceiling
 (Section~\ref{sec:limits-resolution}; \path{tools/breadth_study.py}, EVIDENCE~\S61).
 In the rendered raster, the apparent visual breadth of the caustic ridge spans approximately 2 pixels at both grids, which reflects the discrete raster filtering floor. The underlying physical band keeps a fixed physical corridor.
@@ -569,4 +569,4 @@ $r@\SI{5}{\milli\meter} = 0.690 \pm 0.006$, edge radius
 $R = \SI{107.9}{} \pm \SI{0.3}{\milli\meter}$ and
 $B = \SI{104.8}{} \pm \SI{0.7}{\milli\meter}$, and the $R > G > B$ ordering
 holds at all eight phases. The single-phase numbers are representative; they were not selected.
-Note that earlier working drafts reported these two correlation values inverted ($r@\SI{40}{\milli\meter} = 0.690$, $r@\SI{5}{\milli\meter} = 0.915$) due to the tile-count versus tile-size naming inversion documented in Section~\ref{sec:verify-metric}. With consistent tile labeling, the 8-phase ensemble average at \SI{40}{\milli\meter} tiles ($0.915 \pm 0.004$) closely replicates the single-phase reference ($0.917$).
+Note that earlier working drafts reported these two correlation values inverted ($r@\SI{40}{\milli\meter} = 0.690$, $r@\SI{5}{\milli\meter} = 0.915$) due to the tile-count versus tile-size naming inversion documented in Section~\ref{sec:verify-metric}. With consistent tile labeling, the 8-phase ensemble average at \SI{40}{\milli\meter} tiles ($0.915 \pm 0.004$) closely replicates the single-phase reference ($0.912$).

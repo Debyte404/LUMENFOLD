@@ -618,3 +618,20 @@ superseded (5.59161; 65-79).
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 18 (2026-12-11, eighteenth execution pass: ground-truth truth fix)
+
+- [x] verify_ray_map.py now counts rays crossing z=0 before the inner wall:
+  395349 hits (was 388287; +1.82%); 1400^2 truth 956204 hits, A50/A80
+  1.195%/3.839%.
+- [x] Re-ran: accuracy 0.912/0.866/0.793/0.720 (Cycles 0.819/0.601/0.475/0.399);
+  side-by-side 0.912/0.867/0.794/0.720, SPPM 0.853/0.814/0.796/0.726, Cycles
+  0.823/0.607/0.481/0.404; breadth 1024 1.43/0.85, 4096 jac/full 0.68/0.70.
+- [x] Propagated to both abstracts, results, conclusion, current, limitations,
+  README, CRITIQUE, CLAIMS C06/C07/C13, EVIDENCE 0.1/0.2/0.3/81.
+- [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL-FORMAT OK;
+  audit ACCEPT 14/14 (111944Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
