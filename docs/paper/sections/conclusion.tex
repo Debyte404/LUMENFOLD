@@ -59,7 +59,7 @@ Command & Produces & Command & Produces \\
 \midrule
 \path{tools/airy_facts.py} & Airy peak, intensity divergence & \path{tools/make_colour_figure.py} & Figure~\ref{fig:colour} \\
 \path{tools/verify_refs.py} & citation check against Crossref & \path{tools/parity_cpp_vs_py.py} & C++ vs Python reference \\
-\path{tools/verify_wave_correction.py} & profile vs \texttt{scipy.special.airy} & \path{tools/spmm_vs_groundtruth.py} & three-way ranking, one axis \\
+\path{tools/verify_wave_correction.py}, \path{tools/check_airy_lut.py} & two Airy tables vs \texttt{scipy.special.airy} & \path{tools/spmm_vs_groundtruth.py} & three-way ranking, one axis \\
 \path{tools/verify_ray_map.py} & independent brute-force trace & \path{tools/metric_parity_check.py} & both estimator conventions \\
 \path{tools/fig1_geometry.py} & Figure~\ref{fig:scene} geometry and path & \path{tools/accuracy_vs_ground_truth.py} & headline accuracy vs GT \\
 \path{tools/cam_projection_check.py} & camera match of Figure~\ref{fig:ripple} & \path{tools/ablation_profile_control.py} & Airy vs equal-flux Gaussian \\

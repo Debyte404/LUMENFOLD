@@ -82,7 +82,7 @@ solver-specific production-cost result, not a general speed-up over path tracing
 paper's conclusion states the same boundary. The method **ties on a single still**,
 **loses to Cycles** on the static-camera clip, and plain Monte-Carlo is **more accurate
 below ~262 k splats**. At 1024² our caustic's core is **saturated**: 2.2 % of the
-receiver sits at the display ceiling and holds 65 % of the power, so the half-power
+receiver sits at the display ceiling and holds 65 % of the green channel's power, so the half-power
 area is 1.50× the brute-force trace's (80 %-power area 0.89×; no plateau at 4096²;
 EVIDENCE 61).
 
@@ -338,6 +338,7 @@ The paper's own reproduction list is **Section 11**. The core harnesses:
 ```bash
 python tools/verify_ray_map.py            # the independent brute-force ground truth
 python tools/verify_wave_correction.py    # Airy profile, fold integral, λ^(2/3)  (needs scipy)
+python tools/check_airy_lut.py            # shipped kAiryLUT vs runtime amplitude table
 python tools/accuracy_vs_ground_truth.py  # three-way accuracy against that truth
 python tools/spmm_vs_groundtruth.py       # SPPM scored on the same axis
 python tools/analytic_caustic.py          # closed-form cylinder reference
@@ -346,7 +347,7 @@ python tools/ensemble_study.py            # robustness across 8 wave phases
 python tools/colour_study.py              # caustic + fringe colour, full 80-combination factorial
 python tools/colour_experiments.py        # rendered media grid, sun orbit, source sweep
 python tools/ablation_profile_control.py  # Airy vs Gaussian vs box profile control
-python tools/parameter_sensitivity_study.py # parameter sensitivity sweep (width, threshold, gain)
+python tools/parameter_sensitivity_study.py # parameter sensitivity sweep (width, threshold, ceiling)
 python tools/make_all_figures.py          # all 12 paper figures, in order
 python tools/figure_lint.py               # measure every figure against geometry and typography spec
 python tools/make_hero.py                 # the comparison animation at the top

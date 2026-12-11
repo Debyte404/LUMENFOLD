@@ -44,7 +44,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
-| interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
+| internal interface transport after entry | **96.41%** at 450/550/650 nm (four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 78 |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
 | dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
@@ -74,6 +74,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "shipped intensity table matches Ai^2 to 1.6e-6" | 1.8e-6 is the first-minimum value; the max error is 7.7e-8 | kAiryLUT 7.699e-8; squared runtime amplitude 1.576e-2 (77) |
 | "ceiling 4x-8x leaves the field unaltered (RMSE 0.0000)" | the sensitivity tool capped only in the band; the global cap binds at 4x | 4x: peak 5.400, RMSE 0.0344; 6x-8x unaltered (77) |
 | "8.5% loss is four-interface Fresnel" | it is the two air-glass interfaces | two air-glass 8.5%; four-interface transmission 90.7% (loss 9.3%) (77) |
+| "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 96.41%; two air-glass 91.5%; four-interface 90.7% (78) |
 
 ### 0.3 The limits that remain
 
@@ -5540,3 +5541,76 @@ the sensitivity tool (it is a third, band-only-at-the-time path, now fixed);
 `python tools/check_airy_lut.py`: the table numbers above.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261211T091643Z.md`, gitignored).
+
+## 78. Round-8 corrections: audit scope, threshold, tail/table provenance, records (2026-12-11)
+--------------------------------------------------------------------------------
+
+The ninth review round (round 8) found no Criticals. It found three claim-scope
+errors and several record/provenance issues; this section records the
+corrections and the corrections to §77 (which is not rewritten, per the
+append-only rule).
+
+**The 96.41% audit is internal.** `tools/energy_audit.py` sets `power_in` after
+the outer-wall Fresnel transmission, so the ratio excludes the entry interface.
+The paper's abstract (both editions), CRITIQUE C5, `rem:circular`, and
+`verification.tex` now say: internal interface transport after entry is 96.41%
+(3.59% internal loss); the two air-glass interfaces give 91.5% (8.5% loss); the
+four-interface normal-incidence budget is 90.7% (9.3% loss). §0.1 and §0.2
+updated.
+
+**The threshold is 5.59, not "kappa >= 6".** The exact non-binding crossing is
+7.548673/1.35 = 5.59161. `results.tex` says the exact crossing is 5.59 and the
+smallest tested non-binding setting is 6; Table 6 rows are labelled kappa.
+§77's "non-binding threshold is kappa >= 6" is corrected here.
+
+**65% is the green channel.** README and CRITIQUE now say 65% of the green
+channel's power (62.63% of total RGB power).
+
+**Table 4's 6x is a tail threshold, not the display cap.** The text and caption
+say tail threshold at 6x; the display bound is 1.35 kappa = 8.1x. Table 6's
+caption now says "256^2 fold test scene", not "benchmark scene".
+
+**Provenance.** "The quantitative field results use the benchmark bake" is
+replaced: the 1024^2 production fields use it; the tail and parity studies use
+the band-only library path and are reported as such; the 256^2 sensitivity study
+is a Python model of the same two-stage cap. The construction also says the code
+applies the global min inside the per-channel loop, while Algorithm 1 shows it
+as Pass 4.
+
+**Removed untraceable detail.** The paper's "(0.62% red, 0.70% blue)" ablation
+parenthetical is removed because no committed tool prints per-channel plateau
+fractions; the green 0.64% remains, which §61 records.
+
+**Records and tools.** `check_airy_lut.py` added to the reproduction table and
+README run list; `tools/README` pipes escaped, EVIDENCE range 65-77, and "gain
+multiplier" corrected to display ceiling; the sensitivity tool prints a band
+flux ratio column (1.000000 at 4x, 6x, 8x), so "band flux unchanged at 4x" is
+reproducible; its stale `correct_bandlocal` comment is fixed; the parity peak
+statement is "0.3% mean, worst 0.48%"; the verification section title is "The
+profile against the true Airy function"; the coarse sign check now notes the
+fine-grid zero 2.3518 vs analytic 2.3381; the cost paragraph distinguishes the
+scipy header table from the benchmark Simpson table.
+
+**Corrections to §77.** (i) The withdrawn 1.6e-6 was a mis-stated first-minimum
+value; the measured first minimum is 1.800e-6, and the maximum error is
+7.699e-8. (ii) The 1.576e-2 squared error is on the 200-point [0,12] and
+2048-point [0,8] grids, not two [0,12] grids. (iii) §77's update list also
+includes `appendix.tex` and `conclusion.tex`. (iv) §77's "two claim-level errors
+and one PDF defect" undercounts: it is three claim-level errors (sensitivity
+ceiling, LUT accuracy, Fresnel scope), one method-scope correction (bake path),
+and one PDF defect. (v) §76's "caustic.cpp is not the path the paper describes"
+is narrowed to "not the quantitative field path"; the paper now names it as the
+parity path.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python tools/parameter_sensitivity_study.py`: 4x 5.400/0.03445 with band flux
+1.000000; 6x/8x 7.549/0.00000, band flux 1.000000.
+`python tools/check_airy_lut.py`: 7.699e-8, 1.800e-6 at 2.3371, 1.199e-5,
+8.118e-3, 1.576e-2.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261211T095756Z.md`, gitignored).

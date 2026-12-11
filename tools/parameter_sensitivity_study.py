@@ -12,7 +12,7 @@ This script evaluates how the caustic field changes when varying:
 Reports:
   - Band area fraction (%)
   - Peak field value
-  - Energy conservation ratio k*
+  - Band flux ratio (output / input)
   - RMSE relative to default setting (p=2.0%, w=1.0x, cap=6.0x)
 """
 import sys
@@ -36,13 +36,15 @@ def main():
     cap_base = 6.0
 
     def bake(p, w, cap):
+        """Model the benchmark bake's band and global caps."""
         thr = np.percentile(abs_det, p)
         fold = abs_det < thr
-        # Pass cap to correct_bandlocal
+        # Pass cap to the local bake; there is no correct_bandlocal call here.
         dx = fd.SIZE / N
         s = fd.ndimage.distance_transform_edt(~fold) * dx
         smooth = fd.ndimage.gaussian_filter(g, sigma=3.0)
         rgb = np.zeros(g.shape + (3,))
+        ratios = []
         for c in range(3):
             wc = w * (fd.LAMBDAS[c] / 550e-9) ** (2.0 / 3.0)
             prof = fd.airy_profile(s, wc)
@@ -59,38 +61,43 @@ def main():
             # benchmark bake (src/app/showcase_main.cpp).  The band-local
             # cap above is the per-channel pass the code also applies.
             ch = np.minimum(ch, cap * 1.35)
+            if band.any():
+                ratios.append(float(ch[band].sum() / g[band].sum()))
+            else:
+                ratios.append(1.0)
             rgb[..., c] = ch
-        return fold, rgb
+        return fold, rgb, ratios
 
-    fold_base, rgb_base = bake(p_base, w_base, cap_base)
+    fold_base, rgb_base, _ = bake(p_base, w_base, cap_base)
 
     print("=== PARAMETER SENSITIVITY STUDY ===")
-    print(f"{'Parameter':<22} | {'Band %':<8} | {'Peak':<8} | {'RMSE vs Base':<12}")
-    print("-" * 56)
+    print(f"{'Parameter':<22} | {'Band %':<8} | {'Peak':<8} | {'RMSE':<10} | Band flux")
+    print("-" * 68)
 
     # 1. Detector threshold
     for p in [1.0, 2.0, 4.0]:
-        f, rgb = bake(p, w_base, cap_base)
+        f, rgb, _ = bake(p, w_base, cap_base)
         rmse = np.sqrt(np.mean((rgb - rgb_base)**2))
         lbl = f"threshold p = {p:.1f}%"
         print(f"{lbl:<22} | {f.mean()*100:6.2f}% | {rgb.max():6.3f}   | {rmse:10.5f}")
 
-    print("-" * 56)
+    print("-" * 68)
     # 2. Airy width scale
     for mult in [0.5, 1.0, 2.0]:
         w = w_base * mult
-        f, rgb = bake(p_base, w, cap_base)
+        f, rgb, _ = bake(p_base, w, cap_base)
         rmse = np.sqrt(np.mean((rgb - rgb_base)**2))
         lbl = f"scale w = {mult:.1f}x"
         print(f"{lbl:<22} | {f.mean()*100:6.2f}% | {rgb.max():6.3f}   | {rmse:10.5f}")
 
-    print("-" * 56)
+    print("-" * 68)
     # 3. Ceiling cap
     for cap in [4.0, 6.0, 8.0]:
-        f, rgb = bake(p_base, w_base, cap)
+        f, rgb, ratios = bake(p_base, w_base, cap)
         rmse = np.sqrt(np.mean((rgb - rgb_base)**2))
         lbl = f"ceiling cap = {cap:.1f}x"
-        print(f"{lbl:<22} | {f.mean()*100:6.2f}% | {rgb.max():6.3f}   | {rmse:10.5f}")
+        print(f"{lbl:<22} | {f.mean()*100:6.2f}% | {rgb.max():6.3f}   | {rmse:10.5f} | "
+              f"{min(ratios):.6f}")
 
     print("===================================")
 

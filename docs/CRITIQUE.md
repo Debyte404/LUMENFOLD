@@ -8,7 +8,7 @@ in `docs/EVIDENCE.md` or to a verification in `tools/`.
 
 The **geometric core is sound and now independently verified** by two unrelated
 methods (a brute-force tracer and a path tracer), and the **wave correction is
-real physics** — its profile matches the true Airy function, its fold peak lands
+real physics** — its profile follows the Airy function to the stated accuracy, its fold peak lands
 where Ai² says, its λ^(2/3) fringe scaling is confirmed numerically, and its
 chromatic ordering is correct. But three claims in our own write-ups do not
 survive contact: the headline "17-18x less noise" is measured against each
@@ -85,10 +85,11 @@ confirmed. (The Cycles column is the legacy measurement, kept for the record.)
 The band-local step *renormalises* the flux to the target by construction
 (`kk = want/got`). Measuring 1.0000 afterwards tests that the division worked,
 not that the physics conserves energy. It should never have been listed beside
-independent results. The non-circular version — does the total energy leaving the
-glass equal the energy entering it? — is the interface transport audit:
-**96.41%** throughput, 3.59% loss (EVIDENCE §14.5b). That is a transport
-measurement, not a field-energy measurement.
+independent results. The non-circular version — internal transport after entry —
+is the interface audit: **96.41%** throughput, 3.59% internal loss
+(EVIDENCE §14.5b). The four-interface normal-incidence transmission from the
+source is **90.7%** (9.3% loss). That is a transport measurement, not a
+field-energy measurement.
 
 ### C6. Accuracy — NOW INDEPENDENTLY GROUNDED (upgraded after the audit).
 
@@ -280,7 +281,7 @@ the brute-force trace; by the area holding 80% it is 0.89x. A pipeline ablation
 locates the cause. The raw splat is *sharper* than the truth (0.21x with storage headroom;
 first reported as 0.71x from a storage-clipped dump, EVIDENCE 63). The
 display ceiling (+44%) and the band rescale (+58%) then build a plateau: 2.2% of
-the receiver at the 1.35-kappa clip, holding 65% of the power. The Airy profile
+the receiver at the 1.35-kappa clip, holding 65% of the green channel's power. The Airy profile
 slightly narrows the field. At 4096^2 there is no plateau and the field is
 narrower than the truth.
 
@@ -295,15 +296,19 @@ raised the correlation with the truth at every scale (raw splat 0.972 / 0.924 at
 small margins (EVIDENCE 63). An unclipped re-measure confirmed the miss
 (half-power area 0.843x against a 0.85 floor, EVIDENCE 64), and that candidate is
 closed. The shipped default is unchanged.
-The paper's claim that the ceiling only safeguards was true for its 256^2
-sensitivity configuration and false for the shipped one; it is now scoped.
+The paper's claim that the ceiling only safeguards was true at the base $\kappa=6$
+in its 256^2 sensitivity configuration; at $\kappa=4$ the global cap clips the
+geometric core (RMSE 0.0344), and it is false for the shipped field. It is now
+scoped.
 
 ## What would falsify the remaining claims
 
 1. **A common ground truth** (analytic caustic or a third renderer) to re-score
    noise without self-referencing — this is the only way C1 and C6 become real.
-2. **An energy audit**: total flux leaving the glass versus entering it, with no
-   renormalisation anywhere. This is the non-circular replacement for C5.
+2. **An internal energy audit**: post-entry flux versus landing flux, with no
+   renormalisation anywhere. **Done** for interface transport: 96.41% internal
+   throughput, 3.59% internal loss (EVIDENCE §14.5b); the four-interface
+   normal-incidence budget is 90.7%. Field-energy neutrality remains open.
 3. **A ridge/cusp test**: our method has only ever been validated on one fold
    geometry (a cylinder). A spherical lens, where the caustic has a cusp and a
    focal line, would test whether the Airy machinery generalises or is tuned to

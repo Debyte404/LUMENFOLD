@@ -148,13 +148,15 @@ Machine-checked as \leanref{band_flux_conserved}.
 \end{proof}
 
 The display ceiling in the benchmark bake
-(\texttt{src/app/showcase\_main.cpp}) is applied globally: after the
-per-channel loop, $I_i \gets \min(I_i,\,1.35\kappa)$ for every receiver pixel.
+(\texttt{src/app/showcase\_main.cpp}) is applied globally: every receiver pixel
+is bounded by $1.35\kappa$. Algorithm~\ref{alg:bake} shows this as a final pass;
+the code applies the same $\min$ inside the per-channel loop, which is
+equivalent.
 The legacy library baker \texttt{caust::bake} (\texttt{src/render/caustic.cpp})
 and the Python parity reference \texttt{correct\_bandlocal} apply the same cap
-only inside $B_w$; the quantitative field results reported here use the
-benchmark bake, while the parity check in Section~\ref{sec:verify-parity}
-compares the band-only library path.
+only inside $B_w$; the $1024^2$ production fields use the benchmark bake, while
+the tail and parity studies use the band-only library path and are reported as
+such. The $256^2$ sensitivity study is a Python model of the same two-stage cap.
 Within $B_w$ the global cap can
 clip the brightest band pixels and breaks the exact equality of
 Lemma~\ref{lem:flux} (a one-pixel instance at $\kappa = 6$ is machine-checked as
@@ -174,8 +176,8 @@ Equation~\eqref{eq:kstar} is defined so that the output band sum equals the
 input band sum by construction, so quoting $k^{*}$ as evidence of energy
 conservation is circular. It is a bookkeeping step; no measurement is involved.
 The non-circular statement is the throughput audit of
-Section~\ref{sec:verify-energy}, which follows the light through every interface
-with the Fresnel weights of \eqref{eq:fresnel}.
+Section~\ref{sec:verify-energy}, which follows the light through the internal
+interfaces after entry with the Fresnel weights of \eqref{eq:fresnel}.
 \end{remark}
 
 \subsection{The algorithm}

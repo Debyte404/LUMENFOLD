@@ -8,7 +8,7 @@ a method whose numbers are produced by its own estimators should be checked by
 estimators it does not control. This section does both, and then reports the
 three errors in our own earlier work that the checks exposed.
 
-\subsection{The profile is the true Airy function}
+\subsection{The profile against the true Airy function}
 \label{sec:verify-profile}
 
 The profile is evaluated through two explicitly different tables. The shipped
@@ -26,8 +26,9 @@ header table's. Both numbers are printed by
 \texttt{tools/check\_airy\_lut.py}. When evaluated on a coarse 200-point
 validation grid over $[0, 12]$ ($\Delta u \approx 0.0603$ in
 \texttt{tools/verify\_wave\_correction.py}), the amplitude formula's discrete
-sign change registers at index 38 ($u = 2.2915$), exactly matching the reference
-$\Ai(-u)$ evaluated on the same discrete step.
+sign change registers at index 38 ($u = 2.2915$), matching the reference on the
+same coarse step; this is a coarse-grid sign check, and the formula's fine-grid
+first zero is $2.3518$ against the analytic $2.3381$.
 
 \subsection{The fold pattern peaks where $|\Ai|^2$ says}
 \label{sec:verify-peak}
@@ -86,7 +87,7 @@ wave B    & 4.774 & 4.772 & \num{6.1e-01} & \num{3.6e-03} \\
 \end{tabular}
 \end{table*}
 
-Peaks agree to \SI{0.3}{\percent}. Parallel against serial output agrees to
+Peaks agree to \SI{0.3}{\percent} on average (worst channel \SI{0.48}{\percent}). Parallel against serial output agrees to
 \num{3.8e-06} absolute (\num{1.1e-08} relative), which is floating-point
 reduction order and nothing else. Two independent implementations of the ray map
 agreeing to this level confirms that the map \eqref{eq:raymap} is implemented
@@ -121,11 +122,11 @@ Lemma~\ref{lem:flux}).
 \paragraph{Receiver bookkeeping.} Outside $B_w$, the wave term is not
 applied; the global display ceiling may still cap geometric outliers. With the
 band step disabled, the ceiling alone caps \SI{0.64}{\percent} of the native
-green receiver at $1024^2$ (\SI{0.62}{\percent} red, \SI{0.70}{\percent} blue).
+green receiver at $1024^2$.
 Inside $B_w$, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:kstar} is strictly flux-neutral ($\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$).
 Across the receiver grid, before the display ceiling, the band-local bookkeeping closes by construction (Remark~\ref{rem:circular}): the ratio of the unclipped receiver sum to the geometric sum is $\num{1.000000}$ in double precision.
 In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$; at the base $\kappa=6$ the bound $1.35\kappa = 8.10\times$ makes the ceiling non-binding and band flux is conserved. The $\kappa=4$ case is reported in Table~\ref{tab:sensitivity}: band flux is unchanged, but the global cap clips the geometric core. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
-In the unclipped case, the band-local bookkeeping closes by construction; the non-circular interface audit above gives \SI{96.41}{\percent} throughput across the three wavelengths. In the shipped clipped field the display ceiling is the one place field energy is removed; the remaining \SI{3.59}{\percent} is transport loss at the interfaces, not a field-construction loss.
+In the unclipped case, the band-local bookkeeping closes by construction; the non-circular interface audit above gives \SI{96.41}{\percent} throughput across the three wavelengths. In the shipped clipped field the display ceiling is the one place field energy is removed; the remaining \SI{3.59}{\percent} of the post-entry power is lost at the internal interfaces, not in the field construction.
 
 \subsection{An index model that was wrong}
 \label{sec:verify-index}
@@ -271,8 +272,9 @@ $10^{-4}$ & $9.8726$ & $97.4673$ & $3.2863$ \\
 \end{table}
 
 \paragraph{The cost, which is where it fails.}
-The fold's correction is a one-dimensional table of \num{2048} entries built from
-\texttt{scipy.special.airy} in milliseconds, and costs a lookup per evaluation. The
+The fold's correction is a one-dimensional table of \num{2048} entries -- the
+library path samples the scipy-generated header table, while the benchmark
+runtime builds the same-size Simpson table -- and costs a lookup per evaluation. The
 cusp's function is two-dimensional and needs a numerical oscillatory integral per
 evaluation. Measured here: \SI{16.9}{\milli\second} for a direct Pearcey
 evaluation against $0.79\,\mu\text{s}$ for an Airy lookup, a factor of

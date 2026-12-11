@@ -532,3 +532,36 @@ is in addendum 7.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 15 (2026-12-11, fifteenth execution pass: round-8 corrections)
+
+Addendum 14 is superseded on three points: "kappa>=6" is a sufficient tested
+setting, not the threshold (crossing 5.59); its update list omitted the 8.5%
+Fresnel register row; and it said CRITIQUE was corrected when the sensitivity
+sentence had not been.
+
+- [x] 96.41% audit scope: it is internal (post-entry), 3.59% internal loss;
+  abstract both editions, CRITIQUE C5, rem:circular, and verification now say
+  so; two air-glass 91.5%, four-interface 90.7% (9.3% loss); EVIDENCE 0.1/0.2.
+- [x] Threshold: exact crossing 5.59161; results says 5.59 exact / 6 smallest
+  tested; Table 6 rows labelled kappa.
+- [x] 65% green in README and CRITIQUE.
+- [x] Table 4: 6x is a tail threshold; display bound 8.1x. Table 6 caption:
+  256^2 fold test scene.
+- [x] Provenance: 1024^2 production fields use showcase; tail/parity use the
+  band-only path; sensitivity is a Python model of the same two-stage cap; the
+  code caps inside the channel loop while Algorithm 1 shows Pass 4.
+- [x] Removed the per-channel red/blue parenthetical (no committed tool prints
+  it); green 0.64% remains.
+- [x] Records/tools: check_airy_lut in the reproduction table/README; tools
+  README pipes/65-77/"gain" fixed; sensitivity tool prints band flux (1.000000
+  at 4x/6x/8x); parity 0.3% mean/0.48% worst; section title "against the true
+  Airy function"; coarse sign check notes fine zero 2.3518; cost paragraph
+  separates scipy header and Simpson runtime; EVIDENCE 78 supersedes the §77
+  provenance/grid/update-list/count and the §76 path status.
+- [x] Gates: 45/34 LEAN OK; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14;
+  DUAL-FORMAT OK; audit ACCEPT 14/14 (095756Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.

@@ -155,12 +155,14 @@ four differ, and it is the feature all four are trying to show.}
 
 The fold is where the field is largest, so the tail is where a method's
 treatment of the fold is visible as a statistic. Table~\ref{tab:tail} gives the
-distribution with the display cap set at six times the mean.
+distribution with a tail threshold at six times the mean; the display bound is
+$1.35\kappa = 8.1\times$.
 
 \begin{table}[tbp]
 \centering
-\caption{Tail statistics, display ceiling at $6\times$ the mean. The converged
-wave truth itself has \SI{0.35}{\percent} above the cap, because bright fringes are real structure. The relevant comparison is against that number; zero is the wrong baseline.}
+\caption{Tail statistics with a threshold at $6\times$ the mean; the display
+bound is $1.35\kappa = 8.1\times$. The converged
+wave truth itself has \SI{0.35}{\percent} above the threshold, because bright fringes are real structure. The relevant comparison is against that number; zero is the wrong baseline.}
 \label{tab:tail}
 \small
 \begin{tabular}{@{}lrrr@{}}
@@ -504,8 +506,7 @@ $\lambda^{2/3}$ chromatic scaling and exact boundary matching.
 \begin{table}[tbp]
 \centering
 \caption{Parameter sensitivity study on a $256^2$ grid. Measured across variations in fold-detector
-threshold percentile $p$, Airy fringe scale multiplier $w$, and display ceiling cap on the
-benchmark scene. Response is quantified by detected-band ($B$) area fraction, maximum peak
+threshold percentile $p$, Airy fringe scale multiplier $w$, and display ceiling cap on the $256^2$ fold test scene. Response is quantified by detected-band ($B$) area fraction, maximum peak
 intensity, and RMSE relative to baseline ($p=2.0\%$, operational visibility width $w_{\text{base}}=\SI{0.02}{\meter}$,
 $\kappa=6.0\times$).}
 \label{tab:sensitivity}
@@ -522,14 +523,14 @@ Scale $w = 0.5\times$ & \SI{2.00}{\percent} & 7.624 & 0.7602 \\
 Scale $w = 1.0\times$ (base) & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
 Scale $w = 2.0\times$ & \SI{2.00}{\percent} & 7.033 & 0.8157 \\
 \midrule
-Ceiling $= 4.0\times$ & \SI{2.00}{\percent} & 5.400 & 0.0344 \\
-Ceiling $= 6.0\times$ (base) & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
-Ceiling $= 8.0\times$ & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
+$\kappa = 4.0$ & \SI{2.00}{\percent} & 5.400 & 0.0344 \\
+$\kappa = 6.0$ (base) & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
+$\kappa = 8.0$ & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs physical $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$, and fringe scale by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). The display ceiling is non-binding between $6\times$ and $8\times$ ($\text{RMSE} = 0.0000$): at those settings $1.35\kappa \ge 8.10\times$ exceeds the $7.55\times$ geometric peak. At $4\times$ the global cap $1.35\kappa = 5.40\times$ clips that geometric core, lowering the peak to $5.40\times$ and changing the field ($\text{RMSE} = 0.0344$); band flux itself remains unchanged. The non-binding threshold is $\kappa \ge 6$, so the base setting is safe.
+Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs physical $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$; varying the fringe scale across $4\times$ shifts it by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). The display ceiling is non-binding between $6\times$ and $8\times$ ($\text{RMSE} = 0.0000$): at those settings $1.35\kappa \ge 8.10\times$ exceeds the $7.55\times$ geometric peak. At $4\times$ the global cap $1.35\kappa = 5.40\times$ clips that geometric core, lowering the peak to $5.40\times$ and changing the field ($\text{RMSE} = 0.0344$); band flux itself remains unchanged. The exact non-binding crossing is $\kappa = 5.59$; the smallest tested non-binding setting is $\kappa = 6$, so the base setting is safe.
 
 \begin{figure*}[tp]
 \centering
