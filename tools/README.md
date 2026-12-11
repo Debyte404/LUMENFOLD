@@ -37,7 +37,7 @@ These share no code with the estimator, which is the point.
 | `metric_parity_check.py` | Scores all methods under both estimator conventions and reports where the ordering flips — this is what caught the false `r = 0.40` for SPPM. |
 | `fold_diag.py` | Fold-locus convergence: analytic `\|det J\|` vs the intensity percentile. |
 | `band_flux_test.py` | Flux ablation: post-clamp global rescale vs band-local. |
-| `tail_study.py` | Tail/boundedness statistics of the fold against a display cap. |
+| `tail_study.py` | Tail/boundedness statistics of the fold against a 6× tail threshold (band-local display bound 1.35×). |
 | `parity_cpp_vs_py.py`, `parity_cpp.py` | C++/Python port agreement, and parallel-vs-serial agreement. |
 | `fringe_scale.py` | Physical fringe width at the fold versus the width the renderer draws. |
 | `dispersion_scale.py` | How wide the Airy band must be before dispersion is visible at all. |

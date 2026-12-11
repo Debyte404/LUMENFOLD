@@ -44,7 +44,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
-| internal interface transport after entry | **96.41%** at 450/550/650 nm (1.3 points Fresnel + 2.3 points geometric deficit; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 79 |
+| internal interface transport after entry | **98.17%** at 550/650 nm, 98.16% at 450 nm (1.3 points Fresnel + 0.5 points escape; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 80 |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
 | dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
@@ -56,7 +56,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 |---|---|---|
 | "17-18x less caustic noise" | scored against each method's own noisy reference | no ratio claimed; use the independent-axis correlation |
 | "both caustics peak at the same level" | both images clipped at 255 | withdrawn as vacuous |
-| "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 96.41% (14.5b) |
+| "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 98.17% (14.5b, 80) |
 | "1.65x more accurate than Monte Carlo" | self-referenced target | 0.917 / 0.721 against the brute-force trace |
 | fringe scale 123 um / 12.2x | dimensionally mismatched normal form | physical scene scale **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
@@ -74,8 +74,9 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "shipped intensity table matches Ai^2 to 1.6e-6" | 1.8e-6 is the first-minimum value; the max error is 7.7e-8 | kAiryLUT 7.699e-8; squared runtime amplitude 1.576e-2 (77) |
 | "ceiling 4x-8x leaves the field unaltered (RMSE 0.0000)" | the sensitivity tool capped only in the band; the global cap binds at 4x | 4x: peak 5.400, RMSE 0.0344; 6x-8x unaltered (77) |
 | "8.5% loss is four-interface Fresnel" | it is the two air-glass interfaces | two air-glass 8.5%; four-interface transmission 90.7% (loss 9.3%) (77) |
-| "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 96.41%; two air-glass 91.5%; four-interface 90.7% (78) |
-| "3.59% deficit is internal Fresnel" | energy_audit.py splits the ledger | 1.3 points Fresnel + 2.3 points geometric (0.5 escape, 1.75 below table) (79) |
+| "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 98.17%; two air-glass 91.5%; four-interface 90.7% (78, 80) |
+| "96.41% post-entry throughput / 3.59% deficit" | the audit discarded rays whose inner-wall hit is below the receiver plane; they cross the plane first and land on the table | 98.17%; 1.3 points Fresnel + 0.5 points escape; below-table and off-patch 0 (80) |
+| "1.75% below-table loss" | those 7062/7094/7018 rays cross z=0 before the inner wall, inside the patch | table flux, not loss; below-table term 0.00% (79, 80) |
 
 ### 0.3 The limits that remain
 
@@ -208,6 +209,9 @@ Tail behaviour (why folds are hard), `tail_study.py`, display cap = 6x:
 | MC geometric M=256   | 7.25 | 6.19  | 0.15% |
 | ours 512^2 (det J)   | 7.71 | 5.70  | 0.06% |
 | converged wave truth | 7.73 | 6.87  | 0.35% |
+
+**Update (2026-12-11):** "display cap" here is the $6\times$ tail threshold;
+the band-local display bound is $1.35\times6 = 8.1\times$ (§80).
 
 The geometric tail decays slowly (8.71 -> 7.25 for 256x more samples). Our field
 sits at 7.71 with 0.06% above cap, i.e. slightly conservative against a truth
@@ -415,9 +419,10 @@ is turbulent in its caustic because light also enters **above the water line**,
 crosses the air gap inside the glass, and refracts off the **rippling water
 surface** before reaching the table.
 
-`trace_wavy()` in `src/app/showcase_main.cpp` now walks four interfaces
-(air→glass wall, glass→water below the line or glass→air above it, then
-air→water at the wavy surface). With ripples present the pattern is invariant
+`trace_wavy()` in `src/app/showcase_main.cpp` now walks the interfaces a ray
+crosses (air→glass wall, then glass→water below the line or glass→air above it,
+then air→water at the wavy surface; 2–3 of these per ray). The full
+four-interface chain is the `shade`/`next_crossing` route; see §80.
 along no axis, so the ray map becomes 2-D over `(phi, z0)` and folds are the
 locus where its Jacobian determinant vanishes — the same machinery as the pool
 baker, applied to a new geometry.
@@ -907,7 +912,12 @@ tools/energy_audit.py, a Fresnel-weighted brute-force trace:
 
 Transport throughput is 96.41% at all three wavelengths; losses are Fresnel
 reflection only, off-patch loss ~0. The geometric transport conserves energy
-honestly. BUT the baked field integrates to mean 0.28 per channel (R 0.280 /
+honestly.
+
+**Update (2026-12-11):** the 96.41% figures discarded rays whose inner-wall hit
+is below the receiver plane; those rays cross the plane first and land on the
+table. Corrected ledger: 98.17% (1.3 Fresnel + 0.5 escape, below-table 0);
+off-patch ~0 is confirmed. See §80. BUT the baked field integrates to mean 0.28 per channel (R 0.280 /
 G 0.275 / B 0.277, max 8.10 all channels) against the geometric stage's
 normalised 1.0: the Airy replacement + display ceiling REMOVE ~72% of the
 geometric energy. That is not a bug -- a bounded display representation of a
@@ -5681,3 +5691,58 @@ interface". The unsourced 2.94x smoothed-base figure is removed from
 1.000000; 6x/8x 7.549/0.00000, band flux 1.000000.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261211T103333Z.md`, gitignored).
+
+## 80. Round-10 correction: early receiver-plane crossings; audit 98.17% (2026-12-11)
+--------------------------------------------------------------------------------
+
+The eleventh review round (round 10) found that the audit's "below-table" term
+was not a loss. Rays whose inner-wall intersection lies below z=0 cross the
+receiver plane first and land on the table. `tools/energy_audit.py` now counts
+them with their entry weight T1 and removes their T2 from the Fresnel ledger.
+This section corrects §79 and §14.5b without rewriting them.
+
+**Corrected ledger.** At 550 nm: power in 367418.6, out 360683.1, throughput
+98.17%; deficit 1.83% = Fresnel 1.31% + escape 0.54% + below-table 0.00% +
+off-patch 0.00%. At 650 nm: 98.17%, 1.29 + 0.54. At 450 nm: 98.16%, 1.31 + 0.53.
+The geometric term is 0.54 (escape only), smaller than Fresnel 1.30; §79's
+"geometric 2.3 > Fresnel 1.3" and its 96.41/3.59 are superseded. The 7062/7094/
+7018 discarded rays cross z=0 before the inner wall, at radius 31.5-35.0 mm,
+inside the patch.
+
+**Propagation.** Both abstracts, `verification.tex`, CRITIQUE C5, CLAIMS C12,
+and §0.1/§0.2 now say post-entry 98.17% (98.16% at 450 nm), 1.83% deficit,
+1.3 Fresnel + 0.5 escape, below-table 0. The four-interface normal-incidence
+90.7% is unchanged and separate. §14.5b carries a dated pointer to this section;
+its Fresnel-only wording is superseded, while its off-patch ~0 is confirmed.
+
+**Path scope.** `kinematics.tex` no longer ties the four-interface path to the
+audit: the render walks the interfaces a ray crosses, the audit applies the same
+Fresnel weight along its post-entry path, and 90.7% is a separate normal-
+incidence budget. `ourway.tex` says "synthetic fold-test surface"; the tail
+study is Python `correct_bandlocal`, the parity check compares the library
+baker with it.
+
+**Labels and records.** Table 4's 6x is a tail threshold; 1.35x = 8.1x is the
+band-local display bound. `tail_study.py`'s docstring and prints, the tools
+README row, and EVIDENCE §4 now use that wording (§4 carries a dated pointer).
+The exact non-binding crossing is 5.59161 (5.5916 was rounded to the binding
+side); verification uses 5.59161. The verification non-binding sentence uses the
+7.55x global peak, not the unprinted 5.10x band peak (limitations keeps both).
+§79's "Table 4/Table 6" refer to the old numbering; the compiled paper uses
+Table 7/Table 11 (`tab:tail`/`tab:sensitivity`). §79's "§417" is §10.1; its
+65.35% is 65.4% as recorded; 2.94 was not tabulated rather than unsourced.
+
+**Traceability blocker.** The abstract's rounded 98.2% was not in EVIDENCE
+(audit C9 BLOCKER). Both abstracts now use 98.17%; audit ACCEPT returned.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python tools/energy_audit.py`: the 98.17/98.16 ledger above.
+`python tools/verify_wave_correction.py`: fine sign change 2.3412; exponents
+0.6521/0.6692/0.6667/0.6108/0.6179.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261211T110753Z.md`, gitignored).

@@ -7,7 +7,8 @@ that dominate the histogram tail and never fully settle. The wave (Airy) model
 is bounded by construction.
 
 We measure the TAIL, not the mean: max intensity, 99.9th percentile, and the
-fraction of the image blown past the display cap, for
+fraction of the image above the 6x tail threshold (the band-local display bound
+is 1.35x that), for
   * geometric Monte Carlo at M samples per cell, and
   * our deterministic pass at the same grid, and at higher grids,
 against the converged wave-corrected truth.
@@ -84,11 +85,11 @@ def main():
     for name, f in (("converged wave truth", truth), ("converged geometric", ref_geom)):
         s = stats(f)
         print(f"{name:>22}: max={s['max']:>8.2f} p99.9={s['p999']:>7.2f} "
-              f"%>cap={s['frac_gt_cap']*100:>6.2f}% %>8x={s['frac_gt_8']*100:>6.2f}%")
+              f"%>6x={s['frac_gt_cap']*100:>6.2f}% %>8x={s['frac_gt_8']*100:>6.2f}%")
 
     print(f"\ngeometric tail: max {rng_rows[0][1]['max']:.1f}x -> {rng_rows[-1][1]['max']:.1f}x "
           f"over 256x more samples (slow tail decay)")
-    print(f"wave model ceiling: cap*1.35 = {CAP*1.35:.2f}x (respect only if renormalized before clamp)")
+    print(f"band-local display bound: 6*1.35 = {CAP*1.35:.2f}x (respect only if renormalized before clamp)")
 
 
 if __name__ == "__main__":

@@ -86,10 +86,11 @@ The band-local step *renormalises* the flux to the target by construction
 (`kk = want/got`). Measuring 1.0000 afterwards tests that the division worked,
 not that the physics conserves energy. It should never have been listed beside
 independent results. The non-circular version — internal transport after entry —
-is the interface audit: **96.41%** throughput, a 3.59% internal deficit
-(1.3 points Fresnel, 2.3 points geometric collection; EVIDENCE §14.5b, §79).
+is the interface audit: **98.17%** throughput, a 1.83% internal deficit
+(1.3 points Fresnel, 0.5 points escape; the below-table term is zero after
+counting early receiver-plane crossings; EVIDENCE §14.5b, §79, §80).
 The four-interface normal-incidence transmission from the source is **90.7%**
-(9.3% loss; EVIDENCE §78-79). That is a transport measurement, not a
+(9.3% loss; EVIDENCE §78-80). That is a transport measurement, not a
 field-energy measurement.
 
 ### C6. Accuracy — NOW INDEPENDENTLY GROUNDED (upgraded after the audit).
@@ -307,8 +308,9 @@ scoped.
 1. **A common ground truth** (analytic caustic or a third renderer) to re-score
    noise without self-referencing — this is the only way C1 and C6 become real.
 2. **An internal energy audit**: post-entry flux versus landing flux, with no
-   renormalisation anywhere. **Done** for interface transport: 96.41% internal
-   throughput, 3.59% internal loss (EVIDENCE §14.5b); the four-interface
+   renormalisation anywhere. **Done** for interface transport: 98.17% internal
+   throughput, 1.83% deficit (1.3 Fresnel, 0.5 escape; below-table zero;
+   EVIDENCE §79-80); the four-interface
    normal-incidence budget is 90.7%. Field-energy neutrality remains open.
 3. **A ridge/cusp test**: our method has only ever been validated on one fold
    geometry (a cylinder). A spherical lens, where the caustic has a cusp and a

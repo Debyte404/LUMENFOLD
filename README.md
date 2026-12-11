@@ -342,7 +342,7 @@ python tools/check_airy_lut.py            # shipped kAiryLUT vs runtime amplitud
 python tools/accuracy_vs_ground_truth.py  # three-way accuracy against that truth
 python tools/spmm_vs_groundtruth.py       # SPPM scored on the same axis
 python tools/analytic_caustic.py          # closed-form cylinder reference
-python tools/energy_audit.py              # Fresnel-weighted energy bookkeeping
+python tools/energy_audit.py              # post-entry energy ledger (Fresnel/escape/below)
 python tools/ensemble_study.py            # robustness across 8 wave phases
 python tools/colour_study.py              # caustic + fringe colour, full 80-combination factorial
 python tools/colour_experiments.py        # rendered media grid, sun orbit, source sweep

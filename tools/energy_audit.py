@@ -8,10 +8,11 @@ and where does the deficit go?
 
 Method: extend the brute-force tracer (tools/verify_ray_map.py) so every ray
 carries its Fresnel transmission product through each interface. Sum the
-weights of rays entering the outer wall (power in) vs weights landing on the
-receiver patch (power out). The deficit is split into internal Fresnel,
-escape above the wavy surface, and geometry below the table, so a Fresnel-only
-account is not assumed. Separately, integrate our baked field over the
+weights of rays after transmission at the outer wall (power in) vs weights
+landing on the receiver patch (power out). The deficit is split into internal
+Fresnel, escape above the wavy surface, and geometry below the table, so a
+Fresnel-only account is not assumed. Separately, integrate our baked field over
+the
 patch (its own-mean normalisation noted) and compare against the
 Fresnel-weighted brute-force landing sum. A mismatch beyond these measured
 losses means the Airy replacement or the ceiling creates or destroys energy.
@@ -144,15 +145,31 @@ def audit(n_side=900, lam_nm=550.0):
     hit_from = np.where(above[..., None], W, P2)
 
     # --- table
+    # Rays whose inner-wall hit is below z=0 cross the receiver plane first;
+    # they land on the table before the inner wall and carry only T1.
+    early_any = alive & (P2[:, :, 2] < 0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t0 = np.where(early_any & (d2[:, :, 2] < 0),
+                      -P[:, :, 2] / d2[:, :, 2], np.nan)
+    X0 = P[:, :, 0] + t0 * d2[:, :, 0]
+    Y0 = P[:, :, 1] + t0 * d2[:, :, 1]
+    inside0 = (np.abs(X0) < EXT) & (np.abs(Y0) < EXT)
+    early_inside = early_any & (t0 > 0) & inside0
+    early_outside = early_any & (t0 > 0) & ~inside0
+
     dz = np.where(d3[:, :, 2] < 0, d3[:, :, 2], -1e-9)
     ttab = -hit_from[:, :, 2] / dz
     X = hit_from[:, :, 0] + ttab * d3[:, :, 0]
     Y = hit_from[:, :, 1] + ttab * d3[:, :, 1]
     on_patch = alive & (ttab > 0) & (np.abs(X) < EXT) & (np.abs(Y) < EXT)
-    power_out = float(T[on_patch].sum())
-    power_lost_off_patch = float(T[alive & (ttab > 0) & ~((np.abs(X) < EXT) & (np.abs(Y) < EXT))].sum())
-    power_lost_below = float(T[alive & ~(ttab > 0)].sum())
-    fresnel_inner = power_in - power_after_inner
+    power_out = float(T[on_patch].sum() + T1[early_inside].sum())
+    power_lost_off_patch = float(
+        T[alive & (ttab > 0) & ~((np.abs(X) < EXT) & (np.abs(Y) < EXT))].sum()
+        + T1[early_outside].sum())
+    power_lost_below = float(T[alive & ~(ttab > 0) & ~early_any].sum())
+    # Early-table rays never cross the inner wall, so their T2 is not lost.
+    fresnel_inner = (power_in - power_after_inner
+                     - float((T1[early_any] - T_inner[early_any]).sum()))
     fresnel_total = fresnel_inner + fresnel_surface
 
     return {

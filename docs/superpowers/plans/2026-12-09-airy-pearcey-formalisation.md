@@ -592,3 +592,29 @@ sample, not a root. The fine-grid sign change is 2.3412.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 17 (2026-12-11, seventeenth execution pass: round-10 corrections)
+
+Addendum 16's audit ledger (96.41/3.59, 1.3 Fresnel + 2.3 below-table) is
+wrong: the "below-table" rays cross the receiver plane before the inner wall and
+land on the table. Corrected ledger 98.17% (98.16% at 450 nm), 1.83% deficit =
+1.3 Fresnel + 0.5 escape, below-table 0. Addendum 15's 5.59 and 65-77 are also
+superseded (5.59161; 65-79).
+
+- [x] energy_audit.py: for P2.z<0, count the receiver-plane crossing with T1;
+  subtract its T2 from Fresnel. Output 98.17/98.17/98.16, 1.30/1.29/1.31
+  Fresnel + 0.54/0.54/0.53 escape.
+- [x] Paper: abstracts 98.17 (1.3 Fresnel, 0.5 escape); verification 98.17/98.16,
+  1.83 deficit; CRITIQUE C5, CLAIMS C12, EVIDENCE 0.1/0.2, §80; §14.5b pointer.
+- [x] C9 blocker: abstract 98.2 not in EVIDENCE; changed to 98.17; audit ACCEPT.
+- [x] Kinematics: render walks interfaces, audit follows post-entry path, 90.7 is
+  a separate normal-incidence budget; no "used by the audit".
+- [x] Labels: 5.59161; 5.10 band peak vs 7.55 global; Table 4 6x threshold /
+  8.1x band-local bound; tail_study docstring/prints, tools README, §4 pointer;
+  §10.1 2-3 interfaces; fine zero 2.3412; 65.4%.
+- [x] Gates: 45/34 LEAN OK; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14;
+  DUAL-FORMAT OK; audit ACCEPT 14/14 (110753Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.

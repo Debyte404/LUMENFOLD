@@ -503,8 +503,8 @@ Section~\ref{sec:limits-coherence} treats this as the method's principal limitat
 \subsection{Fresnel transport}
 \label{sec:fresnel}
 
-The full-scene render evaluates the four-interface path
-(air, glass, water, glass, air, receiver), with \eqref{eq:snell} at each, and each ray carries its unpolarised Fresnel power transmission
+The full-scene render walks the interfaces a ray actually crosses, applying
+\eqref{eq:snell} at each, and each ray carries its unpolarised Fresnel power transmission
 \begin{equation}
 \begin{aligned}
 T(c_i,\eta) \;&=\; 1 - \frac12\Bigg[
@@ -514,10 +514,12 @@ c_t \;&=\; \sqrt{1 - \eta^2(1-c_i^2)} .
 \end{aligned}
 \label{eq:fresnel}
 \end{equation}
-Multiplying \eqref{eq:fresnel} along each path gives the weight used by the
-energy audit of Section~\ref{sec:verify-energy}, which is the non-circular
-measurement that the flux ratio of Section~\ref{sec:ours-normalisation} cannot
-supply on its own.
+Multiplying \eqref{eq:fresnel} along the path gives the weight carried into the
+energy audit of Section~\ref{sec:verify-energy}, which starts after the outer
+wall and follows the post-entry path. Separately, the normal-incidence
+four-interface budget (air, glass, water, glass, air) multiplies the same
+factors without traced geometry; it gives the \SI{90.7}{\percent} figure quoted
+in Section~\ref{sec:verify-energy} and is not the audit's throughput.
 
 \subsection{Estimators}
 \label{sec:estimators}

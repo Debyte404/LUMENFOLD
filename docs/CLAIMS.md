@@ -15,7 +15,7 @@ authority, not this table.
 | C07 | 5 mm tile correlation, ours / SPPM | 0.721 / 0.722 | EVIDENCE 14.8, 19.6 |
 | C08 | ground-truth core coverage, ours / Cycles | 71.3 / 33.9 (top-1% masks; ours 1.62% area after ties) | EVIDENCE 61 |
 | C09 | 512^2 production cost, ours / SPPM | 36.2 / 34 | EVIDENCE 17 |
-| C12 | post-entry internal interface transport | 96.41 (1.3 Fresnel + 2.3 geometric deficit) | EVIDENCE 14.5b, 79 |
+| C12 | post-entry internal interface transport | 98.17 (1.3 Fresnel + 0.5 escape deficit) | EVIDENCE 14.5b, 80 |
 | C13 | field broadening (half-power / 80%-power areas) | 1.50 at 1024^2, 0.71 at 4096^2; 0.89 at 1024^2, 0.73 at 4096^2 | EVIDENCE 61 |
 | C14 | cusp / fold divergence exponents | -0.3333 / -0.2434 | EVIDENCE 14.5l |
 | C15 | Monte Carlo crossover | 262000 | EVIDENCE 17 |
