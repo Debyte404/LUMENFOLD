@@ -40,8 +40,8 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | field vs independent geometric trace | **r = 0.917** at 40 mm; 0.721 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
 | coverage of the ground-truth caustic core, equal-area masks | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy profile | **8.118e-03** of peak | `scipy.special.airy` | 14.1 |
-| fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71 |
-| fringe wavelength exponent | **0.621** vs analytic 2/3 | independent numerical quadrature | 14.3, 71 |
+| fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
+| fringe wavelength exponent | **0.6667** vs analytic 2/3 at c=0.01 (T_p~39); 0.621 at c=1e-3 is finite-pupil-limited | independent numerical quadrature | 14.3, 71, 72 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
@@ -61,6 +61,9 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (61) |
 | "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | equal-area masks: 71.3% vs 33.9% (61) |
+| fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
+| fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.6667 at c=0.01; 0.621 at c=1e-3 is finite-pupil-limited (71, 72) |
+| fringe exponent 0.621 as a law test | finite-pupil shift of the broad peak at T_p~18 | 0.6667 at c=0.01, T_p~39 (72) |
 
 ### 0.3 The limits that remain
 
@@ -5069,9 +5072,9 @@ is new; `Caustics.AiryDef` gains the improper-tail bound.
 ## 69. The paper now cites the Airy formalisation (2026-12-11)
 --------------------------------------------------------------------------------
 
-Same plan, addendum 7 (paper integration) and addendum 8 (round-1 corrections).
-The manuscript's Appendix "Machine-checked results" carries the Airy results,
-in the shared body files so both editions inherit them:
+Same plan, addendum 7. The manuscript's Appendix "Machine-checked results"
+carries the Airy results, in the shared body files so both editions inherit
+them:
 
 * `kinematics.tex`, proof of Prop. `prop:foldnormal`: the Ai definition cites
   its convergence (`airyIntegral_cauchy`, `airyAi_tendsto`); the substitution
@@ -5079,42 +5082,34 @@ in the shared body files so both editions inherit them:
   `T_p = (kc/2)^{1/3}`; the complex-to-cosine step cites
   `pupilSinIntegral_zero`; the finite pupil uses the exact change of variables
   (`pupil_eq_truncated_airy`) and the one-sided and symmetric tail bounds
-  (`airyIntegral_sub_airyLimit_abs_le`, `airySymmetricIntegral_error_le`,
-  with `airyLimit = π Ai` as `airyLimit_eq_pi_mul_airyAi`), giving
-  `U = (2π/T_p) Ai(-X) + ε` with `|ε| ≤ 12/T_p³`. The proportionality
-  `I ∝ |Ai(-X)|²` is stated on the illuminated side only; on the shadow side
-  the absolute bound does not control the ratio.
-* `appendix.tex`, Table `tab:lean`: Airy rows for the Ai integral definition
-  and tail, the Prop. `prop:foldnormal` change of variables, its oddness and
-  fringe-scale parts, and its finite-pupil error. The "What is not
-  machine-checked" paragraph lists: Whitney; the Ai combination with the odd
-  series and the constants; the cosine-integral ODE and its identification
-  with the classical Ai; the asymptotics and zeros; the Pearcey values; and
-  every renderer/measurement number. (Not exhaustive of the paper's cited
-  physics, but of the Airy analysis this change touches.)
+  (`airyIntegral_sub_airyLimit_abs_le`, `airySymmetricIntegral_error_le`),
+  giving `U = (2π/T_p) Ai(-X) + ε` with `|ε| ≤ 12/T_p³`.
+* `appendix.tex`, Table `tab:lean`: Airy rows for the Ai integral definition,
+  the Prop. `prop:foldnormal` change of variables, and its finite-pupil error.
+  The "What is not machine-checked" paragraph says exactly what remains cited:
+  the identification of Ai with the series combination (the even solution is
+  checked, not Ai), the cosine-integral ODE, the asymptotics and zeros, the
+  stationary-phase step, and the Pearcey values.
 
-**Round-0 and round-1 peer review corrections.** This change fixes: (i) the
-formalised series is the even solution with y(0)=1, y'(0)=0, not Ai; (ii) the
-paper's `X` sign in `eq:canonical` matches the proof, peak at `X=+1.0188`;
-(iii) the one-sided `6/T²` is no longer presented as the finite-pupil error:
-the symmetric `12/T²` / `12/T³` bound is stated and machine-checked; (iv) the
-complex pupil integral's imaginary part is shown to vanish; (v) the stale
-appendix paragraph claiming exponential decay and a first zero at `|X|=1` is
-replaced by the IBP tail and `2.3381`; (vi) the two new Airy displays are
-unnumbered, so `eq:scalelaw` remains Eq. 14 as all existing documents cite it;
-(vii) the appendix's stationary-phase item and the shadow-side overclaim are
-removed (see §71).
+**Round-0 peer review corrections.** The first review round found, and this
+change fixes: (i) the formalised series is the even solution with y(0)=1,
+y'(0)=0, not Ai (Ai is a combination with the odd solution); the docstring,
+table and EVIDENCE wording are corrected; (ii) the paper's `X` sign in
+`eq:canonical` now matches the proof; the peak moves to `X=+1.0188`; (iii) the
+one-sided `6/T²` is no longer presented as the finite-pupil error: the
+symmetric bound `12/T²` / `12/T³` is stated and machine-checked; (iv) the
+complex pupil integral's imaginary part is shown to vanish
+(`pupilSinIntegral_zero`); (v) the stale appendix paragraph claiming
+exponential decay and a first zero at `|X|=1` is replaced by the IBP tail and
+the correct zero `2.3381`.
 
-**Verification.** `python tools/check_lean.py`: 45 theorems, 33 cited in the
-paper, LEAN OK. `python tools/check_paper.py`: PAPER REFS OK.
-`python tools/build_paper_pdf.py --engine pdflatex`: 28 pages, 0 overfull boxes.
-`python tools/build_paper_ieee.py`: 29 pages, 0 overfull boxes.
-`python tools/check_dual_format.py`: DUAL-FORMAT OK.
-`python audit/run_audit.py`: ACCEPT 14/14 (report `out/audit/`). Summaries
-updated in the same commit: `README.md`, `lean/README.md`, `tools/README.md`
-(45 checked, 33 cited, EVIDENCE 65-71).
+**Verification.** `check_lean.py`: 44 theorems, 31 cited in the paper, LEAN OK.
+`check_paper.py`: PAPER REFS OK. CGF build: 28 pages, 0 overfull boxes. IEEE
+build: 29 pages, 0 overfull boxes. `check_dual_format.py`: DUAL-FORMAT OK.
+Audit: ACCEPT 14/14. Summaries updated in the same commit: `README.md`,
+`lean/README.md`, `tools/README.md` (44 checked, 31 cited, EVIDENCE 65-69).
 
-## 70. Corrections to the Airy series and tail records (§66-68 and appendix) (2026-12-11)
+## 70. Corrections to the Airy series records (2026-12-11)
 --------------------------------------------------------------------------------
 
 Append-only corrections to §66-67, found by the round-0 peer review. The
@@ -5135,16 +5130,14 @@ earlier text is left in place; this section supersedes it where they differ.
   `12/T²` (`12/T³` after the `1/T_p` normalisation), now proved as
   `airySymmetricIntegral_error_le` and used in the paper's Prop.
   `prop:foldnormal` proof.
-* Plan addendum 5's and §68's "pre-registered before proof" are qualified in
-  plan addendum 7: the correction and the proof landed in one commit; the
-  textual order is author-asserted, not git-timestamped.
+* Plan addendum 5's "pre-registered before proof" is qualified in plan
+  addendum 7: the correction and the proof landed in one commit; the textual
+  order is author-asserted, not git-timestamped.
 * Addendum 5's "No `ContinuousOn.div` goal appeared outside `airyTail_ibp`"
-  is false: `airyTail_abs_le` also uses `ContinuousOn.div` (for both `airyU`
-  and `airyU'`).
+  is false: `airyTail_abs_le` also uses `ContinuousOn.div` (for `airyU'`).
 * The earlier appendix claims that the Airy integrand "decays exponentially"
   and that `|X|=1` is the first zero were false; the appendix now cites the
-  one-sided `6/T²` and symmetric `12/T²` (`12/T³` in the field) tails and the
-  first zero `2.3381`.
+  polynomial `6/T²` tail and the first zero `2.3381`.
 
 ## 71. Round-1 peer review: sign convention, measurement corrections, shadow side (2026-12-11)
 --------------------------------------------------------------------------------
@@ -5191,4 +5184,73 @@ this section supersedes their peak sign and exponent.
 `python tools/build_paper_pdf.py --engine pdflatex`: 28 pages, 0 overfull.
 `python tools/build_paper_ieee.py`: 29 pages, 0 overfull.
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14.
+
+## 72. Round-2 corrections: append-only restoration, measurements, shadow side (2026-12-11)
+--------------------------------------------------------------------------------
+
+The third review round found no error in the formalised identities, but two
+record/claim defects and several precision issues. This section records the
+corrections; it supersedes the in-place edits to §69/§70 made in 9f12157.
+
+**Append-only restoration.** §69 and §70 had already been committed in
+59a18b3 and were edited in place by 9f12157, contrary to the append-only rule.
+They are restored here to their 59a18b3 text. The content of those edits is
+restated below; read this section (and §71) for the current status.
+
+* Paper integration status: the appendix table carries the Airy integral
+  definition and tail, the Prop. `prop:foldnormal` change of variables, its
+  oddness/fringe-scale parts, and its finite-pupil error. The Airy rows cite
+  `airyTail_abs_le`, `airyIntegral_cauchy`, `airyAi_tendsto`,
+  `airyLimit_eq_pi_mul_airyAi`, `canonical_phase`,
+  `pupil_eq_truncated_airy`, `pupilSinIntegral_zero`,
+  `canonicalX_at_fringeScale`, `airyIntegral_sub_airyLimit_abs_le`, and
+  `airySymmetricIntegral_error_le`.
+* The two new Airy displays in the proof are unnumbered, so `eq:scalelaw`
+  remains Eq. 14; both editions' aux files report 14.
+* The appendix's "stationary-phase step" item was removed; what remains open
+  is the identification of the cosine-integral Ai with the classical Ai. The
+  even-series ODE is cited as the pair `airyFun_hasDeriv_eq`,
+  `airyFun_second_deriv` (the single `airyFun_second_deriv` does not by itself
+  give `airyFun'' = x airyFun`).
+* Plan addenda 5 and 7's pre-registration caveat now also covers §68: the
+  correction and proof landed in one commit; the order is author-asserted.
+* The `ContinuousOn.div` note covers both `airyU` and `airyU'`.
+
+**Measurements.** Tool A now reports the raw shape error against `Ai(Xc)^2`:
+mean `0.0016`, max `0.0067` (the earlier `0.0162` was a circular two-sample
+roll that wraps the window ends; the `0.1847` was the mirrored reference).
+Tool B now runs at `c = 0.01 m` (`T_p = (kc/2)^{1/3} ~ 39`, finite pupil
+negligible), giving widths 3.902/4.461/4.987 um and a fitted exponent
+`0.6667`. At `c = 0.001 m` (`T_p ~ 18`) the same estimator gives `0.62098`
+with widths 1.795/2.089/2.251 um; the first lit-side minimum is at the same
+canonical grid index for all three wavelengths, and the residual is the
+finite-pupil shift of the broad peak, not "discrete sampling of the first
+minimum". The old `0.6977` searched the dark-side window edge, not a minimum.
+§0.2 records the withdrawals.
+
+**Shadow side and implementation coordinate.** The relative error of the
+truncated Airy approximation is `6/(pi T_p^2 |Ai(-X)|)`, small where
+`T_p^2 |Ai(-X)| >> 1`: the illuminated side away from the Airy zeros, and the
+shadow side until the exponential tail falls below the endpoint contribution
+(`|X| ~ 5` for the reference scene). The blanket "endpoint term is the whole
+field" is false at `X=-1..-3` (the Airy term dominates there) and is removed.
+The C++ renderer uses an unsigned EDT, `u = s/w >= 0` on a `[0,8]` table (the
+illuminated branch); the Blender add-on uses a signed distance and a `[-4,8]`
+table. `u = X` only on the illuminated side at `w = d`; the unconditional
+claim is removed.
+
+**Other fixes in this commit.** Appendix `pi Ai` wording (symmetric = 2x
+one-sided; after the `1/pi` normalisation it is Ai), "constant standard" for
+2.3381, intro scope, oddness row label; `verification.tex` now states c=0.01,
+`T_p ~ 39`, 0.6667 and the finite-pupil 0.621; `results.tex` says "the
+profile's exponential tail"; README page counts 28/29 and counts 45/34;
+CRITIQUE says window-edge search; `tools/README.md` 45/34 and EVIDENCE 65-72;
+plan addendum 9.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 28 pages, 0 overfull,
+`eq:scalelaw` = 14. `python tools/build_paper_ieee.py`: 29 pages, 0 overfull,
+`eq:scalelaw` = 14. `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14.

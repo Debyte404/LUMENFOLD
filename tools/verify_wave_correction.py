@@ -66,8 +66,9 @@ def airy_scale(lam, c):
 
     Setting rho = alpha s and matching the cubic term to s^3/3 gives
     alpha = (2/(k c))^(1/3), so the canonical variable is
-        X = x * k^(2/3) * 2^(1/3) * c^(-1/3)      hence  x ~ lam^(2/3) c^(1/3)
+        Xc = x * k^(2/3) * 2^(1/3) * c^(-1/3)      hence  x ~ lam^(2/3) c^(1/3)
     which is exactly the lambda^(2/3) dependence the solver's dispersion uses.
+    Xc is the Lean canonicalX; the paper's coordinate is X = -Xc.
     """
     k = 2.0 * np.pi / lam
     return 1.0 / (k ** (2.0 / 3.0) * 2.0 ** (1.0 / 3.0) * c ** (-1.0 / 3.0))
@@ -108,17 +109,16 @@ def main():
     # analytic mapping above
     In = I / I.max()
     Rn = ref / ref.max()
-    # align on the brightest index in case of a sub-pixel offset
-    shift = int(np.argmax(In)) - int(np.argmax(Rn))
-    Rn_s = np.roll(Rn, shift)
-    err = np.abs(In - Rn_s).mean()
+    err = np.abs(In - Rn).mean()
+    errmax = np.abs(In - Rn).max()
     print(f"  lambda {lam*1e9:.0f} nm, cubic coefficient {c:.1e}")
     print(f"  analytic fold scale d = {d*1e6:.1f} um; window "
           f"[{x[0]*1e6:.0f}, {x[-1]*1e6:.0f}] um, {len(x)} points")
     print(f"  computed peak at x = {x[np.argmax(I)]*1e6:+.1f} um  "
           f"(Xc = x/d = {Xc[np.argmax(I)]:+.2f}; Ai(Xc)^2 peaks at Xc = -1.0188; "
           f"paper X = -Xc = {-(Xc[np.argmax(I)]):+.2f})")
-    print(f"  mean |I/peak - Ai(Xc)^2/peak| after alignment = {err:.4f}")
+    print(f"  mean |I/peak - Ai(Xc)^2/peak| = {err:.4f} "
+          f"(max {errmax:.4f}; no alignment)")
     i1 = np.argmax(I)
     seg = I[:i1]
     mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
@@ -129,11 +129,12 @@ def main():
     print()
     print("=== B. does the fringe scale really go as lambda^(2/3)? ===")
     lams = np.array([450e-9, 550e-9, 650e-9])
+    cB = 1e-2
     widths = []
     for L in lams:
-        dd = airy_scale(L, c)
+        dd = airy_scale(L, cB)
         xx = np.linspace(-3.2 * dd, 1.6 * dd, 400)
-        II = fold_intensity(xx, L, c)
+        II = fold_intensity(xx, L, cB)
         ip = int(np.argmax(II))
         seg = II[:ip]
         mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
@@ -141,8 +142,10 @@ def main():
         widths.append(abs(xx[jj] - xx[ip]))
     widths = np.array(widths)
     fit = np.polyfit(np.log(lams), np.log(widths), 1)[0]
+    print(f"  fold strength c = {cB:.0e} m "
+          f"(T_p = (k c/2)^(1/3) ~ 39, well resolved)")
     print(f"  wavelengths {[f'{l*1e9:.0f}' for l in lams]} nm")
-    print(f"  peak-to-first-lit-side-minimum {[f'{w*1e6:.1f}' for w in widths]} um")
+    print(f"  peak-to-first-lit-side-minimum {[f'{w*1e6:.3f}' for w in widths]} um")
     print(f"  numerically fitted exponent in lambda : {fit:.4f}")
     print(f"  analytic prediction (see airy_scale)  : {2/3:.4f}")
     print(f"  solver's dispersion uses              : 0.6667")

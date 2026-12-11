@@ -9,7 +9,8 @@ subsection.
 
 The exact finite-pupil change of variables is proved in `PupilToAiry.lean`;
 what remains cited is the standard Airy function's ODE, asymptotics and zeros,
-and the constants that identify `Ai` with the even/odd series combination. This
+the odd solution and the constants that identify `Ai` with the even/odd series
+combination, and the ODE for the cosine integral. This
 file proves the algebra that produced (and later corrected) the paper's numbers:
 the canonical substitution turns `k Φ(ρ)` into
 `t³/3 + X t` exactly when `X = x k^{2/3} 2^{1/3} c^{-1/3}` (the paper's `X`

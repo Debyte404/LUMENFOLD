@@ -65,7 +65,7 @@ revived; the measured path is the one in Table~\ref{tab:indices}.
 \section{Machine-checked results}
 \label{app:lean}
 
-The algebraic, combinatorial, analytic and integral steps in the lemmas above are proved in
+The steps listed in Table~\ref{tab:lean} are proved in
 Lean~4 with Mathlib, in the \path{lean/} directory of the repository (Lean \texttt{4.37.0}, Mathlib \texttt{v4.37.0-rc2}). Every theorem below compiles with no
 \texttt{sorry}, and depends only on Lean's three standard axioms
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound});
@@ -94,14 +94,14 @@ Lemma~\ref{lem:notl1} & \leanref{averaged_airy_tail}, \leanref{averaged_airy_tai
 Corollary~\ref{cor:norm} & \leanref{tail_correspondence} \\
 Lemma~\ref{lem:kdebias} & \leanref{kernel_at_fold} \\
 Proposition~\ref{prop:foldnormal} (change of variables) & \leanref{canonical_phase}, \leanref{pupil_eq_truncated_airy} \\
-Proposition~\ref{prop:foldnormal} (oddness; $\lvert X\rvert=1$ at $x=d$) & \leanref{pupilSinIntegral_zero}, \leanref{canonicalX_at_fringeScale} \\
+Proposition~\ref{prop:foldnormal} (oddness) + Eq.~\eqref{eq:scalelaw} ($\lvert X\rvert=1$ at $x=d$) & \leanref{pupilSinIntegral_zero}, \leanref{canonicalX_at_fringeScale} \\
 Proposition~\ref{prop:foldnormal} (finite-pupil error) & \leanref{airyIntegral_sub_airyLimit_abs_le}, \leanref{airySymmetricIntegral_error_le} \\
 $\Ai$ definition and tail & \leanref{airyTail_abs_le}, \leanref{airyIntegral_cauchy}, \leanref{airyAi_tendsto}, \leanref{airyLimit_eq_pi_mul_airyAi} \\
 Eq.~\eqref{eq:scalelaw} & \leanref{fringeScale_eq} \\
 Corollary~\ref{cor:scaling} & \leanref{fringeScale_ratio} \\
 cusp and fold exponents & \leanref{cusp_amplitude}, \leanref{fold_amplitude} \\
 $d \approx 6.77\,\mu$m & \leanref{dScene_bounds} \\
-first-zero position ($2.3381\,d$; constant cited) & \leanref{first_zero_bounds} \\
+first-zero position ($2.3381\,d$; constant standard) & \leanref{first_zero_bounds} \\
 pixel / $d \approx 46$ & \leanref{pixel_ratio_bounds} \\
 solar blur $\approx 925\,\mu$m & \leanref{sunBlur_bounds}, \leanref{sunBlur_ratio_bounds} \\
 withdrawn $123.1\,\mu$m value & \leanref{withdrawn_value_not_fringeScale} \\
@@ -115,21 +115,23 @@ elementary bounds on $\sin$, $\cos$ and $\tan$. For example
 \leanref{dScene_bounds} proves
 $\SI{6.7744}{\micro\metre} < d(550\,\text{nm}, 0.08115\,\text{m}) <
 \SI{6.7745}{\micro\metre}$, which settles the reported value at
-$6.77\,\mu$m; \leanref{first_zero_bounds} places $2.3381\,d$, with the cited
+$6.77\,\mu$m; \leanref{first_zero_bounds} places $2.3381\,d$, with the standard
 zero constant \num{2.3381}, between \num{15.83} and \num{15.84}\,$\mu$m;
 \leanref{sunBlur_ratio_bounds} places the
 solar blur at \num{136}--\num{137} fringe spacings. The inputs
 ($\lambda = 550$\,nm, $c = 0.08115$\,m, $312.5\,\mu$m per pixel, a
 $0.53^\circ$ source, and the blur taken at $0.2$\,m radius, equivalently
 $0.1$\,m diameter) are the scene's stated values. The Lean coordinate
-\texttt{canonicalX} is the negative of the paper's $X$ in \eqref{eq:canonical},
-so the checked finite-pupil integral is the truncated integral defining
-$\pi\Ai(-X)$ (after the $1/\pi$ normalisation), with the error bound below.
+\texttt{canonicalX} is the negative of the paper's $X$ in \eqref{eq:canonical}.
+The checked symmetric finite-pupil integral equals twice the one-sided
+truncated integral whose limit is
+$\mathtt{airyLimit}(-X)=\pi\Ai(-X)$; after the $1/\pi$ normalisation it is
+$\Ai(-X)$.
 
 \paragraph{What is not machine-checked.} Not proved here: Whitney's normal form
 for the rank-one map; the identification of the Airy function with a power
 series (the even solution with $y(0)=1$, $y'(0)=0$ is checked to solve
-$y''=xy$ (\leanref{airyFun_second_deriv}), but $\Ai$ is a linear combination of
+$y''=xy$ (\leanref{airyFun_hasDeriv_eq}, \leanref{airyFun_second_deriv}), but $\Ai$ is a linear combination of
 it and the odd solution, and the constants $\Ai(0)$, $\Ai'(0)$ are cited
 \cite{airy1838}); the ODE for the cosine integral itself and its identification
 with the classical $\Ai$; the Airy asymptotic expansion and its zeros (the
@@ -172,12 +174,15 @@ the pupil is symmetric. For $T_p \ge 1+|X|$ each one-sided tail beyond $T_p$
 is at most $6/T_p^2$ by integration by parts (\leanref{airyTail_abs_le},
 \leanref{airyIntegral_sub_airyLimit_abs_le}); the symmetric finite-pupil error
 is at most $12/T_p^2$, or $12/T_p^3$ after the $1/T_p$ normalisation
-(\leanref{airySymmetricIntegral_error_le}). Within this checked regime, on the
-illuminated side the Airy term dominates and the normal form, not the pupil
-truncation, limits validity far from the fold. On the shadow side the Airy term
-is exponentially small and the finite-pupil endpoint term, though
-algebraically small, is the whole field; the profile's floor masks it in
-practice. This is why the correction is applied only inside the band.
+(\leanref{airySymmetricIntegral_error_le}). Within this checked regime, the
+relative error of the truncated Airy approximation is at most
+$6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from the
+Airy zeros, and on the shadow side it remains small until the exponential tail
+falls below the finite-pupil endpoint contribution, far into the shadow
+($|X|\gtrsim5$ for the reference scene). The C++ renderer evaluates only the
+illuminated branch ($u=s/w\ge0$ on a $[0,8]$ table); the Blender add-on's
+signed $[-4,8]$ table represents the shadow branch. This is why the correction
+is applied only inside the band.
 
 \paragraph{The scaling, assembled.} Writing the canonical coordinate from the
 proof of Proposition~\ref{prop:foldnormal} as

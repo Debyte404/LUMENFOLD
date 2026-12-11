@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# The Airy solution by power series
+# The even Airy-type series
 
 Paper: Prop. `prop:foldnormal` uses `Ai`. This file builds the *even* solution
 of `y'' = x·y` as a power series: `∑' j, c_j x^{3j}` with `c₀ = 1` and
@@ -12,11 +12,10 @@ convergent for every real `x`.
 `Ai = Ai(0)·y_even + Ai'(0)·y_odd` of this solution and the odd solution
 (`y(0) = 0`, `y'(0) = 1`), with the standard constants
 `Ai(0) = 3^{-2/3}/Γ(2/3)` and `Ai'(0) = -3^{-1/3}/Γ(1/3)` cited from the
-literature. The odd solution and those constants are not formalised here, and
-the identification of `Ai` with the cosine integral in `AiryDef.lean` is open.
-The differential equation for this even solution is proved here; identifying
-it with `Ai` (via the odd solution and the constants) and transferring the ODE
-to `Ai` remain open.
+literature. The odd solution and those constants are not formalised here;
+identifying this even series with `Ai` (via the odd series and the constants),
+and the ODE for the cosine integral, remain open. The differential equation for
+this even solution is proved here; transferring it to `Ai` is the open step.
 
 Proved here:
 * the coefficient recursion (`airyCoeff_succ`) and positivity,

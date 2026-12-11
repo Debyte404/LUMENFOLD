@@ -306,9 +306,10 @@ is in addendum 7.
 - [x] Task 5, gate and records: **LANDED.** `tools/check_lean.py` now checks
   44 theorems (31 cited in the paper), including the four new ones
   (`airyFun_hasDeriv_eq`, `airyFun_second_deriv`, `airySymmetricIntegral_error_le`,
-  `pupilSinIntegral_zero`). EVIDENCE §69 records the integration and §70 the
-  corrections to §66-67. README, `lean/README.md` and `tools/README.md` are
-  updated in the same commit.
+  `pupilSinIntegral_zero`). (44/31 is the state at 59a18b3; superseded by
+  addenda 8 and 9: 45/33 then 45/34.) EVIDENCE §69 records the integration and
+  §70 the corrections to §66-67. README, `lean/README.md` and
+  `tools/README.md` are updated in the same commit.
 - **Pre-registration caveat.** The Task 3 statement correction, the proof and
   the EVIDENCE record landed in one commit; the textual order (correction
   before proof) is author-asserted, not git-timestamped. Future
@@ -331,16 +332,51 @@ is in addendum 7.
   (`Ai(-Xc)`) now uses `Ai(Xc)` (0.1847 -> 0.0162, 0.0016 unaligned), and the
   peak-to-first-minimum search uses the lit side (0.6977 -> 0.6210 on 400
   points). EVIDENCE §71; README/CRITIQUE/verification.tex updated; historical
-  §14.2/§14.3 left intact.
+  §14.2/§14.3 left intact. (Addendum 9 corrects the record: the aligned
+  0.0162 is a circular roll artefact, raw is 0.0016/0.0067; the 0.621 is
+  finite-pupil-limited, and c=0.01 gives 0.6667.)
 - [x] `airyLimit_eq_pi_mul_airyAi` bridge theorem added and cited; the gate
   now checks 45 theorems, 33 cited. `check_lean` descriptions relabelled; the
   axiom-regex tightening is documented in the source.
 - [x] Precision: appendix `\texttt{canonicalX}`, `π Ai` wording, table caption
   (combinatorial), first-zero row, `s/w = X` convention, `\cite{airy1838}`,
-  and Lean docstrings (AirySeries, PupilToAiry, AiryDef, ScaleLaw).
+  and Lean docstrings (AirySeries, PupilToAiry, AiryDef, ScaleLaw). (The
+  `s/w = X` sentence was wrong and is replaced in addendum 9; the
+  stationary-phase item was removed from the appendix.)
 - [x] Addenda 2-5's "normalization scalar" framing is superseded: the series
   is the even solution, not Ai; see addendum 7 and EVIDENCE §70.
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 9 (2026-12-11, ninth execution pass: round-2 corrections)
+
+- [x] Append-only record restored: EVIDENCE §69/§70 are back to their
+  59a18b3 text; the edits made in 9f12157 are restated in EVIDENCE §72.
+- [x] Measurement record corrected: tool A reports the raw shape error
+  (0.0016 mean, 0.0067 max); the 0.0162 was a circular 2-sample roll. Tool B
+  now runs at c=0.01 (T_p~39) and reports widths 3.902/4.461/4.987 um and
+  exponent 0.6667; at c=1e-3 the same estimator gives 0.62098, limited by the
+  finite-pupil shift of the broad peak (the lit-side minimum is stable), not
+  by "discrete sampling of the first minimum". The 0.6977 window-edge value
+  is withdrawn. §0.2 rows added.
+- [x] Shadow side: the paper now states the relative error
+  `6/(π T_p² |Ai(-X)|)`, small where `T_p²|Ai| >> 1`, lit side away from zeros
+  and shadow until the exponential tail falls below the endpoint term
+  (`|X| ≳ 5` for the scene). The blanket "endpoint term is the whole field"
+  is removed.
+- [x] Implementation coordinate: `u = s/w ≥ 0` is the unsigned band distance
+  in the C++ path (`[0,8]`, lit branch); the Blender add-on uses a signed
+  distance and a `[-4,8]` table. `u = X` only on the lit side at `w=d`; the
+  wrong unconditional claim is removed.
+- [x] Paper precision: appendix `π Ai` factor (symmetric = 2× one-sided),
+  "constant standard", intro scope, oddness row label; verification.tex uses
+  c=0.01/T_p~39 and 0.6667; results.tex says "the profile's exponential tail".
+- [x] Lean: both `airyFun_hasDeriv_eq` and `airyFun_second_deriv` cited
+  (gate 45 theorems, 34 cited); bridge proof discharges `π ≠ 0` explicitly;
+  AirySeries retitled "The even Airy-type series"; ScaleLaw cited list adds
+  the odd solution and the cosine-integral ODE; gate label clarified.
+- [x] Summaries: README page counts 28/29, exponent 0.6667 at c=0.01 with the
+  finite-pupil 0.621 at c=1e-3, counts 45/34; CRITIQUE window-edge wording;
+  tools/README 45/34 and EVIDENCE 65-72.

@@ -39,13 +39,16 @@ In the rendering pipeline, the dispersion width scaling is set analytically to
 $w(\lambda) \propto \lambda^{2/3}$ with exponent $2/3 \equiv 0.6667$, following
 Corollary~\ref{cor:scaling}. As an independent numerical validation of the wave
 physics, \texttt{tools/verify\_wave\_correction.py} evaluates the raw continuous
-wave diffraction integral of the cubic phase \eqref{eq:phase} at 450, 550, and 650\,nm,
-locates the peak-to-first-lit-side-minimum distances on a discrete 400-point
-spatial grid, and fits a power law to those discrete minima. The numerically
-fitted exponent is $0.621$ (\num{6.9}\% below $0.6667$); the residual reflects
-the three-point fit and the discrete sampling of the first minimum. The
-analytic exponent $2/3$ derived from catastrophe optics remains the exact
-governing law.
+wave diffraction integral of the cubic phase \eqref{eq:phase} at 450, 550, and
+650\,nm with fold strength $c=\SI{1e-2}{\metre}$ (so $T_p=(kc/2)^{1/3}\approx39$
+and the finite pupil is negligible), locates the peak-to-first-lit-side-minimum
+distances on a discrete 400-point spatial grid (3.902, 4.461, 4.987\,$\mu$m),
+and fits a power law to those distances. The fitted exponent is $0.6667$,
+matching $2/3$ to the printed precision. At the weaker
+$c=\SI{1e-3}{\metre}$ ($T_p\approx18$) the same estimator returns $0.621$; the
+difference is the finite-pupil shift of the broad peak, not a different
+exponent. The analytic exponent $2/3$ derived from catastrophe optics remains
+the exact governing law.
 
 \subsection{The ray map survives a second implementation}
 \label{sec:verify-parity}

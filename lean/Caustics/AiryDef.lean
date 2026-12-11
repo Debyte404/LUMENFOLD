@@ -429,7 +429,7 @@ theorem airyAi_tendsto (x : ℝ) :
 the one-sided tail bound. -/
 theorem airyLimit_eq_pi_mul_airyAi (x : ℝ) : airyLimit x = π * airyAi x := by
   unfold airyAi
-  field_simp
+  field_simp [Real.pi_ne_zero]
 
 /-- **Improper tail bound.** For `T ≥ 1 + |x|`, the truncated integral is
 within `6/T²` of the limit: `|∫₀^T cos φ − airyLimit x| ≤ 6/T²`. -/

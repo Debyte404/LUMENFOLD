@@ -59,7 +59,7 @@ THEOREMS = {
     "Caustics.airyFunDeriv_hasDerivAt": "even series of y'' = x y (termwise second derivative)",
     "Caustics.airyFun_ode": "even series of y'' = x y (second-derivative series identity)",
     "Caustics.airyFun_hasDeriv_eq": "even series of y'' = x y (derivative series identity)",
-    "Caustics.airyFun_second_deriv": "even series of y'' = x y (packaged ODE)",
+    "Caustics.airyFun_second_deriv": "even series of y'' = x y (ODE step, with airyFun_hasDeriv_eq)",
     "Caustics.airyTail_abs_le": "Ai definition and tail (6/T^2)",
     "Caustics.airyIntegral_cauchy": "Ai definition (Cauchy convergence)",
     "Caustics.airyIntegral_tendsto": "Ai definition (improper integral converges)",

@@ -461,7 +461,7 @@ the measured consequence.}
 Change & Measured consequence \\
 \midrule
 Equal-flux Gaussian profile instead of Airy profile &
-symmetric Gaussian leaks \SI{24.87}{\percent} of band flux into the unphysical shadow zone ($u < -1$), whereas Airy leaks only \SI{0.77}{\percent} (exponential wave barrier); Gaussian fails to shift the intensity maximum to the lit side ($u = 0.0$ vs true peak $u = +1.018$) and eliminates diffractive fringe structure \\
+symmetric Gaussian leaks \SI{24.87}{\percent} of band flux into the unphysical shadow zone ($u < -1$), whereas Airy leaks only \SI{0.77}{\percent} (the profile's exponential tail); Gaussian fails to shift the intensity maximum to the lit side ($u = 0.0$ vs true peak $u = +1.018$) and eliminates diffractive fringe structure \\
 \addlinespace
 Brightest-percentile detector instead of $|\detJ|$ &
 flagged set is fixed at the chosen percentage and stops tracking the fold; the
@@ -489,7 +489,8 @@ longer hold \\
 The Gaussian control in the first row illustrates the profile's theoretical properties:
 in the continuous 1D model across the fold curve, an equal-flux symmetric Gaussian produces
 a \SI{24.87}{\percent} leakage into the dark geometric shadow, blurring the caustic boundary,
-whereas the continuous Airy profile leaks only \SI{0.77}{\percent} (exponential wave barrier)
+whereas the continuous Airy profile leaks only \SI{0.77}{\percent} (the profile's exponential
+tail)
 and correctly displaces the peak into the illuminated region ($u = +1.0188$).
 Inside the discrete renderer pipeline, where $u \ge 0$ is evaluated via the distance transform
 and physical fringes ($d \approx 6.8\,\mu\text{m}$) are sub-pixel at standard rasters ($312.5\,\mu\text{m}$ at $1024^2$),
