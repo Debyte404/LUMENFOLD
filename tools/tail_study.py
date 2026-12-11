@@ -17,7 +17,7 @@ import numpy as np
 import efficiency_study as es
 import fold_diag as fd
 
-CAP = 6.0  # the display cap used by the tonemapper; >CAP is "blown out"
+CAP = 6.0  # tail threshold; 1.35*CAP is the band-local display bound
 
 
 def stats(field, ref=None):

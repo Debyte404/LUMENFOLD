@@ -77,7 +77,7 @@ converging to a stable physical area fraction of $\approx \SI{1.87}{\percent}$ o
 Conversely, in the geometric limit $\lambda \to 0$ (or $w \to 0$), the physical threshold $\epsilon \to 0$,
 contracting the physical band area $\operatorname{area}(B) \to 0$ onto the measure-zero fold curve $\Hm(\fold)$.
 
-In our discrete solver on the reference benchmark scene, we calibrate $\epsilon_0 = 0.0592$
+In our discrete solver on the fold-test scene, we calibrate $\epsilon_0 = 0.0592$
 from the 2nd percentile of $|\detJ|$ on the base grid ($p = 0.02$), which
 reliably isolates the singular fold corridor across the receiver without referencing
 image brightness. Generalisation to arbitrary scenes and scaling limits requires evaluating the absolute scale threshold \eqref{eq:physicaldetector}, as Lemma~\ref{lem:quantiledetector} establishes.
@@ -155,8 +155,8 @@ equivalent.
 The legacy library baker \texttt{caust::bake} (\texttt{src/render/caustic.cpp})
 and the Python parity reference \texttt{correct\_bandlocal} apply the same cap
 only inside $B_w$; the $1024^2$ production fields use the benchmark bake, while
-the tail and parity studies use the band-only library path and are reported as
-such. The $256^2$ sensitivity study is a Python model of the same two-stage cap.
+the tail and parity studies use the band-only path (library baker and Python
+reference) and are reported as such. The $256^2$ sensitivity study is a Python model of the same two-stage cap.
 Within $B_w$ the global cap can
 clip the brightest band pixels and breaks the exact equality of
 Lemma~\ref{lem:flux} (a one-pixel instance at $\kappa = 6$ is machine-checked as

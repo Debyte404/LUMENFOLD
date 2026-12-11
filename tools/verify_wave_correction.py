@@ -87,14 +87,22 @@ def main():
     print(f"  compared at {len(us)} points over u in [0,12]")
     print(f"  max |LUT/peak - Ai(-u)/peak| = {err:.3e}")
     zero_ref = 2.338107410459767
-    print(f"  first zero: LUT at u = {us[np.argmin(np.abs(mine[:60]))]:.4f}, "
-          f"analytic {zero_ref:.4f}")
+    print(f"  nearest 200-point sample to zero: u = "
+          f"{us[np.argmin(np.abs(mine[:60]))]:.4f} (analytic {zero_ref:.4f})")
     # find where the reference crosses zero going positive
     idx = np.where(np.diff(np.sign(ref)) != 0)[0]
     print(f"  reference's first sign change at u = {us[idx[0]]:.4f} "
           f"(analytic 2.3381)")
     print(f"  LUT's first sign change at u = "
           f"{us[np.where(np.diff(np.sign(mine)) != 0)[0][0]]:.4f}")
+    # the coarse grid cannot resolve the root; evaluate the formula finely
+    uf = np.linspace(2.2, 2.5, 4001)
+    mf = airy_lut_as_cpp(uf)
+    idxf = np.where(np.diff(np.sign(mf)) != 0)[0]
+    if len(idxf):
+        i0 = int(idxf[0])
+        root = uf[i0] - mf[i0] * (uf[i0 + 1] - uf[i0]) / (mf[i0 + 1] - mf[i0])
+        print(f"  fine-grid sign change at u = {root:.4f} (analytic 2.3381)")
 
     print()
     print("=== A. is the fold pattern really Ai^2? ===")

@@ -565,3 +565,30 @@ sentence had not been.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 16 (2026-12-11, sixteenth execution pass: round-9 corrections)
+
+Addendum 15's fine zero 2.3518 is corrected here: it was the nearest 200-point
+sample, not a root. The fine-grid sign change is 2.3412.
+
+- [x] Audit ledger: energy_audit.py now prints Fresnel / escaped / below-table /
+  off-patch. At 550 nm: 1.31 + 0.54 + 1.75 = 3.59% deficit; geometric 2.3 >
+  Fresnel 1.3. Abstract/verification/CRITIQUE/CLAIMS now say post-entry 96.41%
+  with 1.3 Fresnel + 2.3 geometric; "dominated by Fresnel exit" withdrawn;
+  §14.5b Fresnel-only superseded.
+- [x] Fine zero: verify_wave_correction.py prints nearest coarse sample 2.3518
+  and fine-root 2.3412; verification uses 2.3412; runtime table first min
+  2.3410 (check_airy_lut).
+- [x] Table labels: Table 4 header/prose "6x threshold"; caption/text call 8.1x
+  the band-local display bound; kappa exact crossing 5.5916; Table 6
+  "synthetic fold-test surface"; tail_study CAP comment.
+- [x] Records: §79 append; §78's Table 4/6 -> tab:tail/tab:sensitivity (paper
+  Tables 7/11), propagation sentence, 62.63 retraction, 65-79 range; CLAIMS
+  C12; ourway fold-test/band-only labels; kinematics full four-interface path;
+  removed unsourced 2.94x.
+- [x] Gates: 45/34 LEAN OK; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14;
+  DUAL-FORMAT OK; audit ACCEPT 14/14 (103333Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.

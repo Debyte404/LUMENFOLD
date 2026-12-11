@@ -503,8 +503,8 @@ Section~\ref{sec:limits-coherence} treats this as the method's principal limitat
 \subsection{Fresnel transport}
 \label{sec:fresnel}
 
-Where the full scene is rendered the light path is walked through every
-interface (air, glass, water, glass, air, receiver), with \eqref{eq:snell} at each, and each ray carries its unpolarised Fresnel power transmission
+The full-scene render evaluates the four-interface path
+(air, glass, water, glass, air, receiver), with \eqref{eq:snell} at each, and each ray carries its unpolarised Fresnel power transmission
 \begin{equation}
 \begin{aligned}
 T(c_i,\eta) \;&=\; 1 - \frac12\Bigg[

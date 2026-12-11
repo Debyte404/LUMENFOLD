@@ -2,18 +2,19 @@
 
 CRITIQUE C5 rules the headline flux ratio circular: the band-local step
 divides by the measured flux by construction, so measuring 1.0000 afterwards
-tests the division, not the physics. The non-circular question is: does the
-total energy leaving the glass equal the energy entering it, with NO
-renormalisation anywhere?
+tests the division, not the physics. The non-circular question is: after entry,
+how much of the power reaches the receiver, with NO renormalisation anywhere,
+and where does the deficit go?
 
 Method: extend the brute-force tracer (tools/verify_ray_map.py) so every ray
 carries its Fresnel transmission product through each interface. Sum the
 weights of rays entering the outer wall (power in) vs weights landing on the
-receiver patch (power out). Separately, integrate our baked field over the
+receiver patch (power out). The deficit is split into internal Fresnel,
+escape above the wavy surface, and geometry below the table, so a Fresnel-only
+account is not assumed. Separately, integrate our baked field over the
 patch (its own-mean normalisation noted) and compare against the
-Fresnel-weighted brute-force landing sum. A mismatch beyond Fresnel +
-out-of-patch losses means the Airy replacement or the ceiling creates or
-destroys energy.
+Fresnel-weighted brute-force landing sum. A mismatch beyond these measured
+losses means the Airy replacement or the ceiling creates or destroys energy.
 
 Run:  luxvenv/Scripts/python tools/energy_audit.py
 """
@@ -109,6 +110,8 @@ def audit(n_side=900, lam_nm=550.0):
     survived = np.where(below, okw, oka)
     T = np.where(alive & survived, T1 * np.where(below, T2w, T2a), 0.0)
     alive = alive & survived
+    T_inner = T.copy()
+    power_after_inner = float(T_inner.sum())
 
     # --- rippling surface for rays above the water line
     above = alive & ~below
@@ -124,6 +127,7 @@ def audit(n_side=900, lam_nm=550.0):
         escaped = above & (np.hypot(W[:, :, 0], W[:, :, 1]) > V.R_IN)
     alive = alive & ~escaped
     above = above & ~escaped
+    escaped_loss = float(T[escaped].sum())
     eps = 2e-5
     hx = (V.wave_h(W[:, :, 0] + eps, W[:, :, 1]) - V.wave_h(W[:, :, 0] - eps, W[:, :, 1])) / (2 * eps)
     hy = (V.wave_h(W[:, :, 0], W[:, :, 1] + eps) - V.wave_h(W[:, :, 0], W[:, :, 1] - eps)) / (2 * eps)
@@ -136,6 +140,7 @@ def audit(n_side=900, lam_nm=550.0):
     surf_survived = (~above) | ok4
     T = np.where(alive & surf_survived, T * np.where(above, T3, 1.0), 0.0)
     alive = alive & surf_survived
+    fresnel_surface = float(T_inner[above].sum() - T[above].sum())
     hit_from = np.where(above[..., None], W, P2)
 
     # --- table
@@ -146,7 +151,9 @@ def audit(n_side=900, lam_nm=550.0):
     on_patch = alive & (ttab > 0) & (np.abs(X) < EXT) & (np.abs(Y) < EXT)
     power_out = float(T[on_patch].sum())
     power_lost_off_patch = float(T[alive & (ttab > 0) & ~((np.abs(X) < EXT) & (np.abs(Y) < EXT))].sum())
-    power_lost_absorb = float(T1[alive].sum() - T[alive].sum())
+    power_lost_below = float(T[alive & ~(ttab > 0)].sum())
+    fresnel_inner = power_in - power_after_inner
+    fresnel_total = fresnel_inner + fresnel_surface
 
     return {
         "n_rays": n_side * n_side,
@@ -155,6 +162,9 @@ def audit(n_side=900, lam_nm=550.0):
         "power_in": power_in,
         "power_out": power_out,
         "power_off_patch": power_lost_off_patch,
+        "power_below_table": power_lost_below,
+        "power_escaped": escaped_loss,
+        "power_fresnel": fresnel_total,
         "throughput": power_out / power_in if power_in > 0 else float("nan"),
     }
 
@@ -189,12 +199,17 @@ def field_energy(path=_ROOT + "/out/caustic_wavy.png"):
 
 
 def main():
-    print("=== energy audit: Fresnel-weighted power in vs power out ===")
-    print("    no renormalisation anywhere; losses are Fresnel + off-patch only")
+    print("=== energy audit: post-entry power in vs power out ===")
+    print("    no renormalisation anywhere; deficits split Fresnel vs geometric collection")
     for lam in (650.0, 550.0, 450.0):
         r = audit(lam_nm=lam)
-        print(f"  {lam:.0f} nm  in {r['power_in']:9.1f}  out {r['power_out']:9.1f}  "
-              f"off-patch {r['power_off_patch']:7.1f}  throughput {100*r['throughput']:.2f}%  "
+        pin = r["power_in"]
+        print(f"  {lam:.0f} nm  in {pin:9.1f}  out {r['power_out']:9.1f}  "
+              f"Fresnel {100*r['power_fresnel']/pin:5.2f}%  "
+              f"escaped {100*r['power_escaped']/pin:5.2f}%  "
+              f"below {100*r['power_below_table']/pin:5.2f}%  "
+              f"off-patch {100*r['power_off_patch']/pin:5.2f}%  "
+              f"throughput {100*r['throughput']:.2f}%  "
               f"({r['n_enter']} entered, {r['n_land']} landed)")
     print()
     print("=== baked field energy (geometric stage normalised to mean 1.0) ===")

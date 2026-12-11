@@ -86,9 +86,10 @@ The band-local step *renormalises* the flux to the target by construction
 (`kk = want/got`). Measuring 1.0000 afterwards tests that the division worked,
 not that the physics conserves energy. It should never have been listed beside
 independent results. The non-circular version — internal transport after entry —
-is the interface audit: **96.41%** throughput, 3.59% internal loss
-(EVIDENCE §14.5b). The four-interface normal-incidence transmission from the
-source is **90.7%** (9.3% loss). That is a transport measurement, not a
+is the interface audit: **96.41%** throughput, a 3.59% internal deficit
+(1.3 points Fresnel, 2.3 points geometric collection; EVIDENCE §14.5b, §79).
+The four-interface normal-incidence transmission from the source is **90.7%**
+(9.3% loss; EVIDENCE §78-79). That is a transport measurement, not a
 field-energy measurement.
 
 ### C6. Accuracy — NOW INDEPENDENTLY GROUNDED (upgraded after the audit).

@@ -44,7 +44,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
-| internal interface transport after entry | **96.41%** at 450/550/650 nm (four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 78 |
+| internal interface transport after entry | **96.41%** at 450/550/650 nm (1.3 points Fresnel + 2.3 points geometric deficit; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 79 |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
 | dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
@@ -75,6 +75,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "ceiling 4x-8x leaves the field unaltered (RMSE 0.0000)" | the sensitivity tool capped only in the band; the global cap binds at 4x | 4x: peak 5.400, RMSE 0.0344; 6x-8x unaltered (77) |
 | "8.5% loss is four-interface Fresnel" | it is the two air-glass interfaces | two air-glass 8.5%; four-interface transmission 90.7% (loss 9.3%) (77) |
 | "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 96.41%; two air-glass 91.5%; four-interface 90.7% (78) |
+| "3.59% deficit is internal Fresnel" | energy_audit.py splits the ledger | 1.3 points Fresnel + 2.3 points geometric (0.5 escape, 1.75 below table) (79) |
 
 ### 0.3 The limits that remain
 
@@ -5614,3 +5615,69 @@ parity path.
 8.118e-3, 1.576e-2.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261211T095756Z.md`, gitignored).
+
+## 79. Round-9 corrections: audit ledger, fine zero, table labels/numbers (2026-12-11)
+--------------------------------------------------------------------------------
+
+The tenth review round (round 9) found no Criticals. It falsified the
+Fresnel-only account of the 3.59% deficit, caught a wrong fine-grid zero, and
+found several table/label record errors. This section records the corrections
+and corrects §78 without rewriting it.
+
+**The 3.59% deficit is not Fresnel-only.** `tools/energy_audit.py` now prints
+the full ledger. At 550 nm: power in 367418.6, out 354223.3, throughput 96.41%;
+deficit 3.59% = Fresnel 1.31% + escaped above-water 0.54% + below-table
+geometry 1.75% + off-patch 0.00%. At 650/450 nm the split is 1.30/1.32,
+0.54/0.53, 1.76/1.74. The geometric term (2.3 points) is larger than the
+Fresnel term. The paper's abstract, verification, CRITIQUE C5, CLAIMS C12, and
+§0.1/§0.2 now say: post-entry transport 96.41%; 1.3 points Fresnel and 2.3
+points geometric collection. The older §14.5b "losses are Fresnel reflection
+only, off-patch ~0" is superseded by this ledger; `trace_wavy` in §417 crosses
+2-3 of four alternative interfaces, while the full four-interface path is the
+`shade`/`next_crossing` route.
+
+**Fine zero.** The 2.3518 in §78 was the nearest 200-point sample to zero, not a
+root. `tools/verify_wave_correction.py` now prints the nearest coarse sample and
+a fine-grid sign change; the latter is 2.3412 (analytic 2.3381).
+`verification.tex` uses 2.3412; the runtime table's first local minimum is
+5.699e-8 at 2.3410 (`check_airy_lut.py`).
+
+**Table labels and numbers.** Table 4's "Above cap" is the 6x tail threshold:
+the header is now "Above 6x", the prose says "above the 6x threshold", and the
+caption/text call 8.1x the band-local display bound (the tail study uses
+`correct_bandlocal`; the benchmark bake caps globally). The exact non-binding
+crossing is 5.5916, not 5.59 (1.35*5.59 = 7.5465 still binds); `results.tex`
+uses 5.5916 and keeps 6 as the smallest tested setting. Table 6's caption says
+"256^2 synthetic fold-test surface". `tail_study.py`'s CAP comment is a tail
+threshold.
+
+**Record corrections.** §77/§78 call the tail and sensitivity tables "Table
+4"/"Table 6"; in the compiled paper they are Table 7 and Table 11. Use
+`tab:tail`/`tab:sensitivity`, not hardcoded numbers. §78's propagation sentence
+is corrected: `verification.tex` carries the full 91.5/90.7 breakdown; the
+abstracts and C5 carry 96.4/96.41 and 90.7; `rem:circular` carries no numbers.
+§78's "62.63% of total RGB power" is retracted: no committed tool prints it (the
+green 65.35% is recorded). §78's "EVIDENCE 65-77" is now 65-79. §78's 2.3518 is
+2.3412. §78's "two claim-level errors" count was already corrected in its body.
+
+**Propagation.** `CLAIMS.md` C12 is "post-entry internal interface transport,
+96.41 (1.3 Fresnel + 2.3 geometric deficit)", EVIDENCE 14.5b,79. `ourway.tex`
+says "fold-test scene" for the epsilon calibration and "band-only path (library
+baker and Python reference)" for the tail/parity studies. `kinematics.tex` says
+"the full-scene render evaluates the four-interface path" rather than "every
+interface". The unsourced 2.94x smoothed-base figure is removed from
+`verification.tex`; the 5.10x wave peak remains.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python tools/energy_audit.py`: the ledger above.
+`python tools/verify_wave_correction.py`: fine-grid sign change 2.3412;
+0.6521/0.6692/0.6667/0.6108/0.6179.
+`python tools/parameter_sensitivity_study.py`: 4x 5.400/0.03445, band flux
+1.000000; 6x/8x 7.549/0.00000, band flux 1.000000.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261211T103333Z.md`, gitignored).

@@ -155,19 +155,19 @@ four differ, and it is the feature all four are trying to show.}
 
 The fold is where the field is largest, so the tail is where a method's
 treatment of the fold is visible as a statistic. Table~\ref{tab:tail} gives the
-distribution with a tail threshold at six times the mean; the display bound is
-$1.35\kappa = 8.1\times$.
+distribution with a tail threshold at six times the mean; the band-local
+display bound is $1.35\kappa = 8.1\times$.
 
 \begin{table}[tbp]
 \centering
-\caption{Tail statistics with a threshold at $6\times$ the mean; the display
-bound is $1.35\kappa = 8.1\times$. The converged
+\caption{Tail statistics with a threshold at $6\times$ the mean; the band-local
+display bound is $1.35\kappa = 8.1\times$. The converged
 wave truth itself has \SI{0.35}{\percent} above the threshold, because bright fringes are real structure. The relevant comparison is against that number; zero is the wrong baseline.}
 \label{tab:tail}
 \small
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Estimator & Max & p99.9 & Above cap \\
+Estimator & Max & p99.9 & Above 6$\times$ \\
 \midrule
 MC geometric, $M{=}1$    & 8.71 & 6.77 & \SI{0.24}{\percent} \\
 MC geometric, $M{=}256$  & 7.25 & 6.19 & \SI{0.15}{\percent} \\
@@ -178,9 +178,10 @@ converged wave truth     & 7.73 & 6.87 & \SI{0.35}{\percent} \\
 \end{table}
 
 The geometric tail decays slowly: $8.71 \to 7.25$ for a factor of \num{256} in
-samples. Our field sits at $7.71$ with \SI{0.06}{\percent} above the cap, which
+samples. Our field sits at $7.71$ with \SI{0.06}{\percent} above the $6\times$
+threshold, which
 is \emph{conservative} relative to a truth with \SI{0.35}{\percent} above it.
-The claim this supports is that our field is bounded where the geometric estimator is noisy and slowly converging. It does not show that our field is smoother because it is blurrier. The \SI{0.35}{\percent} of the truth above the cap are resolved
+The claim this supports is that our field is bounded where the geometric estimator is noisy and slowly converging. It does not show that our field is smoother because it is blurrier. The \SI{0.35}{\percent} of the truth above the threshold are resolved
 bright fringes, and our correction reproduces them at the level the profile
 allows; it does not invent them.
 
@@ -506,7 +507,7 @@ $\lambda^{2/3}$ chromatic scaling and exact boundary matching.
 \begin{table}[tbp]
 \centering
 \caption{Parameter sensitivity study on a $256^2$ grid. Measured across variations in fold-detector
-threshold percentile $p$, Airy fringe scale multiplier $w$, and display ceiling cap on the $256^2$ fold test scene. Response is quantified by detected-band ($B$) area fraction, maximum peak
+threshold percentile $p$, Airy fringe scale multiplier $w$, and display ceiling cap on the $256^2$ synthetic fold-test surface. Response is quantified by detected-band ($B$) area fraction, maximum peak
 intensity, and RMSE relative to baseline ($p=2.0\%$, operational visibility width $w_{\text{base}}=\SI{0.02}{\meter}$,
 $\kappa=6.0\times$).}
 \label{tab:sensitivity}
@@ -530,7 +531,7 @@ $\kappa = 8.0$ & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs physical $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$; varying the fringe scale across $4\times$ shifts it by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). The display ceiling is non-binding between $6\times$ and $8\times$ ($\text{RMSE} = 0.0000$): at those settings $1.35\kappa \ge 8.10\times$ exceeds the $7.55\times$ geometric peak. At $4\times$ the global cap $1.35\kappa = 5.40\times$ clips that geometric core, lowering the peak to $5.40\times$ and changing the field ($\text{RMSE} = 0.0344$); band flux itself remains unchanged. The exact non-binding crossing is $\kappa = 5.59$; the smallest tested non-binding setting is $\kappa = 6$, so the base setting is safe.
+Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs physical $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$; varying the fringe scale across $4\times$ shifts it by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). The display ceiling is non-binding between $6\times$ and $8\times$ ($\text{RMSE} = 0.0000$): at those settings $1.35\kappa \ge 8.10\times$ exceeds the $7.55\times$ geometric peak. At $4\times$ the global cap $1.35\kappa = 5.40\times$ clips that geometric core, lowering the peak to $5.40\times$ and changing the field ($\text{RMSE} = 0.0344$); band flux itself remains unchanged. The exact non-binding crossing is $\kappa = 5.5916$; the smallest tested non-binding setting is $\kappa = 6$, so the base setting is safe.
 
 \begin{figure*}[tp]
 \centering
