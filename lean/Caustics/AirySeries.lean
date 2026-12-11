@@ -14,8 +14,9 @@ convergent for every real `x`.
 `Ai(0) = 3^{-2/3}/Γ(2/3)` and `Ai'(0) = -3^{-1/3}/Γ(1/3)` cited from the
 literature. The odd solution and those constants are not formalised here, and
 the identification of `Ai` with the cosine integral in `AiryDef.lean` is open.
-What the paper's use of `Ai` needs is the differential equation, and that is
-proved here.
+The differential equation for this even solution is proved here; identifying
+it with `Ai` (via the odd solution and the constants) and transferring the ODE
+to `Ai` remain open.
 
 Proved here:
 * the coefficient recursion (`airyCoeff_succ`) and positivity,

@@ -223,8 +223,8 @@
   remaining assembly only needed `abs_sub`, `integral_mono_on`,
   `abs_integral_le_integral_abs`, and an explicit Cauchy ε-N argument.
   The only quotient-differentiability work was the `ContinuousOn.div` in
-  `airyTail_ibp` and again for `airyU'` in `airyTail_abs_le`; no new
-  R-unfolding goal appeared beyond those.
+  `airyTail_ibp` and again for `airyU` and `airyU'` in `airyTail_abs_le`; no
+  new R-unfolding goal appeared beyond those.
 - [ ] Task 1 (cosine-integral route), ODE `Ai'' = x Ai`: **OPEN, hard.**
   Differentiating the truncated integral twice does not converge (the
   boundary term `sin φ(R)` has no limit). The route must rewrite
@@ -254,7 +254,8 @@ The Task 3 tail bound is also restated: this formalisation proves the
 improper-tail bound `|airyLimit x − ∫₀^T cos φ| ≤ 6/T²` under the far-range
 hypothesis `T ≥ 1 + |x|` (the regime the paper uses: `|X|` not large,
 `T = pupilScale` large), rather than the plan's `4/(XT)` under `X > 0`, `T > 0`.
-The constant and hypothesis change are recorded here before the proof.
+The constant and hypothesis change are recorded here; the commit-order caveat
+is in addendum 7.
 
 ### Status addendum 6 (2026-12-11, sixth execution pass)
 
@@ -279,8 +280,8 @@ The constant and hypothesis change are recorded here before the proof.
   that followed.
 ### Status addendum 7 (2026-12-11, seventh execution pass: paper integration)
 
-- [x] Task 5 (paper integration): **LANDED (working tree; committed with this
-  addendum).** The shared body files now cite the Airy work:
+- [x] Task 5 (paper integration): **LANDED (committed in 59a18b3).** The shared
+  body files now cite the Airy work:
   * `kinematics.tex`, Prop. `prop:foldnormal`: Eq. `eq:canonical` has the
     proof's sign `X = -x k^{2/3}2^{1/3}c^{-1/3}`; the proposition defines
     `T_p = (kc/2)^{1/3}` and states the regime `|X| <= T_p - 1`; the proof
@@ -291,9 +292,10 @@ The constant and hypothesis change are recorded here before the proof.
     `U = (2π/T_p) Ai(-X) + ε`, `|ε| <= 12/T_p³`; the peak is `X = +1.0188`
     and the oscillation period shrinks away from the fold.
   * `appendix.tex`, Table `tab:lean`: rows for the Ai integral definition and
-    for Prop. `prop:foldnormal` (change of variables; finite-pupil error);
-    the series row was removed after review because the even series is not
-    Ai. The "What is not machine-checked" paragraph now lists the series/Ai
+    for Prop. `prop:foldnormal` (change of variables; finite-pupil error).
+    The series row in the uncommitted draft was dropped before 59a18b3
+    because the even series is not Ai. The "What is not machine-checked"
+    paragraph now lists the series/Ai
     identification (even solution checked, Ai is the combination with the odd
     solution and cited constants), the cosine-integral ODE, the asymptotics
     and zeros, the stationary-phase step, the Pearcey values, and the
@@ -316,3 +318,29 @@ The constant and hypothesis change are recorded here before the proof.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral. The
   even solution alone is not Ai.
+
+### Status addendum 8 (2026-12-11, eighth execution pass: round-1 corrections)
+
+- [x] Eq. 14 restored: the two new Airy displays in Prop. `prop:foldnormal`
+  are unnumbered; both editions' aux files report `eq:scalelaw = 14`.
+- [x] Shadow-side qualification: the paper states `I ∝ |Ai(-X)|²` on the
+  illuminated side only; the appendix says the endpoint term dominates on the
+  shadow side; the "normal form, not the pupil truncation" sentence is
+  qualified to the checked regime `T_p ≥ 1+|X|`.
+- [x] Verification measurements corrected: the tool's mirrored reference
+  (`Ai(-Xc)`) now uses `Ai(Xc)` (0.1847 -> 0.0162, 0.0016 unaligned), and the
+  peak-to-first-minimum search uses the lit side (0.6977 -> 0.6210 on 400
+  points). EVIDENCE §71; README/CRITIQUE/verification.tex updated; historical
+  §14.2/§14.3 left intact.
+- [x] `airyLimit_eq_pi_mul_airyAi` bridge theorem added and cited; the gate
+  now checks 45 theorems, 33 cited. `check_lean` descriptions relabelled; the
+  axiom-regex tightening is documented in the source.
+- [x] Precision: appendix `\texttt{canonicalX}`, `π Ai` wording, table caption
+  (combinatorial), first-zero row, `s/w = X` convention, `\cite{airy1838}`,
+  and Lean docstrings (AirySeries, PupilToAiry, AiryDef, ScaleLaw).
+- [x] Addenda 2-5's "normalization scalar" framing is superseded: the series
+  is the even solution, not Ai; see addendum 7 and EVIDENCE §70.
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.

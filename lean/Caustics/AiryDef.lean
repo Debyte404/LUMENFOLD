@@ -425,6 +425,12 @@ theorem airyAi_tendsto (x : ℝ) :
   unfold airyAi
   exact tendsto_const_nhds.mul (airyLimit_tendsto x)
 
+/-- `airyLimit` is `π` times `airyAi`: the form in which the paper's proof uses
+the one-sided tail bound. -/
+theorem airyLimit_eq_pi_mul_airyAi (x : ℝ) : airyLimit x = π * airyAi x := by
+  unfold airyAi
+  field_simp
+
 /-- **Improper tail bound.** For `T ≥ 1 + |x|`, the truncated integral is
 within `6/T²` of the limit: `|∫₀^T cos φ − airyLimit x| ≤ 6/T²`. -/
 theorem airyIntegral_sub_airyLimit_abs_le {x T : ℝ} (hT : 1 + |x| ≤ T) :
@@ -451,8 +457,8 @@ theorem airyIntegral_sub_airyLimit_abs_le {x T : ℝ} (hT : 1 + |x| ≤ T) :
   exact le_of_tendsto hTend hev
 
 /-- **Symmetric tail bound.** For `T ≥ 1 + |x|`, the symmetric truncated
-integral is within `12/T²` of `2 * airyLimit x`; the factor two is the two
-one-sided tails. -/
+integral is within `12/T²` of `2 * airyLimit x`; the bound is twice the
+one-sided `6/T²` because the interval has two tails. -/
 theorem airySymmetricIntegral_error_le {x T : ℝ} (hT : 1 + |x| ≤ T) :
     |(∫ t in -T..T, cos (airyPhase x t)) - 2 * airyLimit x| ≤ 12 / T ^ 2 := by
   have hcont : Continuous (fun t : ℝ => cos (airyPhase x t)) := by

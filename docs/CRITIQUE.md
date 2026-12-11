@@ -148,11 +148,13 @@ Previously asserted from theory. Now checked three ways
 * the solver's 2048-entry profile table equals the true Airy function to
   **8.1e-03 of peak**, with the first sign change at u = 2.2915 in both;
 * the fold diffraction integral, computed from scratch (a cubic-phase wavefront
-  integrated over the pupil), peaks at X = **-1.00** where Ai² peaks at
-  **-1.0188**;
+  integrated over the pupil), peaks at **X = +1.00** where Ai² peaks at
+  **+1.0188** (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00`
+  against `−1.0188`);
 * the fringe scale's wavelength dependence, fitted from the same integral at 450,
-  550 and 650 nm, is **0.698** against the analytic **0.667** — a 3% agreement
-  with the exponent the code assumes for dispersion.
+  550 and 650 nm, is **0.621** against the analytic **0.667** — 6.9% below,
+  with the earlier 0.698 withdrawn as a dark-side minimum search
+  (EVIDENCE 71).
 
 That last one is the load-bearing number for the whole dispersion story.
 

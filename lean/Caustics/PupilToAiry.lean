@@ -57,8 +57,8 @@ theorem pupilSinIntegral_zero {k c x : ℝ} :
 
 /-- **The finite-pupil reduction identity.** The pupil integral with phase
 `k (c ρ³/6 + x ρ)` on `[-1,1]` equals `1/pupilScale` times the Airy integral
-over the scaled pupil `[-pupilScale, pupilScale]`, in the canonical coordinate
-`X = canonicalX k c x`. -/
+over the scaled pupil `[-pupilScale, pupilScale]`, in the Lean coordinate
+`canonicalX` (the paper's `-X`). -/
 theorem pupil_eq_truncated_airy {k c x : ℝ} (hk : 0 < k) (hc : 0 < c) :
     ∫ ρ in (-1 : ℝ)..1, cos (k * (c * ρ ^ 3 / 6 + x * ρ))
       = (pupilScale k c)⁻¹ * ∫ t in -(pupilScale k c)..pupilScale k c,

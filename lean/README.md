@@ -41,6 +41,6 @@ gitignored. `lake` comes from [elan](https://github.com/leanprover/elan).
 
 Not formalised, and stated as cited in the paper: Whitney's normal form; the
 identification of `Ai` with the linear combination of the even and odd series
-solutions and the constants `Ai(0)`, `Ai'(0)`; the cosine-integral ODE; the
-Airy asymptotics and its zeros; the stationary-phase step; the Pearcey closed
-form and values; and every renderer or measurement number.
+solutions and the constants `Ai(0)`, `Ai'(0)`; the cosine-integral ODE and its
+identification with the classical `Ai`; the Airy asymptotics and its zeros; the
+Pearcey closed form and values; and every renderer or measurement number.

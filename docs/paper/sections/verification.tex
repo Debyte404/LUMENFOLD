@@ -40,11 +40,11 @@ $w(\lambda) \propto \lambda^{2/3}$ with exponent $2/3 \equiv 0.6667$, following
 Corollary~\ref{cor:scaling}. As an independent numerical validation of the wave
 physics, \texttt{tools/verify\_wave\_correction.py} evaluates the raw continuous
 wave diffraction integral of the cubic phase \eqref{eq:phase} at 450, 550, and 650\,nm,
-locates the peak-to-first-minimum distances on a discrete 400-point spatial grid,
-and fits a power law to those discrete minima. The numerically fitted exponent
-is $0.6977$ (within $4.6\%$ of $0.6667$), where the small residual arises solely
-from grid quantization of the spatial extrema across the three discrete wavelengths.
-The analytic exponent $2/3$ derived from catastrophe optics remains the exact
+locates the peak-to-first-lit-side-minimum distances on a discrete 400-point
+spatial grid, and fits a power law to those discrete minima. The numerically
+fitted exponent is $0.621$ (\num{6.9}\% below $0.6667$); the residual reflects
+the three-point fit and the discrete sampling of the first minimum. The
+analytic exponent $2/3$ derived from catastrophe optics remains the exact
 governing law.
 
 \subsection{The ray map survives a second implementation}

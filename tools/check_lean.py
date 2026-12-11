@@ -49,22 +49,23 @@ THEOREMS = {
     "Caustics.sunBlur_bounds": "solar blur about 925 um",
     "Caustics.sunBlur_ratio_bounds": "solar blur / d about 136",
     "Caustics.withdrawn_value_not_fringeScale": "withdrawn 123.1 um value",
-    "Caustics.airyCoeff_succ": "Airy solution by power series (recursion)",
-    "Caustics.airyCoeff_le_inv_factorial_sq": "Airy solution by power series (c_j <= 1/(j!)^2)",
-    "Caustics.airySeries_summable": "Airy solution by power series (absolute convergence)",
-    "Caustics.airyFun_hasDeriv": "Airy solution by power series (termwise first derivative)",
-    "Caustics.airyDerivTerm_hasDerivAt": "Airy solution by power series (termwise second derivative, per term)",
-    "Caustics.airySecondTerm_abs_le": "Airy solution by power series (second-derivative majorant)",
-    "Caustics.airySecondTerm_summable": "Airy solution by power series (majorant convergence)",
-    "Caustics.airyFunDeriv_hasDerivAt": "Airy solution by power series (termwise second derivative)",
-    "Caustics.airyFun_ode": "even series solution of y'' = x y (second-derivative series identity)",
-    "Caustics.airyFun_hasDeriv_eq": "even series solution of y'' = x y (derivative series identity)",
-    "Caustics.airyFun_second_deriv": "even series solution of y'' = x y (packaged ODE)",
-    "Caustics.airyTail_abs_le": "Ai definition (tail bound 6/T^2)",
+    "Caustics.airyCoeff_succ": "even series of y'' = x y (recursion)",
+    "Caustics.airyCoeff_le_inv_factorial_sq": "even series of y'' = x y (c_j <= 1/(j!)^2)",
+    "Caustics.airySeries_summable": "even series of y'' = x y (absolute convergence)",
+    "Caustics.airyFun_hasDeriv": "even series of y'' = x y (termwise first derivative)",
+    "Caustics.airyDerivTerm_hasDerivAt": "even series of y'' = x y (termwise second derivative, per term)",
+    "Caustics.airySecondTerm_abs_le": "even series of y'' = x y (second-derivative majorant)",
+    "Caustics.airySecondTerm_summable": "even series of y'' = x y (majorant convergence)",
+    "Caustics.airyFunDeriv_hasDerivAt": "even series of y'' = x y (termwise second derivative)",
+    "Caustics.airyFun_ode": "even series of y'' = x y (second-derivative series identity)",
+    "Caustics.airyFun_hasDeriv_eq": "even series of y'' = x y (derivative series identity)",
+    "Caustics.airyFun_second_deriv": "even series of y'' = x y (packaged ODE)",
+    "Caustics.airyTail_abs_le": "Ai definition and tail (6/T^2)",
     "Caustics.airyIntegral_cauchy": "Ai definition (Cauchy convergence)",
     "Caustics.airyIntegral_tendsto": "Ai definition (improper integral converges)",
     "Caustics.airyLimit_tendsto": "Ai definition (limit of the truncated integral)",
     "Caustics.airyAi_tendsto": "Ai definition (Ai(-X) = (1/pi) integral)",
+    "Caustics.airyLimit_eq_pi_mul_airyAi": "Ai definition (airyLimit = pi * Ai)",
     "Caustics.airyIntegral_sub_airyLimit_abs_le": "Ai definition (improper tail <= 6/T^2)",
     "Caustics.airySymmetricIntegral_error_le": "Ai definition (symmetric tail <= 12/T^2)",
     "Caustics.pupilSinIntegral_zero": "Proposition prop:foldnormal (imaginary part vanishes)",
@@ -94,6 +95,8 @@ def main():
         print("lake build: OK")
 
     src = os.path.join(LEAN, "Caustics")
+    # \baxiom\b also catches private/attribute-prefixed declarations, unlike
+    # the old ^\s*axiom\s; the #print axioms probe is the second line of defence.
     bad = re.compile(r"\b(sorry|admit|axiom)\b", re.M)
     for f in sorted(os.listdir(src)):
         if f.endswith(".lean"):

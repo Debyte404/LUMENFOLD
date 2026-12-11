@@ -40,8 +40,8 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | field vs independent geometric trace | **r = 0.917** at 40 mm; 0.721 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
 | coverage of the ground-truth caustic core, equal-area masks | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy profile | **8.118e-03** of peak | `scipy.special.airy` | 14.1 |
-| fold peak location | **X = -1.00** vs analytic -1.0188 | cubic-phase pupil integral | 14.2 |
-| fringe wavelength exponent | **0.6977** vs analytic 2/3 | independent numerical quadrature | 14.3 |
+| fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71 |
+| fringe wavelength exponent | **0.621** vs analytic 2/3 | independent numerical quadrature | 14.3, 71 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
@@ -5069,9 +5069,9 @@ is new; `Caustics.AiryDef` gains the improper-tail bound.
 ## 69. The paper now cites the Airy formalisation (2026-12-11)
 --------------------------------------------------------------------------------
 
-Same plan, addendum 7. The manuscript's Appendix "Machine-checked results"
-carries the Airy results, in the shared body files so both editions inherit
-them:
+Same plan, addendum 7 (paper integration) and addendum 8 (round-1 corrections).
+The manuscript's Appendix "Machine-checked results" carries the Airy results,
+in the shared body files so both editions inherit them:
 
 * `kinematics.tex`, proof of Prop. `prop:foldnormal`: the Ai definition cites
   its convergence (`airyIntegral_cauchy`, `airyAi_tendsto`); the substitution
@@ -5079,34 +5079,42 @@ them:
   `T_p = (kc/2)^{1/3}`; the complex-to-cosine step cites
   `pupilSinIntegral_zero`; the finite pupil uses the exact change of variables
   (`pupil_eq_truncated_airy`) and the one-sided and symmetric tail bounds
-  (`airyIntegral_sub_airyLimit_abs_le`, `airySymmetricIntegral_error_le`),
-  giving `U = (2π/T_p) Ai(-X) + ε` with `|ε| ≤ 12/T_p³`.
-* `appendix.tex`, Table `tab:lean`: Airy rows for the Ai integral definition,
-  the Prop. `prop:foldnormal` change of variables, and its finite-pupil error.
-  The "What is not machine-checked" paragraph says exactly what remains cited:
-  the identification of Ai with the series combination (the even solution is
-  checked, not Ai), the cosine-integral ODE, the asymptotics and zeros, the
-  stationary-phase step, and the Pearcey values.
+  (`airyIntegral_sub_airyLimit_abs_le`, `airySymmetricIntegral_error_le`,
+  with `airyLimit = π Ai` as `airyLimit_eq_pi_mul_airyAi`), giving
+  `U = (2π/T_p) Ai(-X) + ε` with `|ε| ≤ 12/T_p³`. The proportionality
+  `I ∝ |Ai(-X)|²` is stated on the illuminated side only; on the shadow side
+  the absolute bound does not control the ratio.
+* `appendix.tex`, Table `tab:lean`: Airy rows for the Ai integral definition
+  and tail, the Prop. `prop:foldnormal` change of variables, its oddness and
+  fringe-scale parts, and its finite-pupil error. The "What is not
+  machine-checked" paragraph lists: Whitney; the Ai combination with the odd
+  series and the constants; the cosine-integral ODE and its identification
+  with the classical Ai; the asymptotics and zeros; the Pearcey values; and
+  every renderer/measurement number. (Not exhaustive of the paper's cited
+  physics, but of the Airy analysis this change touches.)
 
-**Round-0 peer review corrections.** The first review round found, and this
-change fixes: (i) the formalised series is the even solution with y(0)=1,
-y'(0)=0, not Ai (Ai is a combination with the odd solution); the docstring,
-table and EVIDENCE wording are corrected; (ii) the paper's `X` sign in
-`eq:canonical` now matches the proof; the peak moves to `X=+1.0188`; (iii) the
-one-sided `6/T²` is no longer presented as the finite-pupil error: the
-symmetric bound `12/T²` / `12/T³` is stated and machine-checked; (iv) the
-complex pupil integral's imaginary part is shown to vanish
-(`pupilSinIntegral_zero`); (v) the stale appendix paragraph claiming
-exponential decay and a first zero at `|X|=1` is replaced by the IBP tail and
-the correct zero `2.3381`.
+**Round-0 and round-1 peer review corrections.** This change fixes: (i) the
+formalised series is the even solution with y(0)=1, y'(0)=0, not Ai; (ii) the
+paper's `X` sign in `eq:canonical` matches the proof, peak at `X=+1.0188`;
+(iii) the one-sided `6/T²` is no longer presented as the finite-pupil error:
+the symmetric `12/T²` / `12/T³` bound is stated and machine-checked; (iv) the
+complex pupil integral's imaginary part is shown to vanish; (v) the stale
+appendix paragraph claiming exponential decay and a first zero at `|X|=1` is
+replaced by the IBP tail and `2.3381`; (vi) the two new Airy displays are
+unnumbered, so `eq:scalelaw` remains Eq. 14 as all existing documents cite it;
+(vii) the appendix's stationary-phase item and the shadow-side overclaim are
+removed (see §71).
 
-**Verification.** `check_lean.py`: 44 theorems, 31 cited in the paper, LEAN OK.
-`check_paper.py`: PAPER REFS OK. CGF build: 28 pages, 0 overfull boxes. IEEE
-build: 29 pages, 0 overfull boxes. `check_dual_format.py`: DUAL-FORMAT OK.
-Audit: ACCEPT 14/14. Summaries updated in the same commit: `README.md`,
-`lean/README.md`, `tools/README.md` (44 checked, 31 cited, EVIDENCE 65-69).
+**Verification.** `python tools/check_lean.py`: 45 theorems, 33 cited in the
+paper, LEAN OK. `python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 28 pages, 0 overfull boxes.
+`python tools/build_paper_ieee.py`: 29 pages, 0 overfull boxes.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14 (report `out/audit/`). Summaries
+updated in the same commit: `README.md`, `lean/README.md`, `tools/README.md`
+(45 checked, 33 cited, EVIDENCE 65-71).
 
-## 70. Corrections to the Airy series records (2026-12-11)
+## 70. Corrections to the Airy series and tail records (§66-68 and appendix) (2026-12-11)
 --------------------------------------------------------------------------------
 
 Append-only corrections to §66-67, found by the round-0 peer review. The
@@ -5127,11 +5135,60 @@ earlier text is left in place; this section supersedes it where they differ.
   `12/T²` (`12/T³` after the `1/T_p` normalisation), now proved as
   `airySymmetricIntegral_error_le` and used in the paper's Prop.
   `prop:foldnormal` proof.
-* Plan addendum 5's "pre-registered before proof" is qualified in plan
-  addendum 7: the correction and the proof landed in one commit; the textual
-  order is author-asserted, not git-timestamped.
+* Plan addendum 5's and §68's "pre-registered before proof" are qualified in
+  plan addendum 7: the correction and the proof landed in one commit; the
+  textual order is author-asserted, not git-timestamped.
 * Addendum 5's "No `ContinuousOn.div` goal appeared outside `airyTail_ibp`"
-  is false: `airyTail_abs_le` also uses `ContinuousOn.div` (for `airyU'`).
+  is false: `airyTail_abs_le` also uses `ContinuousOn.div` (for both `airyU`
+  and `airyU'`).
 * The earlier appendix claims that the Airy integrand "decays exponentially"
   and that `|X|=1` is the first zero were false; the appendix now cites the
-  polynomial `6/T²` tail and the first zero `2.3381`.
+  one-sided `6/T²` and symmetric `12/T²` (`12/T³` in the field) tails and the
+  first zero `2.3381`.
+
+## 71. Round-1 peer review: sign convention, measurement corrections, shadow side (2026-12-11)
+--------------------------------------------------------------------------------
+
+The second review round found no error in the formalised identities. Four
+issues were fixed in this commit:
+
+1. **Eq. 14 restored.** The two new Airy displays in the proof of Prop.
+   `prop:foldnormal` were numbered, shifting `eq:scalelaw` from Eq. 14 to
+   Eq. 16 while many documents cite Eq. 14. They are now unnumbered; both
+   editions' aux files report `eq:scalelaw` = 14.
+2. **Measurement A was mirrored.** `tools/verify_wave_correction.py` compared
+   the cubic-phase pupil integral (which is `Ai(Xc)`, `Xc = x/d`) against
+   `Ai(-Xc)^2`, so the recorded mean shape error `0.1847` (§14.2) was a mirror
+   artifact. With the correct reference `Ai(Xc)^2` the tool reports `0.0162`
+   with its integer peak alignment (`0.0016` without alignment). The computed
+   peak is `Xc = -1.00` against the analytic `-1.0188`, i.e. paper
+   `X = +1.00` against `+1.0188`. Convention: `Xc = x/d = canonicalX =
+   -X_paper`.
+3. **Measurement B was taken on the dark side.** The "peak-to-first-minimum"
+   search ran to the right of the peak (the window end), so the recorded
+   exponent `0.6977` (§14.3) was not a lit-side minimum. Searching the lit
+   side (the first zero at `Xc = -2.3381`) on the same 400-point grid gives
+   widths 1.8/2.1/2.3 um and a fitted exponent `0.6210` (6.9% below 2/3).
+   The corrected value still supports the `λ^{2/3}` law against 1/2 or 1; the
+   earlier "grid quantization" explanation and the `0.6977` value are
+   withdrawn.
+4. **Shadow side qualified.** The absolute finite-pupil bound does not give a
+   relative intensity on the shadow side, where `Ai(-X)` is exponentially
+   small and the endpoint term dominates. The paper now states
+   `I ∝ |Ai(-X)|²` on the illuminated side only, and the appendix says so
+   explicitly. Within the checked regime `T_p ≥ 1+|X|` the truncation error is
+   at most `12/T_p³`.
+
+Also fixed: the `\airyLimit` LaTeX typo (now `\mathtt`), the
+`airyLimit_eq_pi_mul_airyAi` bridge theorem and its citation, the appendix's
+`\texttt{canonicalX}`/`π Ai` wording, the table caption (combinatorial), the
+first-zero row label, the Lean docstrings, the eight gate labels, and the
+gate's axiom-regex comment. Historical sections §14.2/§14.3 are left intact;
+this section supersedes their peak sign and exponent.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 33 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 28 pages, 0 overfull.
+`python tools/build_paper_ieee.py`: 29 pages, 0 overfull.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14.

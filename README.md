@@ -122,21 +122,21 @@ Python side: `numpy` for the analysis tools, plus `scipy` for
    than being added as an effect.
 
 Verified independently of the solver: the profile equals true Airy to **8.118e-03** of
-peak, the canonical cubic-phase fold integral peaks at `X = −1.00` against the analytic
-`−1.0188`, the fringe exponent measures **0.6977** in a discrete numerical quadrature test against the analytic `2/3 = 0.6667` (which the renderer evaluates exactly), and a
+peak, the canonical cubic-phase fold integral peaks at `X = +1.00` against the analytic
+`+1.0188` (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00` against `−1.0188`), the fringe exponent measures **0.621** in a discrete numerical quadrature test against the analytic `2/3 = 0.6667` (which the renderer evaluates exactly), and a
 closed-form cylinder caustic is reproduced to **0.1 mm**.
 
-The paper's algebra and the Airy backbone are machine-checked: 44 theorems in
-Lean 4 + Mathlib (`lean/`), 31 of them cited in the paper, no `sorry`, standard
+The paper's algebra and the Airy backbone are machine-checked: 45 theorems in
+Lean 4 + Mathlib (`lean/`), 33 of them cited in the paper, no `sorry`, standard
 axioms only (`python tools/check_lean.py`). The Airy cosine integral is proved
 convergent; the even power-series solution of `y'' = x y` (not `Ai` itself) is
 proved to satisfy the ODE; and the finite-pupil reduction of
 Prop. `prop:foldnormal` is exact, with explicit one-sided (`6/T_p²`) and
 symmetric (`12/T_p²`, `12/T_p³` in the field) tail bounds. What stays cited:
 Whitney's normal form; the identification of `Ai` with the even and odd series
-combination and its constants; the cosine-integral ODE; the asymptotics and
-zeros; the stationary-phase step; the Pearcey values; and every renderer or
-measurement number (Appendix "Machine-checked results").
+combination and its constants; the cosine-integral ODE and its identification
+with the classical `Ai`; the asymptotics and zeros; the Pearcey values; and
+every renderer or measurement number (Appendix "Machine-checked results").
 
 The Blender add-on's arbitrary-mesh bake (default 15 glass interfaces) matches a
 separately written full-transport tracer on a glass dragon: energy **0.994**,

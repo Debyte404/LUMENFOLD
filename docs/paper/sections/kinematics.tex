@@ -262,13 +262,13 @@ X \;=\; -x\;k^{2/3}\,2^{1/3}\,c^{-1/3},
 \qquad k = \frac{2\pi}{\lambda},
 \label{eq:canonical}
 \end{equation}
-with intensity $I(x) \propto |\Ai(-X)|^2$.
+with intensity $I(x) \propto |\Ai(-X)|^2$ on the illuminated side.
 \end{proposition}
 
 \begin{proof}
-Substitute $\rho = \alpha r$ with $\alpha > 0$. The phase becomes
+Substitute $\rho = \alpha t$ with $\alpha > 0$. The phase becomes
 \begin{equation}
-\frac{2\pi}{\lambda}\Big( \frac{c\,\alpha^3 r^3}{6} + x\,\alpha r \Big).
+\frac{2\pi}{\lambda}\Big( \frac{c\,\alpha^3 t^3}{6} + x\,\alpha t \Big).
 \end{equation}
 Choose $\alpha$ so that the cubic coefficient is $1/3$, which is the coefficient
 in the Airy integral $\Ai(-X) = \frac{1}{\pi}\int_0^\infty \cos\!\big(\tfrac{t^3}{3}
@@ -280,7 +280,7 @@ in the Airy integral $\Ai(-X) = \frac{1}{\pi}\int_0^\infty \cos\!\big(\tfrac{t^3
 \alpha = \Big(\frac{\lambda}{\pi c}\Big)^{1/3} = \frac{1}{T_p},
 \end{equation}
 where $T_p = (kc/2)^{1/3}$.
-The linear coefficient is then fixed, and matching it to $-X r$ gives
+The linear coefficient is then fixed, and matching it to $-X t$ gives
 \begin{equation}
 \begin{split}
 X &= -\frac{2\pi}{\lambda}\,x\,\alpha \\
@@ -292,21 +292,24 @@ using $k^{2/3}2^{1/3} = 2\pi^{2/3}\lambda^{-2/3}$. Since $\Phi$ is odd and the
 pupil is symmetric, the imaginary part of $U$ vanishes
 (\leanref{pupilSinIntegral_zero}), so
 $U(x) = \int_{-1}^{1}\cos(k\Phi(\rho))\dd\rho$. The change of variables is exact
-(\leanref{pupil_eq_truncated_airy}); the cosine of the odd phase is even, so the
+(\leanref{pupil_eq_truncated_airy}); the phase is odd and $\cos$ is even, so the
 symmetric integral is twice the half-line one:
-\begin{equation}
+\[
 U(x) \;=\; \frac{2}{T_p}\int_{0}^{T_p}\cos\!\Big(\frac{t^3}{3}-Xt\Big)\dd t .
-\end{equation}
+\]
 For $T_p \ge 1+|X|$ the
 one-sided tail obeys
 $\big|\int_0^{T_p}\cos(t^3/3-Xt)\dd t - \pi\Ai(-X)\big| \le 6/T_p^2$
-(\leanref{airyIntegral_sub_airyLimit_abs_le}), and the symmetric tail is at
-most twice that (\leanref{airySymmetricIntegral_error_le}). Hence
-\begin{equation}
+(\leanref{airyIntegral_sub_airyLimit_abs_le}; with
+$\mathtt{airyLimit}=\pi\Ai$, \leanref{airyLimit_eq_pi_mul_airyAi}), and the symmetric
+tail is at most twice that (\leanref{airySymmetricIntegral_error_le}). Hence
+\[
 U(x) \;=\; \frac{2\pi}{T_p}\,\Ai(-X) + \varepsilon,
-\end{equation}
-with $|\varepsilon| \le 12/T_p^{3}$, and therefore
-$I(x) \propto |\Ai(-X)|^2$.
+\]
+with $|\varepsilon| \le 12/T_p^{3}$. On the illuminated side, where
+$\Ai(-X)$ is not exponentially small, this gives $I(x) \propto |\Ai(-X)|^2$;
+on the shadow side the absolute bound does not control the ratio, and the
+finite-pupil endpoint term is the whole field.
 \end{proof}
 
 The profile is finite for every $X$, is maximal at
@@ -457,7 +460,7 @@ b(s) \;&=\; 0.15 + 0.85\,P(s;w) .
 \end{aligned}
 \label{eq:profile}
 \end{equation}
-The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The additive floor $0.15$ keeps the
+The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The signed distance $s$ is taken positive on the illuminated side, so the implementation coordinate $u=s/w$ equals the paper's canonical $X$ and $P=|\Ai(-X)|^2\slash\max_u|\Ai(-u)|^2$. The additive floor $0.15$ keeps the
 band's skirt continuous with the geometric field outside it; without it the
 profile would fall to zero at the band edge and print a visible seam. The
 profile is evaluated through a 2048-entry table on $u \in [0,8]$ with linear

@@ -83,9 +83,9 @@ def main():
     err = np.abs(mine / mine.max() - ref * scale / (ref.max() * scale)).max()
     print(f"  compared at {len(us)} points over u in [0,12]")
     print(f"  max |LUT/peak - Ai(-u)/peak| = {err:.3e}")
-    print(f"  first zero: LUT at u = {us[np.argmin(np.abs(mine[:60]))]:.4f}, "
-          f"Ai(-u)=0 at u = {np.abs(airy(0)[0]):.4f} (Airy's first zero is 2.3381)")
     zero_ref = 2.338107410459767
+    print(f"  first zero: LUT at u = {us[np.argmin(np.abs(mine[:60]))]:.4f}, "
+          f"analytic {zero_ref:.4f}")
     # find where the reference crosses zero going positive
     idx = np.where(np.diff(np.sign(ref)) != 0)[0]
     print(f"  reference's first sign change at u = {us[idx[0]]:.4f} "
@@ -99,8 +99,11 @@ def main():
     d = airy_scale(lam, c)
     x = np.linspace(-3.2 * d, 1.6 * d, 400)
     I = fold_intensity(x, lam, c)
-    X = x / d
-    ref = airy(-X)[0] ** 2
+    # The continuous integral with phase k(x rho + c rho^3/6) is Ai(Xc) with
+    # Xc = x/d (the Lean canonicalX).  The paper's canonical coordinate is
+    # X_paper = -Xc, so the peak is at Xc = -1.0188, i.e. X_paper = +1.0188.
+    Xc = x / d
+    ref = airy(Xc)[0] ** 2
     # compare SHAPE, normalised at the peak: no free scale factors beyond the
     # analytic mapping above
     In = I / I.max()
@@ -113,11 +116,15 @@ def main():
     print(f"  analytic fold scale d = {d*1e6:.1f} um; window "
           f"[{x[0]*1e6:.0f}, {x[-1]*1e6:.0f}] um, {len(x)} points")
     print(f"  computed peak at x = {x[np.argmax(I)]*1e6:+.1f} um  "
-          f"(X = {X[np.argmax(I)]:+.2f}; Ai^2 peaks at X = -1.0188)")
-    print(f"  mean |I/peak - Ai^2/peak| after alignment = {err:.4f}")
+          f"(Xc = x/d = {Xc[np.argmax(I)]:+.2f}; Ai(Xc)^2 peaks at Xc = -1.0188; "
+          f"paper X = -Xc = {-(Xc[np.argmax(I)]):+.2f})")
+    print(f"  mean |I/peak - Ai(Xc)^2/peak| after alignment = {err:.4f}")
     i1 = np.argmax(I)
-    j = i1 + int(np.argmin(I[i1:]))
-    print(f"  first minimum at X = {X[j]:+.3f}  (Ai^2's first zero X = -2.3381)")
+    seg = I[:i1]
+    mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
+    j = int(mins[-1]) if len(mins) else i1
+    print(f"  first lit-side minimum at Xc = {Xc[j]:+.3f}  "
+          f"(Ai(Xc)^2's first zero Xc = -2.3381)")
 
     print()
     print("=== B. does the fringe scale really go as lambda^(2/3)? ===")
@@ -125,15 +132,17 @@ def main():
     widths = []
     for L in lams:
         dd = airy_scale(L, c)
-        xx = np.linspace(-3.2 * dd, 1.6 * dd, 300)
+        xx = np.linspace(-3.2 * dd, 1.6 * dd, 400)
         II = fold_intensity(xx, L, c)
         ip = int(np.argmax(II))
-        jj = ip + int(np.argmin(II[ip:]))
+        seg = II[:ip]
+        mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
+        jj = int(mins[-1]) if len(mins) else ip
         widths.append(abs(xx[jj] - xx[ip]))
     widths = np.array(widths)
     fit = np.polyfit(np.log(lams), np.log(widths), 1)[0]
     print(f"  wavelengths {[f'{l*1e9:.0f}' for l in lams]} nm")
-    print(f"  peak-to-first-minimum {[f'{w*1e6:.1f}' for w in widths]} um")
+    print(f"  peak-to-first-lit-side-minimum {[f'{w*1e6:.1f}' for w in widths]} um")
     print(f"  numerically fitted exponent in lambda : {fit:.4f}")
     print(f"  analytic prediction (see airy_scale)  : {2/3:.4f}")
     print(f"  solver's dispersion uses              : 0.6667")
