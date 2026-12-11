@@ -151,6 +151,43 @@ def main():
     print(f"  solver's dispersion uses              : 0.6667")
     print(f"  |error| = {abs(fit - 2/3):.4f}")
 
+    # Fixed physical grid (same x samples for all wavelengths): the window is
+    # no longer scaled by d(lambda), so the fit is an independent exponent
+    # measurement rather than a self-similarity check.
+    dmax = max(airy_scale(L, cB) for L in lams)
+    xf = np.linspace(-3.2 * dmax, 1.6 * dmax, 1600)
+    widths_f = []
+    for L in lams:
+        II = fold_intensity(xf, L, cB)
+        ip = int(np.argmax(II))
+        seg = II[:ip]
+        mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
+        jj = int(mins[-1]) if len(mins) else ip
+        widths_f.append(abs(xf[jj] - xf[ip]))
+    widths_f = np.array(widths_f)
+    fit_f = np.polyfit(np.log(lams), np.log(widths_f), 1)[0]
+    print(f"  fixed-grid check (1600 points, same x samples):")
+    print(f"    widths {[f'{w*1e6:.3f}' for w in widths_f]} um; "
+          f"fitted exponent {fit_f:.4f} ({abs(fit_f-2/3)/(2/3)*100:.1f}% below 2/3)")
+
+    # Weak fold c=1e-3: the finite-pupil peak shift limits the same estimator.
+    cW = 1e-3
+    widths_w = []
+    for L in lams:
+        dd = airy_scale(L, cW)
+        xx = np.linspace(-3.2 * dd, 1.6 * dd, 400)
+        II = fold_intensity(xx, L, cW)
+        ip = int(np.argmax(II))
+        seg = II[:ip]
+        mins = np.where((seg[1:-1] < seg[:-2]) & (seg[1:-1] < seg[2:]))[0] + 1
+        jj = int(mins[-1]) if len(mins) else ip
+        widths_w.append(abs(xx[jj] - xx[ip]))
+    widths_w = np.array(widths_w)
+    fit_w = np.polyfit(np.log(lams), np.log(widths_w), 1)[0]
+    print(f"  weak-fold c = {cW:.0e} m (T_p ~ 18, finite-pupil-limited):")
+    print(f"    widths {[f'{w*1e6:.3f}' for w in widths_w]} um; "
+          f"fitted exponent {fit_w:.4f}")
+
 
 if __name__ == "__main__":
     main()

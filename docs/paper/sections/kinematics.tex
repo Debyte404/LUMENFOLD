@@ -262,7 +262,8 @@ X \;=\; -x\;k^{2/3}\,2^{1/3}\,c^{-1/3},
 \qquad k = \frac{2\pi}{\lambda},
 \label{eq:canonical}
 \end{equation}
-with intensity $I(x) \propto |\Ai(-X)|^2$ on the illuminated side.
+with intensity $I(x) \propto |\Ai(-X)|^2$ on the illuminated side away from the
+Airy zeros (the relative error is bounded in the proof).
 \end{proposition}
 
 \begin{proof}
@@ -307,10 +308,9 @@ tail is at most twice that (\leanref{airySymmetricIntegral_error_le}). Hence
 U(x) \;=\; \frac{2\pi}{T_p}\,\Ai(-X) + \varepsilon,
 \]
 with $|\varepsilon| \le 12/T_p^{3}$. The relative error is at most
-$6/(\pi T_p^2|\Ai(-X)|)$, which is small where
-$T_p^2|\Ai(-X)| \gg 1$: this covers the illuminated side away from the Airy
-zeros, and the shadow side until the exponential tail falls below the
-finite-pupil endpoint term (far into the shadow).
+$6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from the
+Airy zeros, is below $0.1$ for $|X|\lesssim3.4$ on the shadow side, reaches
+order unity at $|X|\approx4.5$, and is not controlled for $|X|\gtrsim5$.
 \end{proof}
 
 The profile is finite for every $X$, is maximal at
@@ -461,7 +461,7 @@ b(s) \;&=\; 0.15 + 0.85\,P(s;w) .
 \end{aligned}
 \label{eq:profile}
 \end{equation}
-The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The implementation coordinate is $u=s/w\ge0$, where $s$ is the Euclidean distance from the band boundary (Section~\ref{sec:ours-distance}); the $[0,8]$ table therefore evaluates the illuminated branch of $|\Ai(-u)|^2$. With the physical width $w=d$ this is the paper's $X$ on the illuminated side; the shadow branch ($u<0$) is not represented by that table. The Blender add-on uses a signed distance and a $[-4,8]$ table, so it evaluates the shadow branch as well. The additive floor $0.15$ keeps the
+The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The implementation coordinate is $u=s/w\ge0$, where $s$ is the unsigned Euclidean distance to the detected fold band (zero on the band, increasing outward; Section~\ref{sec:ours-distance}); the $[0,8]$ table therefore evaluates the illuminated branch of $|\Ai(-u)|^2$. With the physical width $w=d$ this is the paper's $X$ on the illuminated side, up to the finite band half-width; the shadow branch ($u<0$) is not represented by either shipped path. The C++ renderer uses the unsigned EDT; the Blender add-on's \texttt{ridge\_distance} is also unsigned, although its LUT is defined on $[-4,8]$ and its operator accepts a signed distance. The additive floor $0.15$ keeps the
 band's skirt continuous with the geometric field outside it; without it the
 profile would fall to zero at the band edge and print a visible seam. The
 profile is evaluated through a 2048-entry table on $u \in [0,8]$ with linear

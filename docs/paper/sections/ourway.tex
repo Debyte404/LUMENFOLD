@@ -17,11 +17,12 @@ changes.
 
 Sample the surface, refract, splat, and compute $|\detJ|$ by finite differences
 of the map \eqref{eq:raymap}. Threshold $|\detJ|$ to find the band. Outside the
-band, keep \eqref{eq:irradiance} untouched. Inside the band, replace the
-divergent weight with the peak-normalised Airy profile evaluated at the signed
-distance to the band, and rescale that band's values so the band integrates to
-the flux it had before. Because the correction is confined to the band and
-conserves the band's own power, it cannot change the image outside the feature
+corrected band (the detected band plus a narrow shell), keep the geometric
+field untouched. Inside it, replace the divergent weight with the
+peak-normalised Airy profile evaluated at the (unsigned) distance to the band,
+and rescale that band's values so it integrates to the flux it had before.
+Because the correction is confined to the corrected band and conserves its own
+power, it cannot change the image outside the feature
 and cannot introduce energy at all.
 
 \subsection{Fold detection}
@@ -91,12 +92,14 @@ while dimmer caustic fringes are missed.
 
 Once the fold band $B$ is flagged, we compute the distance $s$ using an exact
 Euclidean distance transform (EDT) \cite{felzenszwalb2012}. 
-Here, $s_i \ge 0$ is measured inwards from the non-band boundary toward the caustic core.
-Because geometric transport carries essentially zero flux into the shadow zone ($G_i \approx 0$),
-the wave correction inside $B$ maps $s_i$ to the illuminated oscillatory side of the
-canonical fold profile, $u = s_i / w_c \ge 0$. The evaluation table spans $u \in [0, 8]$,
-encompassing the primary caustic peak at $u = 1.0188$ and the first several diffraction fringes.
-Outside $B$, the uncorrected geometric splat field is preserved unmodified.
+Here, $s_i \ge 0$ is the distance to the detected band $B$: zero on $B$ and
+increasing outward. The correction is applied on the dilated band
+$B_w = \{\,i : s_i < 5\,w_c\,\}$, where $w_c$ is the channel's correction
+width; it maps $s_i$ to the illuminated branch of the canonical fold profile,
+$u = s_i/w_c \ge 0$. The evaluation table spans $u \in [0, 8]$,
+encompassing the primary caustic peak at $u = 1.0188$ and the first several
+diffraction fringes. The shadow branch $u<0$ is not represented by this table.
+Outside $B_w$, the uncorrected geometric splat field is preserved unmodified.
 
 \subsection{Normalisation, and why it is a discrete ratio}
 \label{sec:ours-normalisation}
@@ -105,24 +108,24 @@ We now come to the point Lemma~\ref{lem:notl1} forces. The band's correction
 multiplies a profile by a scale, and the scale is not a constant that can be
 written down: because $|\Ai|^2$ is not integrable, there is no $Z$ with
 $Z^{-1}|\Ai|^2$ a probability density, so a closed-form normaliser does not
-exist. What does exist is a discrete ratio over the detected band, and
+exist. What does exist is a discrete ratio over the corrected band, and
 Corollary~\ref{cor:integrable} is what makes it meaningful.
 
-Let $G_i$ be the geometric field \eqref{eq:irradiance} on the band $B$, let
-$\bar G$ be its spatially smoothed version, let $\kappa$ be the ceiling,
-let $b(s_i)$ be the profile \eqref{eq:profile}, and define
+Let $G_i$ be the geometric field \eqref{eq:irradiance} on the corrected band
+$B_w$, let $\bar G$ be its spatially smoothed version, let $\kappa$ be the
+ceiling, let $b(s_i)$ be the profile \eqref{eq:profile}, and define
 \begin{equation}
 k^{*} \;=\;
-\frac{\displaystyle \sum_{i \in B} G_i}
-     {\displaystyle \sum_{i \in B} \min\!\big(\bar G_i, \kappa\big)\, b(s_i)} .
+\frac{\displaystyle \sum_{i \in B_w} G_i}
+     {\displaystyle \sum_{i \in B_w} \min\!\big(\bar G_i, \kappa\big)\, b(s_i)} .
 \label{eq:kstar}
 \end{equation}
 
 \begin{lemma}[Band-local flux is conserved]
 \label{lem:flux}
-With $I_i = \min(\bar G_i,\kappa)\,b(s_i)\,k^{*}$ for $i \in B$ and no ceiling
+With $I_i = \min(\bar G_i,\kappa)\,b(s_i)\,k^{*}$ for $i \in B_w$ and no ceiling
 applied, the corrected band carries exactly the geometric band's flux:
-$\sum_{i \in B} I_i = \sum_{i \in B} G_i$.
+$\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$.
 \end{lemma}
 
 \begin{proof}
@@ -130,11 +133,11 @@ Substituting \eqref{eq:kstar}, and writing each step on its own line because the
 chain does not fit a single column measure,
 \begin{equation}
 \begin{split}
-\sum_{i \in B} I_i
-&= k^{*} \sum_{i \in B} \min(\bar G_i,\kappa)\,b(s_i) \\[2pt]
-&= \frac{\sum_{i\in B} G_i}{\sum_{i\in B}\min(\bar G_i,\kappa)b(s_i)}
-   \cdot \sum_{i \in B} \min(\bar G_i,\kappa)\,b(s_i) \\[2pt]
-&= \sum_{i \in B} G_i . \qedhere
+\sum_{i \in B_w} I_i
+&= k^{*} \sum_{i \in B_w} \min(\bar G_i,\kappa)\,b(s_i) \\[2pt]
+&= \frac{\sum_{i\in B_w} G_i}{\sum_{i\in B_w}\min(\bar G_i,\kappa)b(s_i)}
+   \cdot \sum_{i \in B_w} \min(\bar G_i,\kappa)\,b(s_i) \\[2pt]
+&= \sum_{i \in B_w} G_i . \qedhere
 \end{split}
 \end{equation}
 Machine-checked as \leanref{band_flux_conserved}.
@@ -202,11 +205,12 @@ evaluating surface cells in a single cache-local sweep.
 \ForAll{channels $c \in \{R,G,B\}$}
     \State $w_c \gets w_{\text{ref}}\,(\lambda_c/550\,\text{nm})^{2/3}$
           \Comment{Corollary~\ref{cor:scaling}}
+    \State $B_w \gets \{\,i : s_i < 5\,w_c\,\}$
     \State $b(s) \gets 0.15 + 0.85\,|\Ai(-s/w_c)|^2 / \max_u|\Ai(-u)|^2$
           \Comment{\eqref{eq:profile}}
     \State $\bar G \gets$ spatially smoothed $G$; \quad
-           $k^{*} \gets$ ratio \eqref{eq:kstar}
-    \ForAll{$i \in B$}
+           $k^{*} \gets$ ratio \eqref{eq:kstar} on $B_w$
+    \ForAll{$i \in B_w$}
         \State $I_i \gets \min\big(\min(\bar G_i,\kappa)\,b(s_i)\,k^{*},\;1.35\kappa\big)$
     \EndFor
 \EndFor

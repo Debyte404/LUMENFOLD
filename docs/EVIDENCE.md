@@ -41,7 +41,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | coverage of the ground-truth caustic core, equal-area masks | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy profile | **8.118e-03** of peak | `scipy.special.airy` | 14.1 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
-| fringe wavelength exponent | **0.6667** vs analytic 2/3 at c=0.01 (T_p~39); 0.621 at c=1e-3 is finite-pupil-limited | independent numerical quadrature | 14.3, 71, 72 |
+| fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid (self-similarity); 0.621 at c=1e-3 is finite-pupil-limited | independent numerical quadrature | 14.3, 71-73 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | interface transport throughput | **96.41%** at 450/550/650 nm | Fresnel-weighted brute-force trace | 14.5b |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
@@ -5254,3 +5254,45 @@ plan addendum 9.
 `eq:scalelaw` = 14. `python tools/build_paper_ieee.py`: 29 pages, 0 overfull,
 `eq:scalelaw` = 14. `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14.
+
+## 73. Round-3 corrections: method coordinates, Blender path, shadow range, verification precision (2026-12-11)
+--------------------------------------------------------------------------------
+
+The fourth review round found no error in the formalised identities or the
+measurements, but the method text still disagreed with the implementation and
+one numerical claim was over-precise. This section records the corrections.
+
+* **Method text matches the code.** `s` is the EDT of the detected band `B`:
+  zero on `B`, increasing outward. The correction/reference domain is the
+  dilated band `B_w = {s < 5 w_c}`; `eq:kstar`, Lemma `lem:flux` and
+  Algorithm `alg:bake` now sum/correct over `B_w`, and outside `B_w` the
+  geometric field is untouched. Removed "inwards from the non-band boundary"
+  and "signed distance" from `ourway.tex`, `kinematics.tex`, `current.tex`,
+  `discussion.tex`, and the notation table.
+* **Blender path.** The shipped `ridge_distance` is unsigned, so the add-on
+  samples only `u >= 0`. Its LUT is defined on `[-4,8]` and its operator
+  accepts a signed distance, but both shipped paths evaluate the illuminated
+  branch. The "Blender evaluates the shadow branch" claim is removed.
+* **Shadow range.** The relative bound `6/(π T_p^2 |Ai(-X)|)` is below 0.1 for
+  `|X| ≲ 3.4`, order unity at `|X| ≈ 4.5`, and uncontrolled for `|X| ≳ 5`.
+  The earlier "remains small until |X|≳5" is withdrawn.
+* **Verification precision.** The tool now also runs a fixed physical grid
+  (1600 points, the same x samples at every wavelength), giving exponent
+  `0.652` (2.2% below 2/3); the `d(λ)`-scaled grid gives `0.6667` by
+  construction (a self-similarity check), and the weak fold `c=1e-3` gives
+  `0.621`. The paper, README, CRITIQUE and §0.1 quote the fixed-grid `0.652`
+  as the independent value and label the other two.
+* **Other fixes.** Appendix `πAi` wording (one-sided `πAi`, symmetric `2πAi`),
+  heading "controlled in the band", caption grammar; `CLAIMS.md` C08/C13
+  updated to 71.3/33.9 and 1.50/0.71, 0.89/0.73 (the 99.9/54.7 and 2.30/1.87
+  were withdrawn in §61); tool ablation label; AirySeries "Proved here" lists
+  the ODE pair.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 29 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14
+(report `out/audit/report_20261211T014827Z.md`, C13 45/34).

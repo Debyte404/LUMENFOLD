@@ -57,7 +57,7 @@ def run_ablation():
     print(f"Airy Peak                 : {peak_val_airy:.4f} at u = {u_peak_airy:+.3f} (lit side)")
     print(f"Gaussian Peak             : {peak_val_gauss:.4f} at u = {u_peak_gauss:+.3f} (centered on singularity)")
     print(f"Shadow Leakage (u < -1)   :")
-    print(f"  - Airy Profile          : {leak_airy * 100:.2f}% (exponential wave barrier)")
+    print(f"  - Airy Profile          : {leak_airy * 100:.2f}% (the profile's exponential tail)")
     print(f"  - Gaussian Control      : {leak_gauss * 100:.2f}% (unphysical bleed into dark zone)")
     print(f"Secondary Fringe Contrast :")
     print(f"  - Airy Profile          : {contrast_airy:.3f} (resolves diffractive structure)")

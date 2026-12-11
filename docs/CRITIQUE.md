@@ -152,10 +152,12 @@ Previously asserted from theory. Now checked three ways
   **+1.0188** (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00`
   against `−1.0188`);
 * the fringe scale's wavelength dependence, fitted from the same integral at 450,
-  550 and 650 nm with `c = 0.01 m` (`T_p ≈ 39`), is **0.6667** against the
-  analytic **0.667**; at `c = 0.001 m` (`T_p ≈ 18`) the same estimator gives
-  0.621 because the finite pupil shifts the broad peak. The earlier 0.698 is
-  withdrawn as a window-edge search on the dark side (EVIDENCE 71, 72).
+  550 and 650 nm with `c = 0.01 m` (`T_p ≈ 39`), is **0.652** on a fixed
+  physical grid (2.2% below 2/3); a grid scaled by `d(λ)` returns 0.6667 by
+  construction (a self-similarity check), and at `c = 0.001 m` (`T_p ≈ 18`) the
+  estimator gives 0.621 because the finite pupil shifts the broad peak. The
+  earlier 0.698 is withdrawn as a window-edge search on the dark side
+  (EVIDENCE 71-73).
 
 That last one is the load-bearing number for the whole dispersion story.
 

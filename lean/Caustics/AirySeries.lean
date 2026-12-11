@@ -26,8 +26,9 @@ Proved here:
   (`airyFunDeriv_hasDerivAt`) on every bounded interval, with explicit
   summable majorants,
 * `airyFun_ode`: the second-derivative series identity
-  `∑ g''_j(x) = x·airyFun x`, and the packaged ODE
-  `airyFun_second_deriv : HasDerivAt airyFunDeriv (x·airyFun x) x`.
+  `∑ g''_j(x) = x·airyFun x`;
+* `airyFun_hasDeriv_eq` and `airyFun_second_deriv`: the packaged ODE
+  `HasDerivAt airyFunDeriv (x·airyFun x) x`.
 -/
 
 namespace Caustics

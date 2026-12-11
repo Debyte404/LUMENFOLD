@@ -87,8 +87,8 @@ python tools/check_lean.py
 Both editions exist. Every command above must exit 0; each build must report `0`
 overfull boxes; the page count is printed for both editions; and
 `tools/check_dual_format.py` must print `DUAL-FORMAT OK`. With pdfLaTeX in this
-environment the CGF build reports 28 pages and the IEEE build 29 pages
-(2026-12-11); do not hardcode a page count in prose without rebuilding.
+environment the CGF and IEEE builds both report 29 pages (2026-12-11); do not
+hardcode a page count in prose without rebuilding.
 
 `python tools/verify_refs.py` needs network access. HTTP 429 is rate limiting,
 not a bibliography failure; rerun later and record any DOI that still does not

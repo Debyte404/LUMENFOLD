@@ -326,7 +326,8 @@ is in addendum 7.
   are unnumbered; both editions' aux files report `eq:scalelaw = 14`.
 - [x] Shadow-side qualification: the paper states `I ∝ |Ai(-X)|²` on the
   illuminated side only; the appendix says the endpoint term dominates on the
-  shadow side; the "normal form, not the pupil truncation" sentence is
+  shadow side (superseded by addendum 10: quantified relative bound); the
+  "normal form, not the pupil truncation" sentence is
   qualified to the checked regime `T_p ≥ 1+|X|`.
 - [x] Verification measurements corrected: the tool's mirrored reference
   (`Ai(-Xc)`) now uses `Ai(Xc)` (0.1847 -> 0.0162, 0.0016 unaligned), and the
@@ -336,7 +337,8 @@ is in addendum 7.
   0.0162 is a circular roll artefact, raw is 0.0016/0.0067; the 0.621 is
   finite-pupil-limited, and c=0.01 gives 0.6667.)
 - [x] `airyLimit_eq_pi_mul_airyAi` bridge theorem added and cited; the gate
-  now checks 45 theorems, 33 cited. `check_lean` descriptions relabelled; the
+  now checks 45 theorems, 33 cited (superseded by addendum 10: 34 cited).
+  `check_lean` descriptions relabelled; the
   axiom-regex tightening is documented in the source.
 - [x] Precision: appendix `\texttt{canonicalX}`, `π Ai` wording, table caption
   (combinatorial), first-zero row, `s/w = X` convention, `\cite{airy1838}`,
@@ -365,14 +367,17 @@ is in addendum 7.
   `6/(π T_p² |Ai(-X)|)`, small where `T_p²|Ai| >> 1`, lit side away from zeros
   and shadow until the exponential tail falls below the endpoint term
   (`|X| ≳ 5` for the scene). The blanket "endpoint term is the whole field"
-  is removed.
+  is removed. (Addendum 10 quantifies: <0.1 for |X|≲3.4, order unity at
+  |X|≈4.5, uncontrolled for |X|≳5.)
 - [x] Implementation coordinate: `u = s/w ≥ 0` is the unsigned band distance
   in the C++ path (`[0,8]`, lit branch); the Blender add-on uses a signed
   distance and a `[-4,8]` table. `u = X` only on the lit side at `w=d`; the
-  wrong unconditional claim is removed.
+  wrong unconditional claim is removed. (Addendum 10 corrects the Blender
+  part: the shipped `ridge_distance` is unsigned; both paths evaluate u≥0.)
 - [x] Paper precision: appendix `π Ai` factor (symmetric = 2× one-sided),
   "constant standard", intro scope, oddness row label; verification.tex uses
   c=0.01/T_p~39 and 0.6667; results.tex says "the profile's exponential tail".
+  (Addendum 10 adds the fixed-grid 0.652 and the self-similarity caveat.)
 - [x] Lean: both `airyFun_hasDeriv_eq` and `airyFun_second_deriv` cited
   (gate 45 theorems, 34 cited); bridge proof discharges `π ≠ 0` explicitly;
   AirySeries retitled "The even Airy-type series"; ScaleLaw cited list adds
@@ -380,3 +385,33 @@ is in addendum 7.
 - [x] Summaries: README page counts 28/29, exponent 0.6667 at c=0.01 with the
   finite-pupil 0.621 at c=1e-3, counts 45/34; CRITIQUE window-edge wording;
   tools/README 45/34 and EVIDENCE 65-72.
+
+### Status addendum 10 (2026-12-11, tenth execution pass: round-3 corrections)
+
+- [x] Method text matches the code: `s` is the EDT of the detected band `B`
+  (zero on `B`, increasing outward); the correction domain is
+  `B_w = {s < 5 w_c}`; `eq:kstar`, Lemma `lem:flux` and Algorithm `alg:bake`
+  sum/correct over `B_w`; outside `B_w` the geometric field is untouched.
+  Removed "inwards from the non-band boundary" and "signed distance" from
+  `ourway.tex`, `kinematics.tex`, `current.tex`, `discussion.tex`, and the
+  notation table.
+- [x] Blender: the shipped `ridge_distance` is unsigned, so the default add-on
+  samples only `u>=0`; the LUT is defined on `[-4,8]` and the operator accepts
+  a signed distance, but both shipped paths evaluate the illuminated branch.
+  The false "Blender evaluates the shadow branch" claim is removed.
+- [x] Shadow range quantified: `6/(πT_p²|Ai(-X)|)` is below 0.1 for
+  `|X|≲3.4`, order unity at `|X|≈4.5`, uncontrolled for `|X|≳5`.
+- [x] Verification: the tool now also runs a fixed physical grid (1600 points),
+  giving exponent 0.652 (2.2% below 2/3), and the weak fold c=1e-3, giving
+  0.621; the d-scaled grid gives 0.6667 by construction (self-similarity).
+  Paper/README/CRITIQUE/§0.1 updated; `verification.tex` no longer claims
+  "to printed precision" as an independent measurement.
+- [x] Records: appendix `π Ai` factor wording (one-sided `πAi`, symmetric
+  `2πAi`), heading "controlled in the band", caption grammar; `CLAIMS.md`
+  C08/C13 updated to the current 71.3/33.9 and 1.50/0.71, 0.89/0.73 (the
+  99.9/54.7 and 2.30/1.87 were withdrawn in EVIDENCE §61); tool ablation
+  label; AirySeries "Proved here" lists the ODE pair; EVIDENCE §73.
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.

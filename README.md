@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23377366.svg)](https://doi.org/10.5281/zenodo.23377366)
-[![Paper](https://img.shields.io/badge/paper-PDF%20(28%20pages)-B31B1B.svg)](docs/paper/main.pdf)
+[![Paper](https://img.shields.io/badge/paper-PDF%20(29%20pages)-B31B1B.svg)](docs/paper/main.pdf)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0004--2672--3503-A6CE39.svg)](https://orcid.org/0009-0004-2672-3503)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--0549--4727-A6CE39.svg)](https://orcid.org/0000-0003-0549-4727)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](#quickstart)
@@ -31,7 +31,7 @@ geometry rather than of the discretisation, and applies the wave-optical correct
 only inside a narrowly detected band — where it is cheap, physically motivated, and
 keeps the band's own energy.
 
-- 📄 **[Read the paper (CGF edition)](docs/paper/main.pdf)** — 28 pages, official Eurographics /
+- 📄 **[Read the paper (CGF edition)](docs/paper/main.pdf)** — 29 pages, official Eurographics /
   *Computer Graphics Forum* class (`egpubl.cls`). Section 11 is the full reproduction list.
 - 📄 **[IEEEtran edition](docs/paper-ieee/main.pdf)** — 29 pages, two-column, numbered citations, same body and claims.
 - 🔬 **[Every number, traced](docs/EVIDENCE.md)** — the measurement log, including the
@@ -123,7 +123,7 @@ Python side: `numpy` for the analysis tools, plus `scipy` for
 
 Verified independently of the solver: the profile equals true Airy to **8.118e-03** of
 peak, the canonical cubic-phase fold integral peaks at `X = +1.00` against the analytic
-`+1.0188` (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00` against `−1.0188`), the fringe exponent measures **0.6667** at fold strength `c = 0.01 m` (`T_p ≈ 39`) in a discrete numerical quadrature test against the analytic `2/3 = 0.6667` (which the renderer evaluates exactly); at `c = 0.001 m` (`T_p ≈ 18`) the same estimator gives `0.621` because the finite pupil shifts the broad peak, and a closed-form cylinder caustic is reproduced to **0.1 mm**.
+`+1.0188` (the tool's coordinate is `Xc = x/d = −X`, so `Xc = −1.00` against `−1.0188`). The fringe exponent measures **0.652** on a fixed physical grid at 1600 points, 2.2% below the analytic `2/3 = 0.6667` (which the renderer evaluates exactly); a grid scaled by `d(λ)` returns `0.6667` by construction, a self-similarity check, and at `c = 0.001 m` the same estimator gives `0.621` because the finite pupil shifts the broad peak. A closed-form cylinder caustic is reproduced to **0.1 mm**.
 
 The paper's algebra and the Airy backbone are machine-checked: 45 theorems in
 Lean 4 + Mathlib (`lean/`), 34 of them cited in the paper, no `sorry`, standard
