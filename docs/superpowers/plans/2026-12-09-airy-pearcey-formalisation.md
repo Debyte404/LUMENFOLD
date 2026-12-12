@@ -673,7 +673,7 @@ flux. This restores the bottom-in-contact 98.17 numbers.
 - [x] Paper/figures/data/colour regenerated; EVIDENCE 83 supersedes 82; ties/
   5.59161/kinematics retained.
 - [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL OK; audit
-  ACCEPT 14/14 (170105Z).
+  ACCEPT 14/14 (172902Z).
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE Ai'' = x Ai): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
