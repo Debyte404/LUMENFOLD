@@ -12,9 +12,8 @@ weights of rays after transmission at the outer wall (power in) vs weights
 landing on the receiver patch (power out). The deficit is split into internal
 Fresnel and escape above the wavy surface. Rays that cross the receiver plane
 before the inner wall are table flux, because the glass bottom is in contact
-with the receiver (no air gap); they are not a loss. Separately, integrate our baked field over
-the
-patch (its own-mean normalisation noted) and compare against the
+with the receiver (no air gap); they are not a loss. Separately, integrate our
+baked field over the patch (its own-mean normalisation noted) and compare against the
 Fresnel-weighted brute-force landing sum. A mismatch beyond these measured
 losses means the Airy replacement or the ceiling creates or destroys energy.
 

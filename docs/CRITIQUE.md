@@ -17,7 +17,7 @@ the same level" is vacuous because both are clipped; and "flux conserved to
 1.0000" is a property of our construction, not evidence about the world. The
 field's core is **saturated at 1024^2**: a plateau at the display ceiling makes
 the half-power area 1.43x the brute-force trace's (the 80%-power area is 0.84x;
-EVIDENCE 61). The earlier "over-smooths by 2x" was an unreproducible
+EVIDENCE 61, 83). The earlier "over-smooths by 2x" was an unreproducible
 threshold measurement and is withdrawn. Net: a verified method, wrapped in two
 inflated claims and one vacuous one, with an honest but unflattering limit on
 detail.
@@ -55,7 +55,7 @@ agreement is withdrawn.
 
 Robust, threshold-relative, reproduced by three independent renders (Cycles
 native, Cycles via the caustics-on/off differential, and the brute-force tracer:
-brute (+51.7, +27.2) mm, ours (+47.8, +25.0) mm, offset **4.5 mm** on a 320 mm
+brute (+50.4, +26.5) mm, ours (+47.7, +25.0) mm, offset **3.0 mm** on a 320 mm
 patch). This is one of the few claims that survives everything we threw at it.
 
 ### C4. "The field is validated at r = 0.911" — HOLDS, and stronger than before.
@@ -88,9 +88,9 @@ not that the physics conserves energy. It should never have been listed beside
 independent results. The non-circular version — internal transport after entry —
 is the interface audit: **98.17%** throughput, a 1.83% internal deficit
 (1.3 points Fresnel, 0.5 points escape; the below-table term is zero after
-counting early receiver-plane crossings; EVIDENCE §14.5b, §79, §80).
+counting early receiver-plane crossings; EVIDENCE §14.5b, §83).
 The four-interface normal-incidence transmission from the source is **90.7%**
-(9.3% loss; EVIDENCE §78-80). That is a transport measurement, not a
+(9.3% loss; EVIDENCE §78-83). That is a transport measurement, not a
 field-energy measurement.
 
 ### C6. Accuracy — NOW INDEPENDENTLY GROUNDED (upgraded after the audit).
@@ -113,7 +113,7 @@ covers **71.5%** and Cycles' **33.9%** (EVIDENCE 61, 83; our mask is 1.62% of th
 frame after ceiling ties). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the
-independent reference than Cycles at every scale; SPPM edges it by 0.007 at
+independent reference than Cycles at every scale; SPPM edges it by 0.006 at
 5 mm, inside the 0.01 tie tolerance. That is a real accuracy result and it supersedes the self-referenced
 one.
 
@@ -276,7 +276,7 @@ the reference on 5 of 6 measured statistics".
 
 ## The limit that actually matters
 
-**Re-measured 2026-12-06 (EVIDENCE 61), and the diagnosis changed.** The
+**Re-measured 2026-12-12 (EVIDENCE 83), and the diagnosis changed.** The
 "2.3x broader" figure came from an unrecorded threshold and does not reproduce.
 By the smallest area holding half the power, the shipped 1024^2 field is 1.43x
 the brute-force trace; by the area holding 80% it is 0.84x. A pipeline ablation
@@ -310,7 +310,7 @@ scoped.
 2. **An internal energy audit**: post-entry flux versus landing flux, with no
    renormalisation anywhere. **Done** for interface transport: 98.17% internal
    throughput, 1.83% deficit (1.3 Fresnel, 0.5 escape; below-table zero;
-   EVIDENCE §79-80); the four-interface
+   EVIDENCE §83); the four-interface
    normal-incidence budget is 90.7%. Field-energy neutrality remains open.
 3. **A ridge/cusp test**: our method has only ever been validated on one fold
    geometry (a cylinder). A spherical lens, where the caustic has a cusp and a

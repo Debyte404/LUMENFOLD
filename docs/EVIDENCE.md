@@ -37,8 +37,8 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | claim | current value | instrument that did not share our estimator | section |
 |---|---|---|---|
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
-| field vs independent geometric trace | **r = 0.912** at 40 mm; 0.720 at 5 mm | 810 k explicit rays, no Jacobian | 81 |
-| coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
+| field vs independent geometric trace | **r = 0.912** at 40 mm; 0.719 at 5 mm | 810 k explicit rays, no Jacobian | 83 |
+| coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.5%** (Cycles 33.9%) | same brute-force trace | 83 |
 | Airy header table `kAiryLUT` | **7.699e-08** of peak; first local minimum 1.800e-6 at u=2.3371 | `scipy.special.airy` | 14.1, 77 |
 | showcase runtime amplitude | **8.118e-03** amplitude; **1.576e-02** squared intensity | `scipy.special.airy` | 14.1, 77 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
@@ -61,7 +61,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fringe scale 123 um / 12.2x | dimensionally mismatched normal form | physical scene scale **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.43x / 0.84x at 1024^2, 0.68x / 0.70x at 4096^2 (83) |
-| "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.3% vs 33.9% (ours 1.62% after ties; 61) |
+| "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.5% vs 33.9% (ours 1.62% after ties; 83) |
 | fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
 | fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 (0.618 at 3200) is finite-pupil-limited (71-76) |
 | fringe exponent 0.6667 as a law test | the d-scaled grid imposes the sampling scale | 0.652 on a fixed physical grid; the analytic Ai^2 control is 0.669 (+0.4%); the finite-pupil shift is about -2.6% (72-76) |
@@ -86,7 +86,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
   ceiling and holds 65% of the green channel's power. The half-power area is 1.43x the
   brute-force trace's, while the 80%-power area is 0.84x. The plateau comes from
   the ceiling plus the band rescale, not from the Airy profile, and is absent at
-  4096^2 (61, 81).
+  4096^2 (61, 83).
 * **Not uniformly faster.** Plain geometric Monte Carlo is better below ~262 k
   splats; the static-camera ripple clip is marginally slower than Cycles
   (17). The 2-3 order-of-magnitude production cost applies to one geometry family.
@@ -916,12 +916,14 @@ Transport throughput is 96.41% at all three wavelengths; losses are Fresnel
 reflection only, off-patch loss ~0. The geometric transport conserves energy
 honestly.
 
-**Update (2026-12-12):** the 96.41% figures discarded rays whose inner-wall hit
+**Update (2026-12-11):** the 96.41% figures discarded rays whose inner-wall hit
 is below the receiver plane; those rays cross the plane first and land on the
 table. Corrected ledger: 98.17% (1.3 Fresnel + 0.5 escape, below-table 0);
-off-patch ~0 is confirmed. See §83: the glass bottom is in contact with the
-receiver (no air gap), so the early rays are table flux; the 2026-12-12
-closed-air-gap model (§82) is withdrawn. BUT the baked field integrates to mean 0.28 per channel (R 0.280 /
+off-patch ~0 is confirmed. See §80.
+
+**Update (2026-12-12):** the glass bottom is in contact with the receiver (no
+air gap), so the early rays are table flux; the closed-air-gap model (§82) is
+withdrawn. See §83. BUT the baked field integrates to mean 0.28 per channel (R 0.280 /
 G 0.275 / B 0.277, max 8.10 all channels) against the geometric stage's
 normalised 1.0: the Airy replacement + display ceiling REMOVE ~72% of the
 geometric energy. That is not a bug -- a bounded display representation of a
@@ -5843,25 +5845,32 @@ closed-air-gap model in §82 is withdrawn. This section supersedes §82 and
 restores the bottom-in-contact interpretation of §80/§81.
 
 **Audit.** `tools/energy_audit.py`: at 550 nm in 367418.6, out 360683.1,
-throughput 98.17%; deficit 1.83% = 1.30 Fresnel + 0.54 escape; below-table and
-off-patch 0.00. At 650 nm 98.17%, 1.29 + 0.54; at 450 nm 98.16%, 1.31 + 0.53.
+throughput 98.17%; deficit 1.83% = 1.30 Fresnel + 0.54 escape (components
+rounded; exact 1.2978 + 0.5354 = 1.8332); below-table and off-patch 0.00. At
+650 nm 98.17%, 1.29 + 0.54; at 450 nm 98.16%, 1.31 + 0.53. §80's 550 nm "1.31"
+is the 450 nm value; the audit prints 1.30 at 550 nm.
 
 **C++ field.** `trace_wavy` now sends a ray that reaches z=0 before the inner
 wall straight to the table through glass (`Lg=t0`, `Lw=0`), removing the
 negative-path/phantom-inner-wall branch. `showcase` was rebuilt; the 1024^2
-field was re-baked and the figures/quality/colour/ensemble regenerated.
+field was re-baked and the figures/quality/colour/ensemble regenerated. Field
+max 7.84/8.06/8.08; edge 107/105/102 mm; centroid offset 3.0 mm.
 
 **Truth and statistics.** `verify_ray_map.py` counts the early rays (395349
 hits). Accuracy 0.911/0.866/0.793/0.719; side-by-side 0.912/0.853/0.823 at
 40 mm and 0.719/0.726 at 5 mm; SPPM 0.853/0.814/0.796/0.726; Cycles
 0.823/0.607/0.481/0.404. Breadth 1.43x/0.84x at 1024^2 and 0.68x/0.70x at
-4096^2; coverage 71.5%/33.9%; plateau 1.62%. 8-phase ensemble 0.910 +- 0.004
-at 40 mm, 0.688 +- 0.006 at 5 mm; edge R 107.8 +- 0.4 mm, B 104.8 +- 0.7 mm.
+4096^2; coverage 71.5%/33.9%; mask 1.62% (native plateau 2.2%). 8-phase
+ensemble 0.910 +- 0.004 at 40 mm, 0.688 +- 0.006 at 5 mm; edge R 107.8 +- 0.4
+mm, B 104.8 +- 0.7 mm. Colour: 1,186,054 caustic hits; clear/clear
+0.991/1.000/0.970, cobalt 0.327/0.946/1.000, amber 1.000/0.837/0.318; Fig. 11
+regenerated.
 
 **Records.** §82 (closed air-gap) is withdrawn; §80/§81 are restored to their
-`fe5d3df` text and are the bottom-in-contact history. §0.1/§0.2/§0.3 now carry
-98.17/1.3/0.5, 0.912/0.719, 1.43/0.84, 71.5. The 0.01 tie tolerance and
-5.59161 are retained.
+`fe5d3df` text and are the bottom-in-contact history. §81's "Top-1% 100.0/53.8"
+line is the accuracy tool's asymmetric diagnostic; the fair top-1% masks are
+71.5%/33.9%. §0.1/§0.2/§0.3 now carry 98.17/1.3/0.5, 0.912/0.719, 1.43/0.84,
+71.5. The 0.01 tie tolerance and 5.59161 are retained.
 
 **Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
 `python tools/check_paper.py`: PAPER REFS OK.
@@ -5871,4 +5880,4 @@ at 40 mm, 0.688 +- 0.006 at 5 mm; edge R 107.8 +- 0.4 mm, B 104.8 +- 0.7 mm.
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python tools/energy_audit.py`: the 98.17 ledger above.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
-`out/audit/report_20261212T155951Z.md`, gitignored).
+`out/audit/report_20261212T163145Z.md`, gitignored).

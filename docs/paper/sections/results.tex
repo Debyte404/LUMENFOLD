@@ -36,7 +36,7 @@ Tile size & Ours & SPPM & Cycles \\
 \end{table}
 
 Ours leads at 40 and 20 mm. At 10 and 5 mm the differences are $0.003$ and
-$0.007$, below the $0.01$ tie tolerance, so neither row is a win; the
+$0.006$, below the $0.01$ tie tolerance, so neither row is a win; the
 finest-scale comparison is unresolved. The coarse-scale ranking is ours
 $0.912$, SPPM $0.853$, Cycles $0.823$. The
 coarse scale is the stable one: at fine tiles the correlation is dominated by
@@ -50,7 +50,7 @@ a method that cannot place energy at the fold loses its correlation first.
 
 The three-way result also reconciles an earlier two-way one. Before this
 measurement SPPM had only ever been compared against \emph{our} field, where it
-scored $r=+0.932$. It scores $0.853$ on the independent axis, so it correlates
+scored $r=+0.933$. It scores $0.853$ on the independent axis, so it correlates
 with us more strongly than either correlates with the trace. Two methods that
 share a model should behave that way.
 
@@ -69,7 +69,7 @@ level. The channels separate because \eqref{eq:sellmeier} and
 \label{sec:results-shape}
 
 Figure~\ref{fig:fourpanel} shows the four fields side by side. The converged
-two-dimensional shape of our field and SPPM's agree at $r=+0.932$ on
+two-dimensional shape of our field and SPPM's agree at $r=+0.933$ on
 \SI{40}{\milli\meter} tiles. This is a consistency requirement; quality is a separate question: had the two disagreed on shape while we led on the independent
 axis, the pair of results would have been evidence of a shared error somewhere.
 
@@ -77,8 +77,9 @@ axis, the pair of results would have been evidence of a shared error somewhere.
 \centering
 \includegraphics[width=\linewidth]{figures/fig5_quality.pdf}
 \caption{Correlation against the independent brute-force trace by tile size,
-all three methods on one axis with one estimator. The ordering changes at the
-finest scale, where the statistic measures grain. Structure is not resolved at that scale. Log
+all three methods on one axis with one estimator. The numerical order flips at
+10 and 5 mm, both within the 0.01 tie tolerance; at that scale the statistic
+measures grain. Structure is not resolved at that scale. Log
 axis on tile size.}
 \label{fig:quality}
 \end{figure}
@@ -558,7 +559,7 @@ Two further studies bound the result; they do not extend it.
 the field is $1.43\times$ the independent brute-force ground truth at $1024^2$ and
 $0.68\times$ at $4096^2$. By the area holding \SI{80}{\percent}, it is $0.84\times$ and $0.70\times$.
 The $1024^2$ excess is a saturated plateau at the display ceiling
-(Section~\ref{sec:limits-resolution}; \path{tools/breadth_study.py}, EVIDENCE~\S61).
+(Section~\ref{sec:limits-resolution}; \path{tools/breadth_study.py}, EVIDENCE~\S61, \S83).
 In the rendered raster, the apparent visual breadth of the caustic ridge spans approximately 2 pixels at both grids, which reflects the discrete raster filtering floor. The underlying physical band keeps a fixed physical corridor.
 
 \textbf{Phase.} All quality numbers are at one wave phase by default, so

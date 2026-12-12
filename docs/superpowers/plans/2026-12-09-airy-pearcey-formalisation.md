@@ -634,7 +634,9 @@ superseded (5.59161; 65-79).
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
-  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.\n\n### Status addendum 19 (2026-12-12, nineteenth execution pass: closed glass)
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 19 (2026-12-12, nineteenth execution pass: closed glass)
 
 The open-bottom audit/truth (98.17%, 395349 hits) was reverted: a closed glass
 TIRs the early rays at the bottom (73.6 deg vs 41.0 deg critical), so they are
@@ -654,7 +656,9 @@ base TIR, not table flux. This supersedes the open-bottom attempts.
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
-  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.\n\n### Status addendum 20 (2026-12-12, twentieth execution pass: bottom in contact)
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
+### Status addendum 20 (2026-12-12, twentieth execution pass: bottom in contact)
 
 Final model: the glass bottom is in contact with the receiver (no air gap). The
 closed-air-gap 96.41 model (addendum 19) is withdrawn; the early rays are table
@@ -669,4 +673,8 @@ flux. This restores the bottom-in-contact 98.17 numbers.
 - [x] Paper/figures/data/colour regenerated; EVIDENCE 83 supersedes 82; ties/
   5.59161/kinematics retained.
 - [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL OK; audit
-  ACCEPT 14/14 (155951Z).
+  ACCEPT 14/14 (163145Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE Ai'' = x Ai): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  Ai(0), Ai'(0), and the identification with the cosine integral.
