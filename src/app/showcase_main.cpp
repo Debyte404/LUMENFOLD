@@ -862,6 +862,20 @@ Hit trace_wavy(double phi, double z0, double n_water, double n_glass, const Wave
   double sIn = (-b - sq) / (2 * a);
   if (sIn <= 1e-9) sIn = (-b + sq) / (2 * a);
   if (sIn <= 1e-9) return h;
+  // Bottom in contact with the receiver: a ray that reaches z=0 before the
+  // inner wall lands on the table through glass only (Lw=0). The glass bottom
+  // is against the table, so there is no glass-air interface to TIR at.
+  if (t1.z < -1e-9) {
+    double t0 = -P.z / t1.z;
+    if (t0 > 1e-9 && t0 < sIn) {
+      h.x = P.x + t1.x * t0;
+      h.y = P.y + t1.y * t0;
+      h.Lg = t0;
+      h.Lw = 0.0;
+      h.ok = true;
+      return h;
+    }
+  }
   V3 W = P + t1 * sIn;
   h.Lg = sIn;                                          // outer wall -> inner wall
   V3 nIn{W.x / kRin, W.y / kRin, 0.0};                 // outward at the inner wall

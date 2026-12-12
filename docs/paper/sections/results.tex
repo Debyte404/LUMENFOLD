@@ -20,30 +20,30 @@ correlated. Table~\ref{tab:threeway} gives the result.
 \begin{table}[tbp]
 \centering
 \caption{Tiled correlation against the independent brute-force trace, at four
-tile sizes, with all three methods on the same axis and the same metric. Tile size in millimetres. Differences below $0.01$ are treated as unresolved ties; the table bolds only differences at or above that tolerance. The opposite convention, tile count, inverted this trend in an earlier draft (Section~\ref{sec:verify-metric}).}
+tile sizes, with all three methods on the same axis and the same metric. Tile size in millimetres. Differences below $0.01$ are treated as unresolved ties; the table bolds the row leader only when it leads the runner-up by at least that tolerance. The opposite convention, tile count, inverted this trend in an earlier draft (Section~\ref{sec:verify-metric}).}
 \label{tab:threeway}
 \small
 \begin{tabular}{@{}rrrr@{}}
 \toprule
 Tile size & Ours & SPPM & Cycles \\
 \midrule
-\SI{40}{\milli\meter} & \textbf{0.917} & 0.853 & 0.828 \\
-\SI{20}{\milli\meter} & \textbf{0.869} & 0.811 & 0.609 \\
-\SI{10}{\milli\meter} & 0.795 & 0.794 & 0.481 \\
-\SI{5}{\milli\meter}  & 0.721 & 0.722 & 0.405 \\
+\SI{40}{\milli\meter} & \textbf{0.912} & 0.853 & 0.823 \\
+\SI{20}{\milli\meter} & \textbf{0.866} & 0.814 & 0.607 \\
+\SI{10}{\milli\meter} & 0.793 & 0.796 & 0.481 \\
+\SI{5}{\milli\meter}  & 0.719 & 0.726 & 0.404 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Ours leads at 40 and 20 mm. At 10 and 5 mm the differences are $0.001$,
-below the $0.01$ tie tolerance, so neither row is a win; the finest-scale
-comparison is unresolved. The coarse-scale ranking is ours
-$0.917$, SPPM $0.853$, Cycles $0.828$. The
+Ours leads at 40 and 20 mm. At 10 and 5 mm the differences are $0.003$ and
+$0.007$, below the $0.01$ tie tolerance, so neither row is a win; the
+finest-scale comparison is unresolved. The coarse-scale ranking is ours
+$0.912$, SPPM $0.853$, Cycles $0.823$. The
 coarse scale is the stable one: at fine tiles the correlation is dominated by
 grain, which is why the numbers fall for everyone and why the ranking at the
 finest tile is not a ranking at all.
 
-Cycles falls away much faster than the other two ($0.828 \to 0.405$). This is
+Cycles falls away much faster than the other two ($0.823 \to 0.404$). This is
 the fold problem showing up as a resolution-dependent loss of structure, and it
 is consistent with the coverage measurement of Section~\ref{sec:current-quality}:
 a method that cannot place energy at the fold loses its correlation first.
@@ -178,9 +178,10 @@ converged wave truth     & 7.73 & 6.87 & \SI{0.35}{\percent} \\
 \end{table}
 
 The geometric tail decays slowly: $8.71 \to 7.25$ for a factor of \num{256} in
-samples. Our field sits at $7.71$ with \SI{0.06}{\percent} above the cap, which
+samples. Our field sits at $7.71$ with \SI{0.06}{\percent} above the $6\times$
+threshold, which
 is \emph{conservative} relative to a truth with \SI{0.35}{\percent} above it.
-The claim this supports is that our field is bounded where the geometric estimator is noisy and slowly converging. It does not show that our field is smoother because it is blurrier. The \SI{0.35}{\percent} of the truth above the cap are resolved
+The claim this supports is that our field is bounded where the geometric estimator is noisy and slowly converging. It does not show that our field is smoother because it is blurrier. The \SI{0.35}{\percent} of the truth above the threshold are resolved
 bright fringes, and our correction reproduces them at the level the profile
 allows; it does not invent them.
 
@@ -337,18 +338,18 @@ gives a red caustic, at 10\,000\,K a blue one.}
 \hline
 source & medium & R & G & B \\
 \hline
-equal energy & clear glass, clear water & $0.990$ & $1.000$ & $0.970$ \\
-equal energy & cobalt glass & $0.326$ & $0.946$ & $1.000$ \\
-equal energy & amber glass & $1.000$ & $0.838$ & $0.319$ \\
-equal energy & copper water & $0.094$ & $0.822$ & $1.000$ \\
-equal energy & tea water & $1.000$ & $0.709$ & $0.156$ \\
+equal energy & clear glass, clear water & $0.991$ & $1.000$ & $0.970$ \\
+equal energy & cobalt glass & $0.327$ & $0.946$ & $1.000$ \\
+equal energy & amber glass & $1.000$ & $0.837$ & $0.318$ \\
+equal energy & copper water & $0.094$ & $0.823$ & $1.000$ \\
+equal energy & tea water & $1.000$ & $0.708$ & $0.156$ \\
 \hline
-solar (5778\,K) & clear glass, clear water & $0.871$ & $1.000$ & $0.961$ \\
-warm (3400\,K) & clear glass, clear water & $1.000$ & $0.712$ & $0.341$ \\
-cool (10\,000\,K) & clear glass, clear water & $0.467$ & $0.699$ & $1.000$ \\
+solar (5778\,K) & clear glass, clear water & $0.872$ & $1.000$ & $0.960$ \\
+warm (3400\,K) & clear glass, clear water & $1.000$ & $0.712$ & $0.340$ \\
+cool (10\,000\,K) & clear glass, clear water & $0.468$ & $0.700$ & $1.000$ \\
 \hline
 warm (3400\,K) & copper water & $0.162$ & $1.000$ & $0.600$ \\
-cool (10\,000\,K) & tea water & $0.953$ & $1.000$ & $0.325$ \\
+cool (10\,000\,K) & tea water & $0.954$ & $1.000$ & $0.325$ \\
 \hline
 \end{tabular}
 \end{table}
@@ -506,7 +507,7 @@ $\lambda^{2/3}$ chromatic scaling and exact boundary matching.
 \begin{table}[tbp]
 \centering
 \caption{Parameter sensitivity study on a $256^2$ grid. Measured across variations in fold-detector
-threshold percentile $p$, Airy fringe scale multiplier $w$, and display ceiling cap on the $256^2$ fold test scene. Response is quantified by detected-band ($B$) area fraction, maximum peak
+threshold percentile $p$, Airy fringe scale multiplier $w$, and display ceiling cap on the $256^2$ synthetic fold-test surface. Response is quantified by detected-band ($B$) area fraction, maximum peak
 intensity, and RMSE relative to baseline ($p=2.0\%$, operational visibility width $w_{\text{base}}=\SI{0.02}{\meter}$,
 $\kappa=6.0\times$).}
 \label{tab:sensitivity}
@@ -554,8 +555,8 @@ subject exposure is matched across rows; the SPPM background is black because th
 Two further studies bound the result; they do not extend it.
 
 \textbf{Resolution.} By the smallest receiver area holding half the power,
-the field is $1.50\times$ the independent brute-force ground truth at $1024^2$ and
-$0.71\times$ at $4096^2$. By the area holding \SI{80}{\percent}, it is $0.89\times$ and $0.73\times$.
+the field is $1.43\times$ the independent brute-force ground truth at $1024^2$ and
+$0.68\times$ at $4096^2$. By the area holding \SI{80}{\percent}, it is $0.84\times$ and $0.70\times$.
 The $1024^2$ excess is a saturated plateau at the display ceiling
 (Section~\ref{sec:limits-resolution}; \path{tools/breadth_study.py}, EVIDENCE~\S61).
 In the rendered raster, the apparent visual breadth of the caustic ridge spans approximately 2 pixels at both grids, which reflects the discrete raster filtering floor. The underlying physical band keeps a fixed physical corridor.
@@ -563,9 +564,9 @@ In the rendered raster, the apparent visual breadth of the caustic ridge spans a
 \textbf{Phase.} All quality numbers are at one wave phase by default, so
 \texttt{ensemble\_study.py} repeats the measurement over eight phases of a full
 ripple cycle with an identical phase convention on both sides:
-$r@\SI{40}{\milli\meter} = 0.915 \pm 0.004$ at $512^2$,
-$r@\SI{5}{\milli\meter} = 0.690 \pm 0.006$, edge radius
-$R = \SI{107.9}{} \pm \SI{0.3}{\milli\meter}$ and
+$r@\SI{40}{\milli\meter} = 0.910 \pm 0.004$ at $512^2$,
+$r@\SI{5}{\milli\meter} = 0.688 \pm 0.006$, edge radius
+$R = \SI{107.8}{} \pm \SI{0.4}{\milli\meter}$ and
 $B = \SI{104.8}{} \pm \SI{0.7}{\milli\meter}$, and the $R > G > B$ ordering
 holds at all eight phases. The single-phase numbers are representative; they were not selected.
-Note that earlier working drafts reported these two correlation values inverted ($r@\SI{40}{\milli\meter} = 0.690$, $r@\SI{5}{\milli\meter} = 0.915$) due to the tile-count versus tile-size naming inversion documented in Section~\ref{sec:verify-metric}. With consistent tile labeling, the 8-phase ensemble average at \SI{40}{\milli\meter} tiles ($0.915 \pm 0.004$) closely replicates the single-phase reference ($0.917$).
+Note that earlier working drafts reported these two correlation values inverted ($r@\SI{40}{\milli\meter} = 0.690$, $r@\SI{5}{\milli\meter} = 0.915$) due to the tile-count versus tile-size naming inversion documented in Section~\ref{sec:verify-metric}. With consistent tile labeling, the 8-phase ensemble average at \SI{40}{\milli\meter} tiles ($0.910 \pm 0.004$) closely replicates the single-phase reference ($0.912$).

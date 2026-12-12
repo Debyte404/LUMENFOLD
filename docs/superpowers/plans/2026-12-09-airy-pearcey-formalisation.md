@@ -566,28 +566,6 @@ sentence had not been.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
 
-### Status addendum 19 (2026-12-12, nineteenth execution pass: closed glass)
-
-The open-bottom audit/truth (98.17%, 395349 hits) was reverted: a closed glass
-TIRs the early rays at the bottom (73.6 deg vs 41.0 deg critical), so they are
-base TIR, not table flux. This supersedes the open-bottom attempts.
-
-- [x] Audit: 96.41% = 1.30 Fresnel + 1.76 base TIR + 0.54 escape; off-patch 0.
-  `energy_audit.py` prints the closed ledger; §82.
-- [x] Truth: `verify_ray_map.py` restored to `ttab > 0`; 388287 hits; accuracy
-  0.917/0.721; side-by-side 0.917/0.853/0.828, 0.721/0.722; breadth 1.50/0.89,
-  0.71/0.73; figures/data/colour/ensemble restored to the closed set.
-- [x] Paper: abstracts/verification/results/conclusion/current/limitations/
-  discussion/README/CRITIQUE/CLAIMS use 96.41/1.3/1.8/0.5 and
-  0.917/0.721/1.50/0.89/0.71/0.73. Retained: kinematics path separation,
-  5.59161, 6x threshold, 2.3412, tie tolerance.
-- [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL-FORMAT OK;
-  audit ACCEPT 14/14 (125602Z).
-- [ ] Task 4 (Pearcey convergence): not started.
-- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
-- [ ] Task 1 (series route), remaining: the odd solution, the constants
-  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
-
 ### Status addendum 16 (2026-12-11, sixteenth execution pass: round-9 corrections)
 
 Addendum 15's fine zero 2.3518 is corrected here: it was the nearest 200-point
@@ -656,4 +634,39 @@ superseded (5.59161; 65-79).
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
-  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.\n\n### Status addendum 19 (2026-12-12, nineteenth execution pass: closed glass)
+
+The open-bottom audit/truth (98.17%, 395349 hits) was reverted: a closed glass
+TIRs the early rays at the bottom (73.6 deg vs 41.0 deg critical), so they are
+base TIR, not table flux. This supersedes the open-bottom attempts.
+
+- [x] Audit: 96.41% = 1.30 Fresnel + 1.76 base TIR + 0.54 escape; off-patch 0.
+  `energy_audit.py` prints the closed ledger; §82.
+- [x] Truth: `verify_ray_map.py` restored to `ttab > 0`; 388287 hits; accuracy
+  0.917/0.721; side-by-side 0.917/0.853/0.828, 0.721/0.722; breadth 1.50/0.89,
+  0.71/0.73; figures/data/colour/ensemble restored to the closed set.
+- [x] Paper: abstracts/verification/results/conclusion/current/limitations/
+  discussion/README/CRITIQUE/CLAIMS use 96.41/1.3/1.8/0.5 and
+  0.917/0.721/1.50/0.89/0.71/0.73. Retained: kinematics path separation,
+  5.59161, 6x threshold, 2.3412, tie tolerance.
+- [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL-FORMAT OK;
+  audit ACCEPT 14/14 (125602Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.\n\n### Status addendum 20 (2026-12-12, twentieth execution pass: bottom in contact)
+
+Final model: the glass bottom is in contact with the receiver (no air gap). The
+closed-air-gap 96.41 model (addendum 19) is withdrawn; the early rays are table
+flux. This restores the bottom-in-contact 98.17 numbers.
+
+- [x] Audit: 98.17% = 1.30 Fresnel + 0.54 escape; below/off 0.
+- [x] C++ trace_wavy: early rays go outer wall -> table through glass (Lg=t0,
+  Lw=0); showcase rebuilt and 1024^2 field re-baked.
+- [x] Truth: verify_ray_map early rays (395349); accuracy 0.911/0.866/0.793/
+  0.719; side-by-side 0.912/0.853/0.823, 0.719/0.726; breadth 1.43/0.84,
+  0.68/0.70; coverage 71.5; ensemble 0.910/0.688.
+- [x] Paper/figures/data/colour regenerated; EVIDENCE 83 supersedes 82; ties/
+  5.59161/kinematics retained.
+- [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL OK; audit
+  ACCEPT 14/14 (155951Z).
