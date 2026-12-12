@@ -110,7 +110,7 @@ on all sides:
 | 64 | 5 mm | 0.719 | 0.404 |
 
 Of the ground truth's caustic core (its brightest 1%), our field's brightest 1%
-covers **71.5%** and Cycles' **33.9%** (EVIDENCE 61, 83; our mask is 1.62% of the
+covers **71.5%** and Cycles' **33.9%** (EVIDENCE 83; our mask is 1.62% of the
 frame after ceiling ties). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the

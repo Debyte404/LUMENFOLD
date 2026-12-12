@@ -126,11 +126,13 @@ def main():
     print(f"  negative pixels: {100*(d < 0).mean():.1f}%   |neg| sum / |pos| sum = "
           f"{np.abs(d[d < 0]).sum() / max(d[d > 0].sum(), 1e-9):.3f}")
     print()
-    print("--- cross-check: SPPM vs OUR field (the comparison that gave 0.933 at HEAD; 0.932 pre-rebake) ---")
+    print("--- cross-check: SPPM vs OUR field (mean 0.933; median 0.943 at 40 mm; 0.932 pre-rebake) ---")
     a = np.clip(spmm - spmm.mean(), 0, None)
     b = np.clip(ours - ours.mean(), 0, None)
+    am = np.clip(spmm - np.median(spmm), 0, None)
+    bm = np.clip(ours - np.median(ours), 0, None)
     for k in (8, 16, 32, 64):
-        print(f"  k={k:>3}  r = {corr(a, b, k):+.3f}")
+        print(f"  k={k:>3}  mean {corr(a, b, k):+.3f}  median {corr(am, bm, k):+.3f}")
 
 
 if __name__ == "__main__":

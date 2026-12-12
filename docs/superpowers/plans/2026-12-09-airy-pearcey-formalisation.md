@@ -669,11 +669,12 @@ flux. This restores the bottom-in-contact 98.17 numbers.
   Lw=0); showcase rebuilt and 1024^2 field re-baked.
 - [x] Truth: verify_ray_map early rays (395349); accuracy 0.911/0.866/0.793/
   0.719; side-by-side 0.912/0.853/0.823, 0.719/0.726; breadth 1.43/0.84,
-  0.68/0.70; coverage 71.5; ensemble 0.910/0.688.
+  0.68/0.70; coverage 71.5; ensemble 0.910/0.688; Cycles 33.9 via
+  breadth_study --cycles.
 - [x] Paper/figures/data/colour regenerated; EVIDENCE 83 supersedes 82; ties/
   5.59161/kinematics retained.
 - [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL OK; audit
-  ACCEPT 14/14 (175735Z).
+  ACCEPT 14/14 (181447Z).
 - [ ] Task 4 (Pearcey convergence): not started.
 - [ ] Task 1 (cosine-integral ODE Ai'' = x Ai): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants

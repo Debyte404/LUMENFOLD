@@ -45,7 +45,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | post-entry internal interface transport | **98.17%** at 550/650 nm, 98.16% at 450 nm (1.3 points Fresnel + 0.5 points escape; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 83 |
-| SPPM vs our field (shape) | **r = +0.933** at 40 mm, mean-subtracted (median rule 0.943; `metric_parity_check.py`, 64 px = 40 mm; 0.932 pre-rebake) | PBRT-v4 SPPM | 83 |
+| SPPM vs our field (shape) | **r = +0.933** at 40 mm, positive part beyond the map mean (median rule 0.943; `metric_parity_check.py`, 64 px = 40 mm; 0.932 pre-rebake) | PBRT-v4 SPPM | 83 |
 | dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
 | cusp divergence exponents | **-0.2434** fold, **-0.3333** cusp | Pearcey integral against closed form | 14.5l |
@@ -966,7 +966,8 @@ each; identical t*(1+i) phase convention both sides):
 
 Agreement never collapses: the single-phase numbers are representative, not
 cherry-picked. (r@40mm reads 0.69 here vs 0.916 in 14.4 because this
-ensemble bakes at 512^2; resolution effect, documented in 14.5c.)
+ensemble bakes at 512^2; resolution effect, documented in 14.5c.) (Current
+re-bake: r@40mm 0.910 / r@5mm 0.688, §83.)
 
 ### 14.5e Three-way ranking on one independent axis (2026-10-12)
 
@@ -4779,7 +4780,7 @@ unmodified build). Bakes at 1024^2, airy_scale 0.0015, wave phase 0:
   the band-flux ratio kk, which pushes the band onto the clip. The Airy profile
   itself slightly narrows the field.
 * **"Broader" only describes the core.** At A50 the shipped field is 1.50x the
-  truth. At A80 it is 0.89x, slightly *narrower*. At 4096^2 (no plateau: 0.23%
+  truth. At A80 it is 0.89x, slightly *narrower* (current 1.43x/0.84x, §83). At 4096^2 (no plateau: 0.23%
   at max) it is narrower than the truth at both levels.
 * **Fair core coverage** (top-1% mask vs the truth's top-1% core): ours
   **71.3%**, Cycles **33.9%** (current 71.5%/33.9%, ratios 1.43/0.84, §83). Our mask is 1.62% of the frame, not 1%,
@@ -5799,6 +5800,8 @@ now use 0.912/0.853/0.823, 0.720 vs 0.726, 1.43/0.85 at 1024^2, 0.68/0.70 at
 ## 82. Closed-glass decision: base TIR, 96.41%, and the closed truth (2026-12-12)
 --------------------------------------------------------------------------------
 
+**Superseded by §83 (bottom in contact).**
+
 The round-11 adversarial review showed that the early receiver-plane rays in
 §80/§81 are not table flux in the reference scene: at the horizontal glass
 bottom their incidence is 73.6 deg, beyond the 41.0 deg glass-air critical
@@ -5866,9 +5869,9 @@ max 7.84/8.06/8.08; edge 107/105/102 mm; centroid offset 3.0 mm.
 **Truth and statistics.** `verify_ray_map.py` counts the early rays (395349
 hits). Accuracy 0.911/0.866/0.793/0.719; side-by-side 0.912/0.853/0.823 at
 40 mm and 0.719/0.726 at 5 mm; SPPM 0.853/0.814/0.796/0.726; Cycles
-0.823/0.607/0.481/0.404; SPPM-vs-ours shape **+0.933** at 40 mm under
-mean-subtracted isolation (median rule **0.943**; `metric_parity_check.py`,
-64 px = 40 mm; 0.932 was the pre-rebake value). Breadth
+0.823/0.607/0.481/0.404; SPPM-vs-ours shape **+0.933** at 40 mm as the
+positive part beyond the map mean (median rule **0.943**;
+`metric_parity_check.py` prints both, 64 px = 40 mm; 0.932 was the pre-rebake value). Breadth
 1.43x/0.84x at 1024^2 and 0.68x/0.70x at 4096^2 (`breadth_study.py`); stored
 A50 1.712%, A80 3.241%; truth 1.195%/3.839% (1400^2, 956204 hits); coverage
 71.5%/33.9% (Cycles via `breadth_study.py --cycles`); mask 1.62% (native
@@ -5880,7 +5883,7 @@ brute (+50.4, +26.5) mm, ours (+47.7, +25.0) mm, offset 3.0 mm. Colour:
 
 **Records.** §82 (closed air-gap) is withdrawn; §80 is restored verbatim and
 §81 is restored except that its coverage line now names the top-5% field /
-top-10%-of-positive diagnostic. They are the bottom-in-contact history. §81's
+top-10%-of-positive diagnostic and its breadth line carries a current pointer. They are the bottom-in-contact history. §81's
 "Top-5% field / top-10%-of-positive 100.0/53.8"
 line is the accuracy tool's asymmetric diagnostic; the fair top-1% masks are
 71.5%/33.9% (Cycles via `breadth_study.py --cycles`). §14.5e/§14.8/§61 are
@@ -5896,4 +5899,4 @@ historical and superseded by this section, including §81's pre-rebake
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python tools/energy_audit.py`: the 98.17 ledger above.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
-`out/audit/report_20261212T175735Z.md`, gitignored).
+`out/audit/report_20261212T181447Z.md`, gitignored).

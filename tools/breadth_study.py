@@ -8,6 +8,9 @@ Metric: each map is BOX-resampled to the truth grid (verify_ray_map: 512^2 over
 receiver that holds 50% / 80% of the power. Breadth ratio = A(map) / A(truth).
 Fair core coverage: the map's top-1% mask over the truth's top-1% core.
 
+> `breadth_study.py --cycles` scores the Cycles differential (ortho_glass −
+> ortho_nocaustic, sRGB→linear) on the same grid/truth; EVIDENCE 83.
+
   python tools/breadth_study.py                 # stored out/caustic_wavy.png
   python tools/breadth_study.py --bake          # plus the ablation bakes
   python tools/breadth_study.py --bake --res 4096 --airy 0.000375

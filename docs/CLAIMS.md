@@ -12,6 +12,7 @@ authority, not this table.
 | C03 | renderer display exaggeration | 220 | EVIDENCE 14.5f |
 | C05 | solar blur / fringe spacing | 136 | EVIDENCE 14.5f |
 | C06 | 40 mm tile correlation, ours / SPPM / Cycles | 0.912 / 0.853 / 0.823 | EVIDENCE 83 |
+| C06b | SPPM-vs-ours shape, median / mean rule | 0.943 / 0.933 at 40 mm | EVIDENCE 83 |
 | C07 | 5 mm tile correlation, ours / SPPM | 0.719 / 0.726 | EVIDENCE 83 |
 | C08 | ground-truth core coverage, ours / Cycles | 71.5 / 33.9 (top-1% masks; ours 1.62% area after ties) | EVIDENCE 83 |
 | C09 | 512^2 production cost, ours / SPPM | 36.2 / 34 | EVIDENCE 17 |
