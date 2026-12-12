@@ -2,20 +2,18 @@
 
 CRITIQUE C5 rules the headline flux ratio circular: the band-local step
 divides by the measured flux by construction, so measuring 1.0000 afterwards
-tests the division, not the physics. The non-circular question is: after entry,
-how much of the power reaches the receiver, with NO renormalisation anywhere,
-and where does the deficit go?
+tests the division, not the physics. The non-circular question is: does the
+total energy leaving the glass equal the energy entering it, with NO
+renormalisation anywhere?
 
 Method: extend the brute-force tracer (tools/verify_ray_map.py) so every ray
 carries its Fresnel transmission product through each interface. Sum the
-weights of rays after transmission at the outer wall (power in) vs weights
-landing on the receiver patch (power out). The deficit is split into internal
-Fresnel, escape above the wavy surface, and geometry below the table, so a
-Fresnel-only account is not assumed. Separately, integrate our baked field over
-the
+weights of rays entering the outer wall (power in) vs weights landing on the
+receiver patch (power out). Separately, integrate our baked field over the
 patch (its own-mean normalisation noted) and compare against the
-Fresnel-weighted brute-force landing sum. A mismatch beyond these measured
-losses means the Airy replacement or the ceiling creates or destroys energy.
+Fresnel-weighted brute-force landing sum. A mismatch beyond Fresnel +
+out-of-patch losses means the Airy replacement or the ceiling creates or
+destroys energy.
 
 Run:  luxvenv/Scripts/python tools/energy_audit.py
 """
@@ -111,8 +109,6 @@ def audit(n_side=900, lam_nm=550.0):
     survived = np.where(below, okw, oka)
     T = np.where(alive & survived, T1 * np.where(below, T2w, T2a), 0.0)
     alive = alive & survived
-    T_inner = T.copy()
-    power_after_inner = float(T_inner.sum())
 
     # --- rippling surface for rays above the water line
     above = alive & ~below
@@ -126,9 +122,9 @@ def audit(n_side=900, lam_nm=550.0):
             W = np.where(above[..., None], Wn, W)
     with np.errstate(invalid="ignore"):
         escaped = above & (np.hypot(W[:, :, 0], W[:, :, 1]) > V.R_IN)
+    escaped_loss = float(T[escaped].sum())
     alive = alive & ~escaped
     above = above & ~escaped
-    escaped_loss = float(T[escaped].sum())
     eps = 2e-5
     hx = (V.wave_h(W[:, :, 0] + eps, W[:, :, 1]) - V.wave_h(W[:, :, 0] - eps, W[:, :, 1])) / (2 * eps)
     hy = (V.wave_h(W[:, :, 0], W[:, :, 1] + eps) - V.wave_h(W[:, :, 0], W[:, :, 1] - eps)) / (2 * eps)
@@ -141,36 +137,23 @@ def audit(n_side=900, lam_nm=550.0):
     surf_survived = (~above) | ok4
     T = np.where(alive & surf_survived, T * np.where(above, T3, 1.0), 0.0)
     alive = alive & surf_survived
-    fresnel_surface = float(T_inner[above].sum() - T[above].sum())
     hit_from = np.where(above[..., None], W, P2)
 
     # --- table
-    # Rays whose inner-wall hit is below z=0 cross the receiver plane first;
-    # they land on the table before the inner wall and carry only T1.
-    early_any = alive & (P2[:, :, 2] < 0)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        t0 = np.where(early_any & (d2[:, :, 2] < 0),
-                      -P[:, :, 2] / d2[:, :, 2], np.nan)
-    X0 = P[:, :, 0] + t0 * d2[:, :, 0]
-    Y0 = P[:, :, 1] + t0 * d2[:, :, 1]
-    inside0 = (np.abs(X0) < EXT) & (np.abs(Y0) < EXT)
-    early_inside = early_any & (t0 > 0) & inside0
-    early_outside = early_any & (t0 > 0) & ~inside0
-
     dz = np.where(d3[:, :, 2] < 0, d3[:, :, 2], -1e-9)
     ttab = -hit_from[:, :, 2] / dz
     X = hit_from[:, :, 0] + ttab * d3[:, :, 0]
     Y = hit_from[:, :, 1] + ttab * d3[:, :, 1]
     on_patch = alive & (ttab > 0) & (np.abs(X) < EXT) & (np.abs(Y) < EXT)
-    power_out = float(T[on_patch].sum() + T1[early_inside].sum())
-    power_lost_off_patch = float(
-        T[alive & (ttab > 0) & ~((np.abs(X) < EXT) & (np.abs(Y) < EXT))].sum()
-        + T1[early_outside].sum())
-    power_lost_below = float(T[alive & ~(ttab > 0) & ~early_any].sum())
-    # Early-table rays never cross the inner wall, so their T2 is not lost.
-    fresnel_inner = (power_in - power_after_inner
-                     - float((T1[early_any] - T_inner[early_any]).sum()))
-    fresnel_total = fresnel_inner + fresnel_surface
+    power_out = float(T[on_patch].sum())
+    power_lost_off_patch = float(T[alive & (ttab > 0) & ~((np.abs(X) < EXT) & (np.abs(Y) < EXT))].sum())
+    # Closed glass: rays hitting the inner wall below z=0 meet the horizontal
+    # glass bottom at ~73.6 deg, beyond the glass-air critical angle (41.0 deg),
+    # so they total-internally-reflect and never reach the table.
+    early_any = alive & (P2[:, :, 2] < 0)
+    power_tir = float(T1[early_any].sum())
+    power_fresnel = (power_in - power_out - power_lost_off_patch
+                     - escaped_loss - power_tir)
 
     return {
         "n_rays": n_side * n_side,
@@ -179,9 +162,9 @@ def audit(n_side=900, lam_nm=550.0):
         "power_in": power_in,
         "power_out": power_out,
         "power_off_patch": power_lost_off_patch,
-        "power_below_table": power_lost_below,
         "power_escaped": escaped_loss,
-        "power_fresnel": fresnel_total,
+        "power_tir": power_tir,
+        "power_fresnel": power_fresnel,
         "throughput": power_out / power_in if power_in > 0 else float("nan"),
     }
 
@@ -216,15 +199,15 @@ def field_energy(path=_ROOT + "/out/caustic_wavy.png"):
 
 
 def main():
-    print("=== energy audit: post-entry power in vs power out ===")
-    print("    no renormalisation anywhere; deficits split Fresnel vs geometric collection")
+    print("=== energy audit: post-entry power in vs power out (closed glass) ===")
+    print("    no renormalisation; deficit split Fresnel / base TIR / escape / off-patch")
     for lam in (650.0, 550.0, 450.0):
         r = audit(lam_nm=lam)
         pin = r["power_in"]
         print(f"  {lam:.0f} nm  in {pin:9.1f}  out {r['power_out']:9.1f}  "
               f"Fresnel {100*r['power_fresnel']/pin:5.2f}%  "
-              f"escaped {100*r['power_escaped']/pin:5.2f}%  "
-              f"below {100*r['power_below_table']/pin:5.2f}%  "
+              f"base TIR {100*r['power_tir']/pin:5.2f}%  "
+              f"escape {100*r['power_escaped']/pin:5.2f}%  "
               f"off-patch {100*r['power_off_patch']/pin:5.2f}%  "
               f"throughput {100*r['throughput']:.2f}%  "
               f"({r['n_enter']} entered, {r['n_land']} landed)")

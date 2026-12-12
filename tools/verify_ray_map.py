@@ -190,31 +190,13 @@ def trace(n_side=900, lam_nm=550.0, return_paths=False):
     X = hit_from[:, :, 0] + ttab * d3[:, :, 0]
     Y = hit_from[:, :, 1] + ttab * d3[:, :, 1]
     sel = alive & (ttab > 0) & (np.abs(X) < EXT) & (np.abs(Y) < EXT)
-
-    # Rays whose inner-wall hit is below z=0 cross the receiver plane first.
-    # They reach the table through the glass bottom, not through water.
-    early_any = alive & (P2[:, :, 2] < 0)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        t0 = np.where(early_any & (d2[:, :, 2] < 0),
-                      -P[:, :, 2] / d2[:, :, 2], np.nan)
-    X0 = P[:, :, 0] + t0 * d2[:, :, 0]
-    Y0 = P[:, :, 1] + t0 * d2[:, :, 1]
-    early_sel = early_any & (t0 > 0) & (np.abs(X0) < EXT) & (np.abs(Y0) < EXT)
-
-    Xs = np.concatenate([X[sel], X0[early_sel]])
-    Ys = np.concatenate([Y[sel], Y0[early_sel]])
-    l_glass_s = np.concatenate([l_glass[sel], t0[early_sel]])
-    ttab_s = np.concatenate([ttab[sel], np.zeros(int(early_sel.sum()))])
-    nhit = int(sel.sum() + early_sel.sum())
-
     if return_paths:
         # Water path: d3 is normalised, so ttab is the distance from entry to
         # table. Rays that entered above the water line also crossed the glass
         # cavity, which is air and absorbs nothing, so they need no extra term.
-        # Early-bottom rays have no water path.
-        return (Xs, Ys, l_glass_s, ttab_s,
-                nhit, int(on_wall.sum()), int(escaped.sum()))
-    return Xs, Ys, nhit, int(on_wall.sum()), int(escaped.sum())
+        return (X[sel], Y[sel], l_glass[sel], ttab[sel],
+                int(sel.sum()), int(on_wall.sum()), int(escaped.sum()))
+    return X[sel], Y[sel], int(sel.sum()), int(on_wall.sum()), int(escaped.sum())
 
 
 def to_grid(X, Y):

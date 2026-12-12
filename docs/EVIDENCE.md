@@ -37,14 +37,14 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | claim | current value | instrument that did not share our estimator | section |
 |---|---|---|---|
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
-| field vs independent geometric trace | **r = 0.912** at 40 mm; 0.720 at 5 mm | 810 k explicit rays, no Jacobian | 14.4, 14.8 |
+| field vs independent geometric trace | **r = 0.912** at 40 mm; 0.720 at 5 mm | 810 k explicit rays, no Jacobian | 81 |
 | coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.3%** (Cycles 33.9%) | same brute-force trace | 61 |
 | Airy header table `kAiryLUT` | **7.699e-08** of peak; first local minimum 1.800e-6 at u=2.3371 | `scipy.special.airy` | 14.1, 77 |
 | showcase runtime amplitude | **8.118e-03** amplitude; **1.576e-02** squared intensity | `scipy.special.airy` | 14.1, 77 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
-| internal interface transport after entry | **98.17%** at 550/650 nm, 98.16% at 450 nm (1.3 points Fresnel + 0.5 points escape; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 80 |
+| post-entry internal interface transport | **96.41%** at 450/550/650 nm (1.3 points Fresnel + 1.8 points base TIR + 0.5 points escape; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 82 |
 | SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
 | dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
@@ -56,11 +56,11 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 |---|---|---|
 | "17-18x less caustic noise" | scored against each method's own noisy reference | no ratio claimed; use the independent-axis correlation |
 | "both caustics peak at the same level" | both images clipped at 255 | withdrawn as vacuous |
-| "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 98.17% (14.5b, 80) |
-| "1.65x more accurate than Monte Carlo" | self-referenced target | 0.912 / 0.720 against the brute-force trace |
+| "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 96.41% (14.5b, 82) |
+| "1.65x more accurate than Monte Carlo" | self-referenced target | 0.917 / 0.721 against the brute-force trace |
 | fringe scale 123 um / 12.2x | dimensionally mismatched normal form | physical scene scale **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
-| "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.43x / 0.85x at 1024^2, 0.68x / 0.70x at 4096^2 (81) |
+| "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.50x / 0.89x at 1024^2, 0.71x / 0.73x at 4096^2 (82) |
 | "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.3% vs 33.9% (ours 1.62% after ties; 61) |
 | fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
 | fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 (0.618 at 3200) is finite-pupil-limited (71-76) |
@@ -74,17 +74,17 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "shipped intensity table matches Ai^2 to 1.6e-6" | 1.8e-6 is the first-minimum value; the max error is 7.7e-8 | kAiryLUT 7.699e-8; squared runtime amplitude 1.576e-2 (77) |
 | "ceiling 4x-8x leaves the field unaltered (RMSE 0.0000)" | the sensitivity tool capped only in the band; the global cap binds at 4x | 4x: peak 5.400, RMSE 0.0344; 6x-8x unaltered (77) |
 | "8.5% loss is four-interface Fresnel" | it is the two air-glass interfaces | two air-glass 8.5%; four-interface transmission 90.7% (loss 9.3%) (77) |
-| "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 98.17%; two air-glass 91.5%; four-interface 90.7% (78, 80) |
-| "96.41% post-entry throughput / 3.59% deficit" | the audit discarded rays whose inner-wall hit is below the receiver plane; they cross the plane first and land on the table | 98.17%; 1.3 points Fresnel + 0.5 points escape; below-table and off-patch 0 (80) |
-| "1.75% below-table loss" | those 7062/7094/7018 rays cross z=0 before the inner wall, inside the patch | table flux, not loss; below-table term 0.00% (79, 80) |
-| "A50/A80 1.50x/0.89x, 0.71x/0.73x" | the 810k truth discarded early receiver-plane rays | 1.43x/0.85x at 1024^2; 0.68x/0.70x at 4096^2; truth 395349 hits (81) |
-| "0.917/0.721, Cycles 0.828" | same truth discard | 0.912/0.720, Cycles 0.823, SPPM 0.853/0.726 (81) |
+| "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 96.41%; two air-glass 91.5%; four-interface 90.7% (78, 82) |
+| "3.59% deficit is Fresnel-only" | the closed glass bottom TIRs 1.76 points at 73.6 deg | 1.3 Fresnel + 1.8 base TIR + 0.5 escape (82) |
+| "1.75% below-table loss / 98.17% open-bottom" | a closed glass TIRs those rays; the open-bottom table is not the reference scene | 1.76 points base TIR; 96.41% closed (82) |
+| "A50/A80 1.43x/0.85x, 0.68x/0.70x" | the open-bottom truth included early table rays | 1.50x/0.89x at 1024^2; 0.71x/0.73x at 4096^2; truth 388287 hits (82) |
+| "0.912/0.720, Cycles 0.823" | same open-bottom truth | 0.917/0.721, Cycles 0.828, SPPM 0.853/0.722 (82) |
 
 ### 0.3 The limits that remain
 
 * **A saturated core at 1024^2.** 2.2% of the receiver sits at the 1.35-kappa
-  ceiling and holds 65% of the green channel's power. The half-power area is 1.43x the
-  brute-force trace's, while the 80%-power area is 0.85x. The plateau comes from
+  ceiling and holds 65% of the green channel's power. The half-power area is 1.50x the
+  brute-force trace's, while the 80%-power area is 0.89x. The plateau comes from
   the ceiling plus the band rescale, not from the Airy profile, and is absent at
   4096^2 (61, 81).
 * **Not uniformly faster.** Plain geometric Monte Carlo is better below ~262 k
@@ -5704,8 +5704,9 @@ them with their entry weight T1 and removes their T2 from the Fresnel ledger.
 This section corrects §79 and §14.5b without rewriting them.
 
 **Corrected ledger.** At 550 nm: power in 367418.6, out 360683.1, throughput
-98.17%; deficit 1.83% = Fresnel 1.31% + escape 0.54% + below-table 0.00% +
-off-patch 0.00%. At 650 nm: 98.17%, 1.29 + 0.54. At 450 nm: 98.16%, 1.31 + 0.53.
+98.17%; deficit 1.8332% = Fresnel 1.30% + escape 0.54% (components rounded;
+exact 1.2978 + 0.5354), below-table 0.00%, off-patch 0.00%. At 650 nm: 98.17%,
+1.29 + 0.54. At 450 nm: 98.16%, 1.31 + 0.53.
 The geometric term is 0.54 (escape only), smaller than Fresnel 1.30; §79's
 "geometric 2.3 > Fresnel 1.3" and its 96.41/3.59 are superseded. The 7062/7094/
 7018 discarded rays cross z=0 before the inner wall, at radius 31.5-35.0 mm,
@@ -5763,7 +5764,8 @@ breadth study has 956204 hits; its A50/A80 are 1.195%/3.839%.
 **Re-run statistics.**
 
 - `accuracy_vs_ground_truth.py`: ours 0.912/0.866/0.793/0.720 at 40/20/10/5 mm;
-  Cycles 0.819/0.601/0.475/0.399. Top-1% coverage 100.0% vs Cycles 53.8%.
+  Cycles 0.819/0.601/0.475/0.399. Its asymmetric coverage diagnostic gives
+  100.0% vs 53.8%; the fair top-1% masks are 71.3%/33.9% (§0.2).
 - `spmm_vs_groundtruth.py`, side by side at 512^2: ours
   0.912/0.867/0.794/0.720; SPPM 0.853/0.814/0.796/0.726; Cycles
   0.823/0.607/0.481/0.404. Ranking at 40 mm unchanged: ours > SPPM > Cycles.
@@ -5785,3 +5787,49 @@ now use 0.912/0.853/0.823, 0.720 vs 0.726, 1.43/0.85 at 1024^2, 0.68/0.70 at
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261211T111944Z.md`, gitignored).
+
+## 82. Closed-glass decision: base TIR, 96.41%, and the closed truth (2026-12-12)
+--------------------------------------------------------------------------------
+
+The round-11 adversarial review showed that the early receiver-plane rays in
+§80/§81 are not table flux in the reference scene: at the horizontal glass
+bottom their incidence is 73.6 deg, beyond the 41.0 deg glass-air critical
+angle, so a closed glass total-internally-reflects all of them. The open-bottom
+table interpretation was a model error. The paper now uses the closed glass.
+
+**Audit.** `tools/energy_audit.py` counts the early rays as base TIR and prints
+Fresnel / base TIR / escape / off-patch. At 550 nm: in 367418.6, out 354223.3,
+throughput 96.41%; deficit 3.59% = 1.30 Fresnel + 1.76 base TIR + 0.54 escape
+(650: 1.29 + 1.77 + 0.54; 450: 1.31 + 1.75 + 0.53). Off-patch 0.00. This
+supersedes §80's 98.17 / 1.83 / 1.3+0.5 and §81's open-bottom interpretation.
+
+**Truth.** `verify_ray_map.py` is restored to the closed-glass selection
+(`ttab > 0`): 388287 hits (395349 in the open-bottom §81 run). Re-run:
+accuracy 0.917/0.869/0.795/0.720 (Cycles 0.828/0.609/0.481/0.405);
+side-by-side 0.917/0.853/0.828 at 40 mm and 0.721/0.722 at 5 mm; breadth
+1.50x/0.89x at 1024^2 and 0.71x/0.73x at 4096^2; coverage 71.3%/33.9%;
+plateau 1.62%.
+
+**Figures and consumers.** `docs/data/figure_data.json`, `colour_results.json`,
+and `docs/paper/figures` are restored to the closed-glass set; the colour table
+and 8-phase ensemble (0.915 +- 0.004 at 40 mm, 0.690 +- 0.006 at 5 mm) are the
+closed-truth values. The 0.01 tie tolerance, 5.59161, 6x tail threshold, and
+kinematics path separation are retained.
+
+**Paper/records.** Both abstracts, verification, results, conclusion, current,
+limitations, discussion, README, CRITIQUE, CLAIMS C06/C07/C12/C13, and
+§0.1/§0.2/§0.3 now carry 96.41 (1.3 Fresnel + 1.8 base TIR + 0.5 escape),
+0.917/0.721, 1.50/0.89, 0.71/0.73. §80/§81 are historical and superseded by
+this section; §80's 550 nm "1.31 Fresnel" is 1.30 (1.31 is 450 nm), and §81's
+100.0/53.8 line is the accuracy tool's asymmetric diagnostic, not the fair
+top-1% masks.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python tools/energy_audit.py`: the 96.41 closed ledger above.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261212T125602Z.md`, gitignored).

@@ -131,12 +131,12 @@ def main():
         edger.append(e[0])
         edgeb.append(e[2])
         offs.append(off)
-        print(f"  phase {j + 1}/{NPH} t={phase:.3f}  r8 {r8:+.3f}  r64 {r64:+.3f}  "
+        print(f"  phase {j + 1}/{NPH} t={phase:.3f}  r5 {r8:+.3f}  r40 {r64:+.3f}  "
               f"edge R {e[0]:.1f} B {e[2]:.1f}  R-B {e[0]-e[2]:+.1f}  off {off:.1f} mm")
         os.remove(cp)
     print()
     print("ensemble summary (mean +- std, min..max):")
-    for tag, v in (("r@40mm", rs8), ("r@5mm", rs64), ("edge R", edger),
+    for tag, v in (("r@5mm", rs8), ("r@40mm", rs64), ("edge R", edger),
                    ("edge B", edgeb), ("offset mm", offs)):
         a = np.array(v)
         print(f"  {tag:10s} {a.mean():+.3f} +- {a.std():.3f}   [{a.min():+.3f}..{a.max():+.3f}]")

@@ -21,9 +21,11 @@ Two traps this tool exists to avoid, both caught by tools/metric_parity_check.py
     the one used in the comparison. Both are printed so the choice is visible.
 
 Run:  luxvenv/Scripts/python tools/spmm_vs_groundtruth.py
+      luxvenv/Scripts/python tools/spmm_vs_groundtruth.py --figure-data  # updates docs/data/figure_data.json quality
 """
 import os
 import sys
+import json
 
 import numpy as np
 from PIL import Image
@@ -163,6 +165,20 @@ def main():
     print("  NOTE: SPPM's estimate is radius-dependent (initial radius 6 mm, 256")
     print("  iterations x 1 M photons), so its 5 mm-tile number is limited by")
     print("  photon-map density rather than by any smoothing model.")
+
+    if "--figure-data" in sys.argv:
+        path = f"{ROOT}/docs/data/figure_data.json"
+        d = json.load(open(path))
+        order = [40, 20, 10, 5]
+        d["quality"] = {
+            "ours": [res[m][0] for m in order],
+            "SPPM": [res[m][1] for m in order],
+            "Cycles": [res[m][2] for m in order],
+        }
+        with open(path, "w") as f:
+            json.dump(d, f, indent=2)
+            f.write("\n")
+        print(f"WROTE {path}")
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ method's *own* noisy reference and is therefore inflated; "both caustics peak at
 the same level" is vacuous because both are clipped; and "flux conserved to
 1.0000" is a property of our construction, not evidence about the world. The
 field's core is **saturated at 1024^2**: a plateau at the display ceiling makes
-the half-power area 1.43x the brute-force trace's (the 80%-power area is 0.85x;
+the half-power area 1.50x the brute-force trace's (the 80%-power area is 0.89x;
 EVIDENCE 61). The earlier "over-smooths by 2x" was an unreproducible
 threshold measurement and is withdrawn. Net: a verified method, wrapped in two
 inflated claims and one vacuous one, with an honest but unflattering limit on
@@ -86,11 +86,10 @@ The band-local step *renormalises* the flux to the target by construction
 (`kk = want/got`). Measuring 1.0000 afterwards tests that the division worked,
 not that the physics conserves energy. It should never have been listed beside
 independent results. The non-circular version — internal transport after entry —
-is the interface audit: **98.17%** throughput, a 1.83% internal deficit
-(1.3 points Fresnel, 0.5 points escape; the below-table term is zero after
-counting early receiver-plane crossings; EVIDENCE §14.5b, §79, §80).
-The four-interface normal-incidence transmission from the source is **90.7%**
-(9.3% loss; EVIDENCE §78-80). That is a transport measurement, not a
+is the interface audit: **96.41%** throughput, a 3.59% internal deficit
+(1.3 points Fresnel, 1.8 points base TIR, 0.5 points escape; EVIDENCE §14.5b,
+§82). The four-interface normal-incidence transmission from the source is
+**90.7%** (9.3% loss; EVIDENCE §78-82). That is a transport measurement, not a
 field-energy measurement.
 
 ### C6. Accuracy — NOW INDEPENDENTLY GROUNDED (upgraded after the audit).
@@ -103,19 +102,19 @@ on all sides:
 
 | tiles | tile | OUR FIELD | CYCLES |
 |---|---|---|---|
-| 8 | 40 mm | **0.912** | 0.823 |
-| 16 | 20 mm | **0.867** | 0.607 |
-| 32 | 10 mm | 0.794 | 0.481 |
-| 64 | 5 mm | **0.720** | 0.404 |
+| 8 | 40 mm | **0.917** | 0.824 |
+| 16 | 20 mm | **0.869** | 0.603 |
+| 32 | 10 mm | **0.795** | 0.475 |
+| 64 | 5 mm | **0.720** | 0.400 |
 
 Of the ground truth's caustic core (its brightest 1%), our field's brightest 1%
 covers **71.3%** and Cycles' **33.9%** (EVIDENCE 61; our mask is 1.62% of the
 frame after ceiling ties). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the
-independent reference at every scale, and the margin widens as the scale
-sharpens. That is a real accuracy result and it supersedes the self-referenced
-one.
+independent reference than Cycles at every scale; SPPM edges it by 0.001 at
+5 mm, inside the 0.01 tie tolerance. That is a real accuracy result and it supersedes the
+self-referenced one.
 
 **Arbitrary mesh (2026-12-05).** The C6 result above covers the cylinder family.
 On the glass dragon, a separately written two-interface tracer now agrees with
@@ -278,8 +277,8 @@ the reference on 5 of 6 measured statistics".
 
 **Re-measured 2026-12-06 (EVIDENCE 61), and the diagnosis changed.** The
 "2.3x broader" figure came from an unrecorded threshold and does not reproduce.
-By the smallest area holding half the power, the shipped 1024^2 field is 1.43x
-the brute-force trace; by the area holding 80% it is 0.85x. A pipeline ablation
+By the smallest area holding half the power, the shipped 1024^2 field is 1.50x
+the brute-force trace; by the area holding 80% it is 0.89x. A pipeline ablation
 locates the cause. The raw splat is *sharper* than the truth (0.21x with storage headroom;
 first reported as 0.71x from a storage-clipped dump, EVIDENCE 63). The
 display ceiling (+44%) and the band rescale (+58%) then build a plateau: 2.2% of
@@ -308,9 +307,9 @@ scoped.
 1. **A common ground truth** (analytic caustic or a third renderer) to re-score
    noise without self-referencing — this is the only way C1 and C6 become real.
 2. **An internal energy audit**: post-entry flux versus landing flux, with no
-   renormalisation anywhere. **Done** for interface transport: 98.17% internal
-   throughput, 1.83% deficit (1.3 Fresnel, 0.5 escape; below-table zero;
-   EVIDENCE §79-80); the four-interface
+   renormalisation anywhere. **Done** for interface transport: 96.41% internal
+   throughput, 3.59% deficit (1.3 Fresnel, 1.8 base TIR, 0.5 escape;
+   EVIDENCE §14.5b, §82); the four-interface
    normal-incidence budget is 90.7%. Field-energy neutrality remains open.
 3. **A ridge/cusp test**: our method has only ever been validated on one fold
    geometry (a cylinder). A spherical lens, where the caustic has a cusp and a
@@ -318,7 +317,7 @@ scoped.
    this case.
 4. **A resolution study**: done (EVIDENCE 14.5c, re-measured in 61). At 4096^2
    with a proportionally smaller Airy scale, the field is narrower than the brute
-   force (A50 0.68x, A80 0.70x). The 1024^2 excess is the ceiling plateau, not
+   force (A50 0.71x, A80 0.73x). The 1024^2 excess is the ceiling plateau, not
    the smoothing model's shape.
 
 > NOTICE (2026-10-11, corrected 2026-10-12): C8 (dispersion/chromatic

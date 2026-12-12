@@ -103,14 +103,12 @@ interfaces from the mathematical boundedness of the caustic field:
 the refractive cylinder interfaces with the Fresnel weights of \eqref{eq:fresnel}
 accounts for where the incident flux went. Following rays after transmission
 into the outer glass wall across the internal interfaces to the receiver patch yields
-a post-entry transmission of \SI{98.17}{\percent} at 550/650\,nm and
-\SI{98.16}{\percent} at 450\,nm.
-The \SI{1.83}{\percent} deficit is 1.30 points internal Fresnel and 0.54 points
-escape above the wavy surface. Rays whose inner-wall intersection lies below the
-receiver plane cross that plane first and are counted as table flux, so the
-below-table and off-patch terms are zero; \texttt{energy\_audit.py} prints the
-ledger.
-When the full four-interface path is accounted for starting from
+a post-entry transmission of \SI{96.41}{\percent} across the three wavelengths.
+The \SI{3.59}{\percent} deficit is 1.30 points internal Fresnel, 1.76 points
+base TIR at the glass bottom (the 73.6$^\circ$ incidence exceeds the
+41.0$^\circ$ glass--air critical angle), and 0.54 points escape above the wavy
+surface; \texttt{energy\_audit.py} prints the ledger.
+When all four air--glass and glass--water interfaces are accounted for starting from
 the distant source, the two air--glass interfaces alone lose
 $\approx \SI{8.5}{\percent}$ at normal incidence (transmission
 $\approx \SI{91.5}{\percent}$); adding the two glass--water interfaces gives a
@@ -129,8 +127,8 @@ band step disabled, the ceiling alone caps \SI{0.64}{\percent} of the native
 green receiver at $1024^2$.
 Inside $B_w$, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:kstar} is strictly flux-neutral ($\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$).
 Across the receiver grid, before the display ceiling, the band-local bookkeeping closes by construction (Remark~\ref{rem:circular}): the ratio of the unclipped receiver sum to the geometric sum is $\num{1.000000}$ in double precision.
-In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the global peak is $7.55\times$; at the base $\kappa=6$ the bound $1.35\kappa = 8.10\times$ makes the ceiling non-binding and band flux is conserved. The $\kappa=4$ case is reported in Table~\ref{tab:sensitivity}: band flux is unchanged, but the global cap clips the geometric core. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
-In the unclipped case, the band-local bookkeeping closes by construction; the non-circular interface audit above gives \SI{98.17}{\percent} throughput across the three wavelengths. In the shipped clipped field the display ceiling is the one place field energy is removed; the remaining \SI{1.83}{\percent} of the post-entry power is lost to internal Fresnel and escape, not in the field construction.
+In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the smoothed base reaches $2.94\times$ and the wave profile reaches $5.10\times$; at the base $\kappa=6$ the bound $1.35\kappa = 8.10\times$ makes the ceiling non-binding and band flux is conserved. The $\kappa=4$ case is reported in Table~\ref{tab:sensitivity}: band flux is unchanged, but the global cap clips the geometric core. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
+In the unclipped case, the band-local bookkeeping closes by construction; the non-circular interface audit above gives \SI{96.41}{\percent} throughput across the three wavelengths. In the shipped clipped field the display ceiling is the one place field energy is removed; the remaining \SI{3.59}{\percent} of the post-entry power is lost to internal Fresnel, base TIR, and escape, not in the field construction.
 
 \subsection{An index model that was wrong}
 \label{sec:verify-index}

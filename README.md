@@ -62,8 +62,10 @@ explicit rays that neither method produced — with an identical metric:
 
 | correlation vs. independent trace | ours | PBRT-v4 SPPM | Cycles |
 |---|---|---|---|
-| 40 mm tiles | **0.912** | 0.853 | 0.823 |
-| 5 mm tiles | 0.720 | **0.726** | 0.404 |
+| 40 mm tiles | **0.917** | 0.853 | 0.828 |
+| 5 mm tiles | 0.721 | 0.722 | 0.405 |
+
+Differences below 0.01 are unresolved ties; the 5 mm gap is 0.001.
 | coverage of the ground-truth caustic core (top-1% masks; ours 1.62% area after ties) | **71.3 %** | — | 33.9 % |
 
 Production cost for **one fixed geometry family** — not a general speed-up claim:
@@ -83,7 +85,7 @@ paper's conclusion states the same boundary. The method **ties on a single still
 **loses to Cycles** on the static-camera clip, and plain Monte-Carlo is **more accurate
 below ~262 k splats**. At 1024² our caustic's core is **saturated**: 2.2 % of the
 receiver sits at the display ceiling and holds 65 % of the green channel's power, so the half-power
-area is 1.43× the brute-force trace's (80 %-power area 0.85×; no plateau at 4096²;
+area is 1.50× the brute-force trace's (80 %-power area 0.89×; no plateau at 4096²;
 EVIDENCE 61).
 
 ## Quickstart
@@ -342,7 +344,7 @@ python tools/check_airy_lut.py            # shipped kAiryLUT vs runtime amplitud
 python tools/accuracy_vs_ground_truth.py  # three-way accuracy against that truth
 python tools/spmm_vs_groundtruth.py       # SPPM scored on the same axis
 python tools/analytic_caustic.py          # closed-form cylinder reference
-python tools/energy_audit.py              # post-entry energy ledger (Fresnel/escape/below)
+python tools/energy_audit.py              # Fresnel-weighted energy bookkeeping
 python tools/ensemble_study.py            # robustness across 8 wave phases
 python tools/colour_study.py              # caustic + fringe colour, full 80-combination factorial
 python tools/colour_experiments.py        # rendered media grid, sun orbit, source sweep

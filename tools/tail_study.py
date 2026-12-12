@@ -49,7 +49,7 @@ def wave_field_percentile(t, n, airy=0.02):
 
 def main():
     t = 1.7
-    print(f"fold intensity ceiling study (t={t}, display cap = {CAP}x)\n")
+    print(f"fold intensity study (t={t}, 6x tail threshold; display bound 1.35*6 = 8.1x)\n")
 
     # truth at 2048^2 so every estimator below is compared to something finer
     truth_hi, _ = wave_field(t, 2048)
@@ -58,7 +58,7 @@ def main():
     ref_geom = fd.to_n(ref_geom_hi, 256)
 
     print("--- geometric Monte Carlo, 256^2 grid ---")
-    print(f"{'M':>6} {'splats':>9} {'max':>10} {'p99.9':>8} {'%>cap':>7} {'%>8x':>7} {'RMSE vs truth':>14}")
+    print(f"{'M':>6} {'splats':>9} {'max':>10} {'p99.9':>8} {'%>6x':>7} {'%>8x':>7} {'RMSE vs truth':>14}")
     rng_rows = []
     m = 1
     while m <= 256:
@@ -70,7 +70,7 @@ def main():
         m *= 4
 
     print("\n--- our deterministic pass ---")
-    print(f"{'grid':>6} {'mode':>11} {'splats':>9} {'max':>10} {'p99.9':>8} {'%>cap':>7} "
+    print(f"{'grid':>6} {'mode':>11} {'splats':>9} {'max':>10} {'p99.9':>8} {'%>6x':>7} "
           f"{'%>8x':>7} {'RMSE vs truth':>14}")
     for n in (256, 512, 1024, 2048):
         for label, wf in (("percentile", wave_field_percentile), ("detJ", wave_field)):

@@ -20,7 +20,7 @@ These share no code with the estimator, which is the point.
 | `analytic_caustic.py` | Closed-form caustic of a solid refracting cylinder: every step exact Snell, fold found by bisection. Reproduced to 0.1 mm. |
 | `verify_wave_correction.py` | Showcase runtime amplitude formula vs `scipy.special.airy`; the canonical cubic-phase fold integral; the λ^(2/3) exponent (weak fold printed at 1600 and 3200 points). Needs scipy. |
 | `check_airy_lut.py` | Parses the shipped `kAiryLUT` (`src/render/airy_lut.hpp`) and prints its error against `\|Ai\|²`, the first local minimum, and the interpolation error; separately prints the runtime amplitude and squared errors. |
-| `energy_audit.py` | Post-entry power vs landing, split into Fresnel / escape / below-table geometry — the non-circular replacement for the withdrawn flux claim. |
+| `energy_audit.py` | Post-entry power vs landing, split into Fresnel / base TIR / escape — the non-circular replacement for the withdrawn flux claim. |
 | `ensemble_study.py` | Agreement across 8 wave phases, to show the single-phase numbers are representative. |
 
 ## Comparisons against the estimator
@@ -30,7 +30,7 @@ These share no code with the estimator, which is the point.
 | `accuracy_vs_ground_truth.py` | Three-way accuracy: ours vs Cycles vs the brute-force truth, tiled. Its coverage line uses an asymmetric top-5% mask (withdrawn, EVIDENCE 61); use `breadth_study.py`. |
 | `band_norm_eval.py`, `test_band_norm.py` | Band-normalisation candidates behind `showcase --band-norm shipped\|U\|N` (`--dump-gain` for storage headroom), scored against the brute-force truth by pre-registered criteria; the test checks that the default stays byte-identical and that U conserves band flux. EVIDENCE 62 (both candidates MISS). |
 | `flux_weight_eval.py` | `showcase --splat-weight flux` (cos(theta_in) per wall sample, no 1/\|J\|) scored against the truth: raw estimator vs jac, and the pipeline with the shipped and U bands. EVIDENCE 63. |
-| `check_lean.py` | Builds `lean/` (Lean 4 + Mathlib), rejects `sorry`/`admit`/`axiom`, prints `#print axioms` for all 45 theorems (34 cited in the paper), and fails if a theorem the paper cites via `\leanref{}` is missing. Audit C13. EVIDENCE 65-79. |
+| `check_lean.py` | Builds `lean/` (Lean 4 + Mathlib), rejects `sorry`/`admit`/`axiom`, prints `#print axioms` for all 45 theorems (34 cited in the paper), and fails if a theorem the paper cites via `\leanref{}` is missing. Audit C13. EVIDENCE 65-82. |
 | `flux_u_float_remeasure.py` | flux + U and shipped scored from unclipped float dumps (`showcase --dump-float x.npy`: float32 (N, N, 3), row 0 = +Y). EVIDENCE 64. |
 | `breadth_study.py` | Threshold-free breadth: the smallest receiver area holding 50% / 80% of the power, for a field vs the brute-force truth, plus top-1% core coverage and the ceiling-plateau fraction. `--bake` runs the pipeline ablation through `showcase --ablate raw\|cap\|band\|full --splat-weight jac\|count` (defaults bit-identical to the shipped bake). EVIDENCE 61. |
 | `spmm_vs_groundtruth.py` | SPPM scored on the same axis, with the sign convention stated. |

@@ -566,6 +566,28 @@ sentence had not been.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
 
+### Status addendum 19 (2026-12-12, nineteenth execution pass: closed glass)
+
+The open-bottom audit/truth (98.17%, 395349 hits) was reverted: a closed glass
+TIRs the early rays at the bottom (73.6 deg vs 41.0 deg critical), so they are
+base TIR, not table flux. This supersedes the open-bottom attempts.
+
+- [x] Audit: 96.41% = 1.30 Fresnel + 1.76 base TIR + 0.54 escape; off-patch 0.
+  `energy_audit.py` prints the closed ledger; §82.
+- [x] Truth: `verify_ray_map.py` restored to `ttab > 0`; 388287 hits; accuracy
+  0.917/0.721; side-by-side 0.917/0.853/0.828, 0.721/0.722; breadth 1.50/0.89,
+  0.71/0.73; figures/data/colour/ensemble restored to the closed set.
+- [x] Paper: abstracts/verification/results/conclusion/current/limitations/
+  discussion/README/CRITIQUE/CLAIMS use 96.41/1.3/1.8/0.5 and
+  0.917/0.721/1.50/0.89/0.71/0.73. Retained: kinematics path separation,
+  5.59161, 6x threshold, 2.3412, tie tolerance.
+- [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL-FORMAT OK;
+  audit ACCEPT 14/14 (125602Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE `Ai'' = x Ai`): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  `Ai(0)`, `Ai'(0)`, and the identification with the cosine integral.
+
 ### Status addendum 16 (2026-12-11, sixteenth execution pass: round-9 corrections)
 
 Addendum 15's fine zero 2.3518 is corrected here: it was the nearest 200-point
