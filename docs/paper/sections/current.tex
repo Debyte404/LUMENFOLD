@@ -117,7 +117,7 @@ physically bounded Airy scale $w \propto \lambda^{2/3}$ without kernel blur.
 \paragraph{Coverage of the caustic core.} Measured against the independent
 ground truth's brightest \SI{1}{\percent} of the receiver, with each method's own
 brightest \SI{1}{\percent} as its mask, Cycles' caustic covers \SI{33.9}{\percent} of it
-where ours covers \SI{71.5}{\percent} on the 1400$^2$ breadth trace (956204 hits). Ties at our display ceiling make our mask
+where ours covers \SI{71.5}{\percent} on the $1400^2$ brute-force trace used for the breadth measurement (\num{956204} hits); Cycles covers \SI{33.9}{\percent} via \texttt{breadth\_study.py --cycles}. Ties at our display ceiling make our mask
 \SI{1.62}{\percent} of the receiver, which favours us slightly. An earlier draft
 reported \SI{99.9}{\percent} against \SI{54.7}{\percent} using a mask five times the
 size of the core; that figure rewarded breadth and is withdrawn
@@ -143,7 +143,7 @@ renderers.
 \label{sec:current-shape}
 
 Independent of the ground-truth axis, the converged two-dimensional shape of our
-field and the SPPM field agree at $r = +0.933$ on 40\,mm tiles. This is a necessary check: two methods that disagree on
+field and the SPPM field agree at $r = +0.933$ under mean-subtracted isolation (median rule $0.943$) on 40\,mm tiles. This is a necessary check: two methods that disagree on
 shape cannot both be describing the same caustic, and a high correlation here
 combined with a lower one against the ground truth would have indicated a shared
 error. Since SPPM also scores $0.853$ on the independent axis and ours scores

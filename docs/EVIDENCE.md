@@ -38,14 +38,14 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 |---|---|---|---|
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
 | field vs independent geometric trace | **r = 0.912** at 40 mm; 0.719 at 5 mm | 810 k explicit rays, no Jacobian | 83 |
-| coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.5%** (Cycles 33.9%) | breadth_study.py, 1400^2 trace, 956204 hits | 83 |
+| coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.5%** (Cycles 33.9%) | breadth_study.py --cycles, 1400^2 trace, 956204 hits | 83 |
 | Airy header table `kAiryLUT` | **7.699e-08** of peak; first local minimum 1.800e-6 at u=2.3371 | `scipy.special.airy` | 14.1, 77 |
 | showcase runtime amplitude | **8.118e-03** amplitude; **1.576e-02** squared intensity | `scipy.special.airy` | 14.1, 77 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | post-entry internal interface transport | **98.17%** at 550/650 nm, 98.16% at 450 nm (1.3 points Fresnel + 0.5 points escape; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 83 |
-| SPPM vs our field (shape) | **r = +0.933** at 40 mm (`metric_parity_check.py`, k=64; 0.932 pre-rebake) | PBRT-v4 SPPM | 83 |
+| SPPM vs our field (shape) | **r = +0.933** at 40 mm, mean-subtracted (median rule 0.943; `metric_parity_check.py`, 64 px = 40 mm; 0.932 pre-rebake) | PBRT-v4 SPPM | 83 |
 | dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
 | cusp divergence exponents | **-0.2434** fold, **-0.3333** cusp | Pearcey integral against closed form | 14.5l |
@@ -57,7 +57,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "17-18x less caustic noise" | scored against each method's own noisy reference | no ratio claimed; use the independent-axis correlation |
 | "both caustics peak at the same level" | both images clipped at 255 | withdrawn as vacuous |
 | "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 98.17% (14.5b, 83) |
-| "1.65x more accurate than Monte Carlo" | self-referenced target | 0.912 / 0.719 against the brute-force trace |
+| "1.65x more accurate than Monte Carlo" | self-referenced target | 0.912 / 0.719 against the brute-force trace (83) |
 | fringe scale 123 um / 12.2x | dimensionally mismatched normal form | physical scene scale **6.8 um**, first zero 15.8 um (Eq. 14) |
 | "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.43x / 0.84x at 1024^2, 0.68x / 0.70x at 4096^2 (83) |
@@ -77,7 +77,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | "96.41% is total across refractive interfaces" | the audit starts after the outer wall, so the ratio excludes the entry interface | internal 98.17%; two air-glass 91.5%; four-interface 90.7% (78, 83) |
 | "3.59% deficit is Fresnel-only" | the bottom is in contact with the receiver; the early rays are table flux, not TIR | 1.3 Fresnel + 0.5 escape; below-table 0 (83) |
 | "closed air-gap 96.41% / base TIR 1.76" | the scene has no air gap under the glass; the 96.41 hybrid was withdrawn | 98.17% bottom-in-contact; 0.912/0.719 (82, 83) |
-| "A50/A80 1.50x/0.89x, 0.71x/0.73x" | closed/open truth selection changed the ratios | 1.43x/0.84x at 1024^2; 0.68x/0.70x at 4096^2; truth 395349 hits (83) |
+| "A50/A80 1.50x/0.89x, 0.71x/0.73x" | closed/open truth selection changed the ratios | 1.43x/0.84x at 1024^2; 0.68x/0.70x at 4096^2; truth 956204 hits at 1400^2 (83) |
 | "0.917/0.721, Cycles 0.828" | same truth-selection change | 0.912/0.719, Cycles 0.823, SPPM 0.853/0.726 (83) |
 
 ### 0.3 The limits that remain
@@ -1738,7 +1738,7 @@ Tool: `tools/colour_study.py`; figure `tools/make_colour_figure.py`; data
 trace with `return_paths=True`, a new optional argument. The default return is
 unchanged and the paper's ground-truth check was re-run to confirm it still gives
 r = +0.916 / +0.869 / +0.795 / +0.720 and the 4.5 mm centroid offset (current
-re-bake: 0.911–0.912 / 3.0 mm, §83). Geometry does
+re-bake: 0.911–0.912 / 0.719 and 3.0 mm, §83). Geometry does
 not depend on the medium, so three traces (one per wavelength) serve every
 medium/illuminant pair, and 1 164 880 rays land on the patch.
 
@@ -4782,7 +4782,7 @@ unmodified build). Bakes at 1024^2, airy_scale 0.0015, wave phase 0:
   truth. At A80 it is 0.89x, slightly *narrower*. At 4096^2 (no plateau: 0.23%
   at max) it is narrower than the truth at both levels.
 * **Fair core coverage** (top-1% mask vs the truth's top-1% core): ours
-  **71.3%**, Cycles **33.9%**. Our mask is 1.62% of the frame, not 1%,
+  **71.3%**, Cycles **33.9%** (current 71.5%/33.9%, ratios 1.43/0.84, §83). Our mask is 1.62% of the frame, not 1%,
   because the plateau's pixels tie at the maximum; this favours us slightly.
   The legacy asymmetric figure reproduces as 100.0% / 54.7%.
 * **The paper's "the ceiling is a safeguard" sentence is scoped too widely.**
@@ -5778,7 +5778,7 @@ breadth study has 956204 hits; its A50/A80 are 1.195%/3.839%.
   0.912/0.867/0.794/0.720; SPPM 0.853/0.814/0.796/0.726; Cycles
   0.823/0.607/0.481/0.404. Ranking at 40 mm unchanged: ours > SPPM > Cycles.
 - `breadth_study.py` 1024^2: stored field A50 1.713%, A80 3.250%; truth
-  1.195%/3.839%; ratios 1.43x/0.85x; coverage 71.3%; plateau 1.62%.
+  1.195%/3.839%; ratios 1.43x/0.85x; coverage 71.3% (current 71.5%/0.84x, §83); plateau 1.62%.
 - `breadth_study.py --bake --res 4096 --airy 0.000375`: jac/full A50 0.813%,
   A80 2.684%; ratios 0.68x/0.70x; no plateau.
 
@@ -5866,12 +5866,13 @@ max 7.84/8.06/8.08; edge 107/105/102 mm; centroid offset 3.0 mm.
 **Truth and statistics.** `verify_ray_map.py` counts the early rays (395349
 hits). Accuracy 0.911/0.866/0.793/0.719; side-by-side 0.912/0.853/0.823 at
 40 mm and 0.719/0.726 at 5 mm; SPPM 0.853/0.814/0.796/0.726; Cycles
-0.823/0.607/0.481/0.404; SPPM-vs-ours shape **+0.933** at 40 mm
-(`metric_parity_check.py`, k=64; 0.932 was the pre-rebake value). Breadth
-1.43x/0.84x at 1024^2 and 0.68x/0.70x at 4096^2; stored A50 1.712%, A80
-3.241%; truth 1.195%/3.839% (1400^2, 956204 hits); coverage 71.5%/33.9%; mask
-1.62% (native plateau 2.2%). The 5 mm gap is 0.0062 on the unrounded values
-(0.7194 vs 0.7256; the three-decimal entries 0.719/0.726 differ by 0.007). 8-phase ensemble 0.910 +- 0.004 at 40 mm,
+0.823/0.607/0.481/0.404; SPPM-vs-ours shape **+0.933** at 40 mm under
+mean-subtracted isolation (median rule **0.943**; `metric_parity_check.py`,
+64 px = 40 mm; 0.932 was the pre-rebake value). Breadth
+1.43x/0.84x at 1024^2 and 0.68x/0.70x at 4096^2 (`breadth_study.py`); stored
+A50 1.712%, A80 3.241%; truth 1.195%/3.839% (1400^2, 956204 hits); coverage
+71.5%/33.9% (Cycles via `breadth_study.py --cycles`); mask 1.62% (native
+plateau 2.2%). The 5 mm gap is 0.0062 unrounded (0.006 rounded; 0.007 when the three-decimal entries are differenced). 8-phase ensemble 0.910 +- 0.004 at 40 mm,
 0.688 +- 0.006 at 5 mm; edge R 107.8 +- 0.4 mm, B 104.8 +- 0.7 mm. C3 centroid
 brute (+50.4, +26.5) mm, ours (+47.7, +25.0) mm, offset 3.0 mm. Colour:
 1,186,054 caustic hits; clear/clear 0.991/1.000/0.970, cobalt
@@ -5882,7 +5883,9 @@ brute (+50.4, +26.5) mm, ours (+47.7, +25.0) mm, offset 3.0 mm. Colour:
 top-10%-of-positive diagnostic. They are the bottom-in-contact history. §81's
 "Top-5% field / top-10%-of-positive 100.0/53.8"
 line is the accuracy tool's asymmetric diagnostic; the fair top-1% masks are
-71.5%/33.9%. §0.1/§0.2/§0.3 now carry 98.17/1.3/0.5, 0.912/0.719, 1.43/0.84,
+71.5%/33.9% (Cycles via `breadth_study.py --cycles`). §14.5e/§14.8/§61 are
+historical and superseded by this section, including §81's pre-rebake
+71.3/0.85. §0.1/§0.2/§0.3 now carry 98.17/1.3/0.5, 0.912/0.719, 1.43/0.84,
 71.5. The 0.01 tie tolerance and 5.59161 are retained.
 
 **Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
@@ -5893,4 +5896,4 @@ line is the accuracy tool's asymmetric diagnostic; the fair top-1% masks are
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python tools/energy_audit.py`: the 98.17 ledger above.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
-`out/audit/report_20261212T172902Z.md`, gitignored).
+`out/audit/report_20261212T175735Z.md`, gitignored).

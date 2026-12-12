@@ -76,6 +76,15 @@ results["stored caustic_wavy.png"] = score(
     "stored caustic_wavy.png",
     to_truth_grid(read_png16(os.path.join(OUT, "caustic_wavy.png")), gt.shape), gt, gt_core)
 
+if "--cycles" in argv:
+    def lum(path):
+        a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255.0
+        lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+        return lin.mean(axis=2)
+    cyc = np.clip(lum(os.path.join(OUT, "ortho_glass.png"))
+                  - lum(os.path.join(OUT, "ortho_nocaustic.png")), 0, None)
+    results["cycles"] = score("cycles", to_truth_grid(cyc, gt.shape), gt, gt_core)
+
 if "--bake" in argv:
     for weight in ("jac", "count"):
         for stage in ("raw", "cap", "band", "full"):
