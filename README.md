@@ -66,7 +66,7 @@ explicit rays that neither method produced — with an identical metric:
 | 5 mm tiles | 0.719 | 0.726 | 0.404 |
 | coverage of the ground-truth caustic core (top-1% masks; ours 1.62% area after ties) | **71.5 %** | — | 33.9 % |
 
-Differences below 0.01 are unresolved ties; the 5 mm gap is 0.006.
+Differences below 0.01 are unresolved ties; the 5 mm gap is 0.006 on unrounded values (0.007 at three decimals).
 
 Production cost for **one fixed geometry family** — not a general speed-up claim:
 

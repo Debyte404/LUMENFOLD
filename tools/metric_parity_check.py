@@ -2,7 +2,7 @@
 ground truth with the SAME two conventions, side by side.
 
 Why: spmm_vs_groundtruth.py returned SPPM r = +0.400 at 40 mm tiles against the
-brute-force ground truth, while SPPM correlates r = +0.932 with our field and
+brute-force ground truth, while SPPM correlates r = +0.933 with our field and
 our field correlates 0.916 (40 mm) / 0.720 (5 mm) with that same ground truth.
 Those three numbers cannot all be right under one metric -- if A~B and A~C then
 B~C is bounded below by roughly |r_AB + r_AC - 1| style constraints, not 0.4.
@@ -126,7 +126,7 @@ def main():
     print(f"  negative pixels: {100*(d < 0).mean():.1f}%   |neg| sum / |pos| sum = "
           f"{np.abs(d[d < 0]).sum() / max(d[d > 0].sum(), 1e-9):.3f}")
     print()
-    print("--- cross-check: SPPM vs OUR field (the comparison that gave 0.932) ---")
+    print("--- cross-check: SPPM vs OUR field (the comparison that gave 0.933 at HEAD; 0.932 pre-rebake) ---")
     a = np.clip(spmm - spmm.mean(), 0, None)
     b = np.clip(ours - ours.mean(), 0, None)
     for k in (8, 16, 32, 64):

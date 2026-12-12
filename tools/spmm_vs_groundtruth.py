@@ -2,7 +2,7 @@
 truth we score our field and Cycles against, with a like-for-like metric.
 
 The quality table in the paper gives SPPM only "shape correlation vs ours"
-(r = +0.932). That is a comparison between two methods, not a score on the
+(r = +0.933). That is a comparison between two methods, not a score on the
 independent axis. This puts all three on ONE axis.
 
 Two traps this tool exists to avoid, both caught by tools/metric_parity_check.py:

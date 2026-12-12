@@ -45,7 +45,7 @@ and `docs/CRITIQUE.md` are the other two authoritative summaries.
 | fringe wavelength exponent | **0.652** fixed grid (2.2% below 2/3); 0.6667 on a d-scaled grid is a coordinate check; 0.611 at c=1e-3 (fixed grid; 0.618 at 3200) is finite-pupil-limited | independent numerical quadrature | 14.3, 71-76 |
 | dispersion order | **R > G > B**, R-B +5.0 mm | solver edge vs PBRT-v4 SPPM | 20.3 |
 | post-entry internal interface transport | **98.17%** at 550/650 nm, 98.16% at 450 nm (1.3 points Fresnel + 0.5 points escape; four-interface normal incidence 90.7%) | Fresnel-weighted brute-force trace | 14.5b, 83 |
-| SPPM caustic shape | **r = +0.932** at 40 mm | PBRT-v4 SPPM | 19.6 |
+| SPPM caustic shape | **r = +0.933** at 40 mm (`metric_parity_check.py`, k=64; 0.932 pre-rebake) | PBRT-v4 SPPM | 83 |
 | dragon caustic vs independent full-transport tracer (K = 64, converged) | bake at K = 15: **r = 0.958 / 0.993 / 0.997** at 11.5/23.1/46.1 mm; energy **0.994** (the old 2-interface bake: 0.775 / 0.849 / 0.788, energy 0.810) | separately written multi-bounce tracer (shared BVH library only) | 53, 58, 59 |
 | sphere caustic placement vs exact sphere | power centroid **0.03 mm**; every band above its noise ceiling for referee and bake; bake bright core 1.35 tx vs a 1 tx limit (noise 1.14 tx) -> pre-registered verdict MISS | mesh-free analytic-sphere tracer | 55, 56 |
 | cusp divergence exponents | **-0.2434** fold, **-0.3333** cusp | Pearcey integral against closed form | 14.5l |
@@ -865,6 +865,9 @@ Caustic centroid (re-measured): brute force (**+51.7, +27.2**) mm, ours
 legacy indices). Two methodologically unrelated witnesses
 agreeing with us to the same degree is real evidence about the ray map.
 
+**Update (2026-12-12):** the bottom-in-contact re-bake gives brute
+(+50.4, +26.5) mm, ours (+47.7, +25.0) mm, **3.0 mm**; see §83.
+
 (A trap worth recording: the brute-force grid initially binned row 0 at -Y while
 the exporter writes row 0 at +Y. That produced a clean Y mirror — identity
 correlation +0.19 against flip-y +0.91 — which looks exactly like a physics
@@ -923,10 +926,11 @@ off-patch ~0 is confirmed. See §80.
 
 **Update (2026-12-12):** the glass bottom is in contact with the receiver (no
 air gap), so the early rays are table flux; the closed-air-gap model (§82) is
-withdrawn. See §83. BUT the baked field integrates to mean 0.28 per channel (R 0.280 /
-G 0.275 / B 0.277, max 8.10 all channels) against the geometric stage's
-normalised 1.0: the Airy replacement + display ceiling REMOVE ~72% of the
-geometric energy. That is not a bug -- a bounded display representation of a
+withdrawn. See §83. The shipped baked field integrates to mean 0.271/0.274/0.276
+per channel (R/G/B), max 7.84/8.06/8.08 after the per-channel transmission gain
+$A_c$ (pre-gain 8.10), against the geometric stage's
+normalised 1.0: the Airy replacement + display ceiling REMOVE ~73% of the
+geometric energy (the pre-§83 bake was 0.280/0.275/0.277, max 8.10, ~72%). That is not a bug -- a bounded display representation of a
 divergent density must shed energy -- but it means the field is a
 redistribution for display, not a radiometric quantity. Any brightness claim
 from field values inherits this 0.28 scale factor.
@@ -2185,7 +2189,7 @@ corrected):
 
     PBRT centroid (+33.7, +18.6) mm, r 38.5, az +29.0 deg
     ours centroid (+45.1, +23.4) mm, r 50.8, az +27.5 deg
-    tile correlation at 40 mm tiles (8x8 grid):   r = +0.932
+    tile correlation at 40 mm tiles (8x8 grid):   r = +0.932  (pre-§83 rebake; current 0.933)
     tile correlation at  5 mm tiles (64x64 grid): r = +0.557
 
 Agreement is strong on gross structure and falls off as the scale sharpens
@@ -5767,7 +5771,8 @@ breadth study has 956204 hits; its A50/A80 are 1.195%/3.839%.
 **Re-run statistics.**
 
 - `accuracy_vs_ground_truth.py`: ours 0.912/0.866/0.793/0.720 at 40/20/10/5 mm;
-  Cycles 0.819/0.601/0.475/0.399. Top-1% coverage 100.0% vs Cycles 53.8%.
+  Cycles 0.819/0.601/0.475/0.399. Top-5% field / top-10%-of-positive
+  diagnostic coverage 100.0% vs Cycles 53.8%.
 - `spmm_vs_groundtruth.py`, side by side at 512^2: ours
   0.912/0.867/0.794/0.720; SPPM 0.853/0.814/0.796/0.726; Cycles
   0.823/0.607/0.481/0.404. Ranking at 40 mm unchanged: ours > SPPM > Cycles.
@@ -5823,7 +5828,8 @@ limitations, discussion, README, CRITIQUE, CLAIMS C06/C07/C12/C13, and
 §0.1/§0.2/§0.3 now carry 96.41 (1.3 Fresnel + 1.8 base TIR + 0.5 escape),
 0.917/0.721, 1.50/0.89, 0.71/0.73. §80/§81 are historical and superseded by
 this section; §80's 550 nm "1.31 Fresnel" is 1.30 (1.31 is 450 nm), and §81's
-100.0/53.8 line is the accuracy tool's asymmetric diagnostic, not the fair
+100.0/53.8 line is the accuracy tool's top-5% field / top-10%-of-positive
+diagnostic, not the fair
 top-1% masks.
 
 **Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
@@ -5859,15 +5865,20 @@ max 7.84/8.06/8.08; edge 107/105/102 mm; centroid offset 3.0 mm.
 **Truth and statistics.** `verify_ray_map.py` counts the early rays (395349
 hits). Accuracy 0.911/0.866/0.793/0.719; side-by-side 0.912/0.853/0.823 at
 40 mm and 0.719/0.726 at 5 mm; SPPM 0.853/0.814/0.796/0.726; Cycles
-0.823/0.607/0.481/0.404. Breadth 1.43x/0.84x at 1024^2 and 0.68x/0.70x at
-4096^2; coverage 71.5%/33.9%; mask 1.62% (native plateau 2.2%). 8-phase
-ensemble 0.910 +- 0.004 at 40 mm, 0.688 +- 0.006 at 5 mm; edge R 107.8 +- 0.4
-mm, B 104.8 +- 0.7 mm. Colour: 1,186,054 caustic hits; clear/clear
-0.991/1.000/0.970, cobalt 0.327/0.946/1.000, amber 1.000/0.837/0.318; Fig. 11
-regenerated.
+0.823/0.607/0.481/0.404; SPPM-vs-ours shape **+0.933** at 40 mm
+(`metric_parity_check.py`, k=64; 0.932 was the pre-rebake value). Breadth
+1.43x/0.84x at 1024^2 and 0.68x/0.70x at 4096^2; stored A50 1.712%, A80
+3.241%; truth 1.195%/3.839% (1400^2, 956204 hits); coverage 71.5%/33.9%; mask
+1.62% (native plateau 2.2%). The 5 mm gap is 0.0062 on the unrounded values
+(0.7194 vs 0.7256; 0.007 at 3 d.p.). 8-phase ensemble 0.910 +- 0.004 at 40 mm,
+0.688 +- 0.006 at 5 mm; edge R 107.8 +- 0.4 mm, B 104.8 +- 0.7 mm. C3 centroid
+brute (+50.4, +26.5) mm, ours (+47.7, +25.0) mm, offset 3.0 mm. Colour:
+1,186,054 caustic hits; clear/clear 0.991/1.000/0.970, cobalt
+0.327/0.946/1.000, amber 1.000/0.837/0.318; Fig. 11 regenerated.
 
 **Records.** §82 (closed air-gap) is withdrawn; §80/§81 are restored to their
-`fe5d3df` text and are the bottom-in-contact history. §81's "Top-1% 100.0/53.8"
+`fe5d3df` text and are the bottom-in-contact history. §81's "Top-5% field /
+top-10%-of-positive 100.0/53.8"
 line is the accuracy tool's asymmetric diagnostic; the fair top-1% masks are
 71.5%/33.9%. §0.1/§0.2/§0.3 now carry 98.17/1.3/0.5, 0.912/0.719, 1.43/0.84,
 71.5. The 0.01 tie tolerance and 5.59161 are retained.
@@ -5880,4 +5891,4 @@ line is the accuracy tool's asymmetric diagnostic; the fair top-1% masks are
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python tools/energy_audit.py`: the 98.17 ledger above.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
-`out/audit/report_20261212T163145Z.md`, gitignored).
+`out/audit/report_20261212T170105Z.md`, gitignored).

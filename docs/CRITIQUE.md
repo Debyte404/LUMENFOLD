@@ -57,6 +57,7 @@ Robust, threshold-relative, reproduced by three independent renders (Cycles
 native, Cycles via the caustics-on/off differential, and the brute-force tracer:
 brute (+50.4, +26.5) mm, ours (+47.7, +25.0) mm, offset **3.0 mm** on a 320 mm
 patch). This is one of the few claims that survives everything we threw at it.
+(EVIDENCE 83 for the current 3.0 mm centroid.)
 
 ### C4. "The field is validated at r = 0.911" — HOLDS, and stronger than before.
 
@@ -113,7 +114,8 @@ covers **71.5%** and Cycles' **33.9%** (EVIDENCE 61, 83; our mask is 1.62% of th
 frame after ceiling ties). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the
-independent reference than Cycles at every scale; SPPM edges it by 0.006 at
+independent reference than Cycles at every scale; SPPM edges it by 0.006 on
+unrounded values at
 5 mm, inside the 0.01 tie tolerance. That is a real accuracy result and it supersedes the self-referenced
 one.
 
