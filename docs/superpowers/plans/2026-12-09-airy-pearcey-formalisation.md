@@ -695,3 +695,18 @@ number, leanref, equation, citation, or cross-reference changed.
 - [ ] Task 1 (cosine-integral ODE Ai'' = x Ai): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   Ai(0), Ai'(0), and the identification with the cosine integral.
+
+### Status addendum 22 (2026-12-13, style pass 2)
+
+Three paragraph splits (verification receiver, appendix pupil truncation,
+conclusion ripple media) and five sentence splits (Gaussian, hue, colour
+sequence, coarse sign check, legacy baker); no number/leanref/ref changed.
+
+- [x] Corpus: 17609->17606 words; 801->807 sentences; mean 21.98->21.82;
+  SD 11.77->11.53; >35 13.4%->12.6%; <10 13.6%; we 4.4/1000.
+- [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL OK;
+  audit ACCEPT 14/14 (191123Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE Ai'' = x Ai): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  Ai(0), Ai'(0), and the identification with the cosine integral.

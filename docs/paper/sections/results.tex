@@ -308,7 +308,7 @@ solar spectrum to \SI{3400}{\kelvin} shifts the core's normalised RGB by
 Figure~\ref{fig:colour}(c) is the whole $4\times5\times4=80$ grid; no sampling was used. The sweep costs nothing beyond the three traced ray maps, because the
 geometry does not depend on the medium and every combination is only a reweighting
 of rays already traced. Across the 80 the hue spread is red 20, green 18, yellow
-15, blue 14, cyan 11 and neutral 2; the most saturated are cobalt glass with copper
+15, blue 14, cyan 11 and neutral 2. The most saturated are cobalt glass with copper
 water under the cool source (chroma \num{0.987}) and amber glass with tea water
 under the warm one (\num{0.983}). The two neutral cases are the untinted pair under
 the equal-energy source, which is the control.
@@ -400,7 +400,7 @@ between channels in Figure~\ref{fig:colour}(a) is set by $\lambda^{2/3}$ and the
 indices; absorption attenuates a channel without displacing it, and a source
 rescales it without displacing it either. So the colour \emph{sequence} across the
 band is a signature of the wave correction specifically, in a way the colour of the
-caustic core is not: a geometric solver with the right media and the right source
+caustic core is not. A geometric solver with the right media and the right source
 would match the core's tint, and would not have the sequence at all.
 
 The claim is weaker than a colour-accuracy claim, and it is the one the
@@ -495,8 +495,8 @@ longer hold \\
 
 The Gaussian control in the first row illustrates the profile's theoretical properties.
 In the continuous 1D model across the fold curve, an equal-flux symmetric Gaussian produces
-a \SI{24.87}{\percent} leakage into the dark geometric shadow, blurring the caustic boundary,
-whereas the continuous Airy profile leaks only \SI{0.77}{\percent} (the profile's exponential
+a \SI{24.87}{\percent} leakage into the dark geometric shadow, blurring the caustic boundary.
+The continuous Airy profile leaks only \SI{0.77}{\percent} (the profile's exponential
 tail)
 and correctly displaces the peak into the illuminated region ($u = +1.0188$).
 Inside the discrete renderer pipeline, where $u \ge 0$ is evaluated via the distance transform

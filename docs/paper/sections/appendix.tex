@@ -181,7 +181,9 @@ Airy zeros. For the reference scene ($T_p\approx77$) it is below $0.1$ for
 $|X|\lesssim3.4$ on the shadow side, order unity at $|X|\approx4.5$, where the
 Airy tail falls below the finite-pupil endpoint contribution, and for
 $|X|\gtrsim5$ the truncated Airy form is not a controlled relative
-approximation. The C++ renderer evaluates only the
+approximation.
+
+The C++ renderer evaluates only the
 illuminated branch ($u=s/w\ge0$ on a $[0,8]$ table). The correction is confined
 to $B_w$; the $5w_c$ support is a display choice, and the floor keeps the Airy
 zeros nonzero.

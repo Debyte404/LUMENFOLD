@@ -5927,3 +5927,24 @@ conclusion mean 26.3 -> 24.3 and >35 24.0% -> 18.5%; results >35 17.6% ->
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261213T182812Z.md`, gitignored).
+
+## 85. Style pass 2: paragraph and sentence density (2026-12-13)
+--------------------------------------------------------------------------------
+
+Three paragraph splits (verification receiver bookkeeping, appendix pupil
+truncation, conclusion ripple media) and five sentence splits (Gaussian
+control, hue spread, colour sequence, coarse-grid sign check, legacy-baker
+path). No number, `\leanref{}`, equation, citation, or cross-reference changed.
+
+Corpus after the second pass: 17606 words, 807 sentences, mean 21.82 (SD 11.53),
+>35 words 12.6%, <10 words 13.6%, "we" 4.4 per 1000. The first style pass was
+17609/801/21.98/11.77/13.4.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261213T191123Z.md`, gitignored).

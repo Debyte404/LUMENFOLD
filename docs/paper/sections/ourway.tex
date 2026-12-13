@@ -154,8 +154,8 @@ the code applies the same $\min$ inside the per-channel loop, which is
 equivalent.
 The legacy library baker \texttt{caust::bake} (\texttt{src/render/caustic.cpp})
 and the Python parity reference \texttt{correct\_bandlocal} apply the same cap
-only inside $B_w$; the $1024^2$ production fields use the benchmark bake, while
-the tail study uses the Python \texttt{correct\_bandlocal} reference and the
+only inside $B_w$. The $1024^2$ production fields use the benchmark bake.
+The tail study uses the Python \texttt{correct\_bandlocal} reference, and the
 parity check compares the library baker with that reference; both are
 band-only. The $256^2$ sensitivity study is a Python model of the same two-stage cap.
 Within $B_w$ the global cap can
