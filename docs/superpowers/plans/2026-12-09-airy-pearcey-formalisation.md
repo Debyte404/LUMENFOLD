@@ -679,3 +679,19 @@ flux. This restores the bottom-in-contact 98.17 numbers.
 - [ ] Task 1 (cosine-integral ODE Ai'' = x Ai): OPEN as in addendum 5.
 - [ ] Task 1 (series route), remaining: the odd solution, the constants
   Ai(0), Ai'(0), and the identification with the cosine integral.
+
+### Status addendum 21 (2026-12-13, style pass)
+
+Ten sentence splits (intro/results/conclusion/appendix/verification); no
+number, leanref, equation, citation, or cross-reference changed.
+
+- [x] Corpus: words 17612->17609; sentences 786->801; mean 22.41->21.98;
+  SD 12.55->11.77; >35 words 14.1%->13.4%; <10 13.6%; we 4.4/1000.
+- [x] Intro mean 25.1->23.0, >35 18.2->15.0; conclusion 26.3->24.3,
+  >35 24.0->18.5; results >35 17.6->16.3; verification 21.4->20.7.
+- [x] Gates: 45/34; CGF 29, IEEE 30, 0 overfull; 12/12; eq 14; DUAL OK;
+  audit ACCEPT 14/14 (182812Z).
+- [ ] Task 4 (Pearcey convergence): not started.
+- [ ] Task 1 (cosine-integral ODE Ai'' = x Ai): OPEN as in addendum 5.
+- [ ] Task 1 (series route), remaining: the odd solution, the constants
+  Ai(0), Ai'(0), and the identification with the cosine integral.

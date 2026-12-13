@@ -493,15 +493,15 @@ longer hold \\
 \end{tabular*}
 \end{table*}
 
-The Gaussian control in the first row illustrates the profile's theoretical properties:
-in the continuous 1D model across the fold curve, an equal-flux symmetric Gaussian produces
+The Gaussian control in the first row illustrates the profile's theoretical properties.
+In the continuous 1D model across the fold curve, an equal-flux symmetric Gaussian produces
 a \SI{24.87}{\percent} leakage into the dark geometric shadow, blurring the caustic boundary,
 whereas the continuous Airy profile leaks only \SI{0.77}{\percent} (the profile's exponential
 tail)
 and correctly displaces the peak into the illuminated region ($u = +1.0188$).
 Inside the discrete renderer pipeline, where $u \ge 0$ is evaluated via the distance transform
 and physical fringes ($d \approx 6.8\,\mu\text{m}$) are sub-pixel at standard rasters ($312.5\,\mu\text{m}$ at $1024^2$),
-a smooth Gaussian redistribution yields a comparable coarse-scale irradiance, demonstrating
+a smooth Gaussian redistribution yields a comparable coarse-scale irradiance. This demonstrates
 that the renderer's primary numerical stability derives from band-local flux conservation and
 singularity bounding, while the Airy profile specifically supplies the
 $\lambda^{2/3}$ chromatic scaling and exact boundary matching.

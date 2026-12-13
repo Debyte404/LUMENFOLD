@@ -133,10 +133,10 @@ for the rank-one map; the identification of the Airy function with a power
 series (the even solution with $y(0)=1$, $y'(0)=0$ is checked to solve
 $y''=xy$ (\leanref{airyFun_hasDeriv_eq}, \leanref{airyFun_second_deriv}), but $\Ai$ is a linear combination of
 it and the odd solution, and the constants $\Ai(0)$, $\Ai'(0)$ are cited
-\cite{airy1838}); the ODE for the cosine integral itself and its identification
-with the classical $\Ai$; the Airy asymptotic expansion and its zeros (the
-constant \num{2.3381}); the Pearcey values of the cusp subsection; and every
-numerical statement about the renderer or the measurements. The formalisation
+\cite{airy1838}); and the ODE for the cosine integral itself and its
+identification with the classical $\Ai$. Nor are the Airy asymptotic expansion
+and its zeros (the constant \num{2.3381}), the Pearcey values of the cusp
+subsection, or any numerical statement about the renderer or the measurements. The formalisation
 certifies the checked algebraic and analytic steps, not the cited analysis or
 the physics measurements.
 
@@ -176,8 +176,8 @@ is at most $6/T_p^2$ by integration by parts (\leanref{airyTail_abs_le},
 is at most $12/T_p^2$, or $12/T_p^3$ after the $1/T_p$ normalisation
 (\leanref{airySymmetricIntegral_error_le}). Within this checked regime, the
 relative error of the truncated Airy approximation to the field amplitude is at
-most $6/(\pi T_p^2|\Ai(-X)|)$: it is small on the illuminated side away from the
-Airy zeros, and for the reference scene ($T_p\approx77$) it is below $0.1$ for
+most $6/(\pi T_p^2|\Ai(-X)|)$. It is small on the illuminated side away from the
+Airy zeros. For the reference scene ($T_p\approx77$) it is below $0.1$ for
 $|X|\lesssim3.4$ on the shadow side, order unity at $|X|\approx4.5$, where the
 Airy tail falls below the finite-pupil endpoint contribution, and for
 $|X|\gtrsim5$ the truncated Airy form is not a controlled relative

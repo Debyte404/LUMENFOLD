@@ -28,9 +28,9 @@ fold, and the geometric description is right away from it, then a single
 estimator can use each where it is valid, at the cost of detecting where the
 boundary is. We implement that estimator and then spend the second half of the
 paper trying to falsify it against the tools that practitioners actually run.
-The evaluation is deliberately unflattering in its construction: the ground
+The evaluation is deliberately unflattering in its construction. The ground
 truth is an independent brute-force trace that shares no code with the method
-under test, the reference conforming solver is PBRT-v4 SPPM \cite{pharr2023},
+under test; the reference conforming solver is PBRT-v4 SPPM \cite{pharr2023};
 and a path-traced comparison is produced by Blender Cycles on the same scene
 with the same measured dispersive indices. Where our method loses, we say so.
 
@@ -52,9 +52,9 @@ answered by the rank of a Jacobian.
 We write the kinematics down. Section~\ref{sec:kinematics} defines the
 surface, the ray map, and the exact irradiance it induces, which is the
 push-forward of the surface measure. The fold locus is then the zero set of the
-Jacobian determinant, and we prove the two statements the rest of the paper
-leans on: that a geometric quadrature cannot converge near the fold at any
-resolution (Lemma~\ref{lem:diverge}), and that the correct local description is
+Jacobian determinant. We prove the two statements the rest of the paper leans
+on. First, a geometric quadrature cannot converge near the fold at any
+resolution (Lemma~\ref{lem:diverge}). Second, the correct local description is
 the canonical fold integral whose amplitude envelope is the Airy function
 (Proposition~\ref{prop:foldnormal}). From the same normal form we extract the
 wavelength scaling (Corollary~\ref{cor:scaling}) and, because we have been
@@ -83,7 +83,7 @@ Sections~\ref{sec:current} and \ref{sec:ourway} are the two halves of the
 comparison. The first section measures what current practice produces and costs. We
 take the position that a comparative claim is only meaningful if the
 comparison runs on one scene, with one set of measured material data, one
-source, and one set of estimators applied identically to all sides; the section
+source, and one set of estimators applied identically to all sides. The section
 therefore reports both the numbers and the estimator convention that produced
 them, including one previously published statistic that we withdraw because it
 was an artefact of that convention

@@ -47,7 +47,7 @@ $w(\lambda) \propto \lambda^{2/3}$ with exponent $2/3 \equiv 0.6667$, following
 Corollary~\ref{cor:scaling}. As an independent numerical validation of the wave
 physics, \texttt{tools/verify\_wave\_correction.py} evaluates the raw continuous
 wave diffraction integral of the cubic phase \eqref{eq:phase} at 450, 550, and
-650\,nm with fold strength $c=\SI{1e-2}{\metre}$ ($T_p\approx39$) and fits a
+650\,nm with fold strength $c=\SI{1e-2}{\metre}$ ($T_p\approx39$). It fits a
 power law to the peak-to-first-lit-side-minimum distances. On a fixed physical
 grid (1600 points, the same samples at every wavelength) the fitted exponent is
 $0.652$, \SI{2.2}{\percent} below $2/3$. The analytic $\Ai^2$ control on the
@@ -107,10 +107,10 @@ a post-entry transmission of \SI{98.17}{\percent} at 550/650\,nm and
 \SI{98.16}{\percent} at 450\,nm.
 The \SI{1.83}{\percent} deficit is 1.30 points internal Fresnel and 0.54 points
 escape above the wavy surface (components rounded; exact 1.2978 + 0.5354 = 1.8332).
-The glass bottom is in contact with the receiver (no air gap), so rays whose
+The glass bottom is in contact with the receiver (no air gap). Rays whose
 inner-wall intersection lies below the receiver plane cross that plane first
 and leave through the glass bottom with the full glass path and zero water
-path; there is no
+path. There is no
 bottom glass--air Fresnel/TIR term. They are table flux, and the below-table
 and off-patch terms are zero; \texttt{energy\_audit.py} prints the ledger.
 When the full four-interface path is accounted for starting from

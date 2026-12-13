@@ -5900,3 +5900,30 @@ historical and superseded by this section, including §81's pre-rebake
 `python tools/energy_audit.py`: the 98.17 ledger above.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261212T181447Z.md`, gitignored).
+
+## 84. Style pass: sentence density (2026-12-13)
+--------------------------------------------------------------------------------
+
+Ten sentence-level splits in the introduction, results, conclusion, appendix,
+and verification; no number, `\leanref{}`, equation, citation, or
+cross-reference changed. The edit is readability-only, not detector-targeted.
+
+Corpus before/after (same scan, LaTeX-stripped prose):
+
+- words 17612 -> 17609; sentences 786 -> 801;
+- mean sentence 22.41 -> 21.98; SD 12.55 -> 11.77;
+- sentences >35 words 14.1% -> 13.4%; <10 words 13.6% -> 13.6%;
+- "we" per 1000 words 4.4 -> 4.4.
+
+Section changes: introduction mean 25.1 -> 23.0 and >35 18.2% -> 15.0%;
+conclusion mean 26.3 -> 24.3 and >35 24.0% -> 18.5%; results >35 17.6% ->
+16.3%; verification mean 21.4 -> 20.7%.
+
+**Verification.** `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK.
+`python tools/check_paper.py`: PAPER REFS OK.
+`python tools/build_paper_pdf.py --engine pdflatex`: 29 pages, 0 overfull,
+12/12 figures, `eq:scalelaw` = 14.
+`python tools/build_paper_ieee.py`: 30 pages, 0 overfull, `eq:scalelaw` = 14.
+`python tools/check_dual_format.py`: DUAL-FORMAT OK.
+`python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
+`out/audit/report_20261213T182812Z.md`, gitignored).
