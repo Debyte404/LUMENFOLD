@@ -22,6 +22,13 @@
 \usepackage{graphicx}
 \graphicspath{{../paper/figures/}{../paper/}}
 
+\pdfinfo{
+  /Title (Wave-Corrected Caustics over Photon Splatting)
+  /Author (Ankit Chetri, Vaishali Chauhan)
+  /Subject (IEEE Transactions on Visualization and Computer Graphics)
+  /Keywords (caustics; diffraction; fold caustic; Airy function; photon splatting; spectral rendering)
+}
+
 \setcounter{secnumdepth}{2}
 \sisetup{detect-all,group-digits=integer,group-separator={,},group-minimum-digits=4}
 
@@ -51,10 +58,12 @@
 \newcommand{\order}[1]{\mathcal{O}\!\left(#1\right)}
 \DeclareMathOperator{\sinc}{sinc}
 
-% IEEEtran places a table* caption flush against the table body. The commands
-% table (Table XIV) is the one table whose caption follows the tabular, and it
-% touched the bottom rule; this supplies the missing gap.
-\newcommand{\tablecapgap}{\vspace{1em}}
+% IEEEtran appends ":\ " to run-in \paragraph headings. The shared headings
+% already end with a full stop, so the class default prints ".:". Supply the
+% separator space without the duplicate punctuation.
+\makeatletter
+\def\@IEEEsectpunct{\ }
+\makeatother
 
 \renewcommand{\topfraction}{0.92}
 \renewcommand{\bottomfraction}{0.5}

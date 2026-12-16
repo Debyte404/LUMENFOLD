@@ -104,13 +104,13 @@ on all sides:
 
 | tiles | tile | OUR FIELD | CYCLES |
 |---|---|---|---|
-| 8 | 40 mm | **0.912** | 0.823 |
-| 16 | 20 mm | **0.866** | 0.607 |
-| 32 | 10 mm | 0.793 | 0.481 |
-| 64 | 5 mm | 0.719 | 0.404 |
+| 8 | 40 mm | **0.912** | 0.842 |
+| 16 | 20 mm | **0.866** | 0.696 |
+| 32 | 10 mm | 0.793 | 0.580 |
+| 64 | 5 mm | 0.719 | 0.480 |
 
 Of the ground truth's caustic core (its brightest 1%), our field's brightest 1%
-covers **71.5%** and Cycles' **33.9%** (EVIDENCE 83; our mask is 1.62% of the
+covers **71.5%** and Cycles' **13.4%** (EVIDENCE 87; our mask is 1.62% of the
 frame after ceiling ties). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the
@@ -200,9 +200,9 @@ Eq. 14 of the paper (the wavefront's cubic term, dimensionally normalised):
 
 | quantity | value |
 |---|---|
-| physical diffraction width at the fold | **6.8 um** (first zero 15.8 um) |
+| heuristic reference width at the fold (not a derived physical width; EVIDENCE 86.1) | **6.8 um** (first zero 15.8 um) |
 | width the renderer uses (`airy_scale`) | 1500 um |
-| ratio | **220x too wide** |
+| ratio | **220x heuristic reference (not a physical prediction)** |
 | width used by the shipped ripple clips | 123 um (18x) |
 
 An earlier draft derived 123 um from a dimensionally mismatched expression
@@ -214,7 +214,7 @@ And then the reason it does not matter, which is worse:
 |---|---|
 | sun's angular size | 0.53 deg |
 | blur that imposes at ~100 mm to the fold | **925 um** |
-| ratio to the fringe spacing | **136x** |
+| ratio to the heuristic reference width | **136x** |
 
 **Under a real sun this caustic has no visible fringes at all.** The source's
 angular size washes them out. That matches everyday experience — nobody sees

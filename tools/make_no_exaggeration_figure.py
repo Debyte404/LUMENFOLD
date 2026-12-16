@@ -1,13 +1,13 @@
-"""make_no_exaggeration_figure.py -- show our solution at the canonical physical
+"""make_no_exaggeration_figure.py -- show our solution at the heuristic reference
 fringe width next to the exaggerated version, for the README.
 
 The repository's showcase stills were baked at airy_scale = 1.5 mm, which is
-about 220x the canonical physical fringe scale for this geometry (6.8 um from
+about 220x the heuristic reference width for this geometry (6.8 um from
 Eq. 14; the earlier 123 um estimate is withdrawn as dimensionally mismatched).
 Those numbers were chosen so the fringes are visible on screen, and they are
 exactly the exaggeration this paper removes. The shipped ripple GIFs use
-0.123 mm (18x canonical), which is still an operational width rather than a
-physical one; this produces a still pair against the canonical scale so the
+0.123 mm (18x heuristic reference), which is still an operational width rather
+than a physical prediction; this produces a still pair against the reference scale so the
 difference is visible side by side, with the exaggerated one labelled as not
 used for any result.
 
@@ -32,7 +32,7 @@ EXE = f"{ROOT}/build/src/app/Release/showcase.exe"
 BLENDER = "C:/Program Files/Blender Foundation/Blender 4.2/blender.exe"
 SCENE = f"{ROOT}/tools/blender_scene.py"
 
-PHYS = 6.77e-6     # canonical physical fringe scale for this geometry (Eq. 14)
+PHYS = 6.77e-6     # heuristic reference width for this geometry (Eq. 14; EVIDENCE 86.1)
 EXAG = 0.001500    # the visibility-chosen value used by the old stills
 RATIO = int(round((EXAG / 6.8e-6) / 10.0) * 10)  # 220x, the paper's two-figure value
 
@@ -90,7 +90,7 @@ def main():
     b = np.asarray(Image.open(jobs[1][3]).convert("RGB"))
     fig, axes = plt.subplots(1, 3, figsize=(11.0, 4.3))
     axes[0].imshow(a); axes[0].set_title(
-        f"(a) canonical fringe scale\n{PHYS*1e6:.1f} um  (no exaggeration)", fontsize=9, pad=8)
+        f"(a) heuristic reference scale\n{PHYS*1e6:.1f} um  (no exaggeration)", fontsize=9, pad=8)
     axes[1].imshow(b); axes[1].set_title(
         f"(b) exaggerated ~{RATIO}x\n{EXAG*1e3:.1f} mm  (old stills; not used)", fontsize=9, pad=8)
     d = np.abs(a.astype(np.int16) - b.astype(np.int16)).sum(axis=2)
@@ -99,7 +99,7 @@ def main():
     fig.colorbar(im, ax=axes[2], fraction=0.046, pad=0.02)
     for ax in axes:
         ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
-    fig.suptitle("Our solution: the fold band at the canonical fringe scale, and the "
+    fig.suptitle("Our solution: the fold band at the heuristic reference scale, and the "
                  "same band stretched ~220x for visibility", fontsize=10, y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.90])
     p = f"{ROOT}/docs/media/no_exaggeration.png"

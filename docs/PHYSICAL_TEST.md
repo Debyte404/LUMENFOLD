@@ -38,8 +38,8 @@ list of what a photograph *cannot* settle.
 
 Two independent reasons, both fatal:
 
-1. **The fringes do not exist under this illumination.** A fold has a canonical
-   physical diffraction width of **6.8 um** for this geometry (first Airy zero at
+1. **The fringes do not exist under this illumination.** A fold has a heuristic
+   reference width of **6.8 um** for this geometry (not a derived physical width; EVIDENCE 86.1) (first Airy zero at
    15.8 um; `tools/fringe_scale.py`, from the ray map's cubic term and Eq. 14).
    But a source of finite angular size blurs the pattern by `angle x distance`:
    the sun is 0.53 deg, and at ~100 mm to where the caustic forms that is
@@ -49,7 +49,7 @@ Two independent reasons, both fatal:
    in sunlight.
 
 2. **What we render is 220x coarser than even that.** Our `airy_scale` is
-   1500 um against a canonical physical 6.8 um. It was chosen for *visibility* —
+   1500 um against the heuristic reference 6.8 um. It was chosen for *visibility* —
    at least 3 pixels per fringe at the bake resolution — and documented as such,
    but that makes it a drawing, not a prediction. The shipped ripple clips use
    123 um (18x), an earlier estimate, and are likewise labelled operational.

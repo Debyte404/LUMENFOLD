@@ -25,15 +25,15 @@
 
 \makeatletter
 \renewcommand\p@journalSubmissionText[1]{%
-Preprint (not peer reviewed), October 2026.%
+Preprint (not peer reviewed), December 2026.%
 }
 \def\ps@titlepage{\let\@mkboth\@gobbletwo
  \def\@oddhead{\raisebox{\z@}[8pt][1pt]{\parbox{\textwidth}{\small
-   \textit{Preprint (not peer reviewed)}, October 2026%
+   \textit{Preprint (not peer reviewed)}, December 2026%
    \hfill
  }}}%
  \def\@oddfoot{{\tiny\raisebox{\z@}[8pt][1pt]{\parbox[t]{18pc}{\sloppy
-  Preprint (not peer reviewed), October 2026.}}}\hfill}
+  Preprint (not peer reviewed), December 2026.}}}\hfill}
  \let\@evenhead=\@oddhead
  \let\@evenfoot=\@oddfoot
  \let\sectionmark=\EmptySectionmark
@@ -63,7 +63,7 @@ Preprint (not peer reviewed), October 2026.%
 \usepackage{egweblnk}
 
 % IEEE compatibility fallbacks when compiling with egpubl
-\providecommand{\IEEEPARstart}[2]{#1#2}
+\providecommand{\IEEEPARstart}[2]{#1 #2}
 
 % --- additions for this paper -------------------------------------------
 \usepackage{amsmath}
@@ -151,10 +151,7 @@ Preprint (not peer reviewed), October 2026.%
 \newcommand{\order}[1]{\mathcal{O}\!\left(#1\right)}
 \DeclareMathOperator{\sinc}{sinc}
 
-% Gap between a table body and a caption that follows it. The CGF class already
-% inserts its own; IEEEtran's table* captions sit flush against the body, so the
-% IEEE edition supplies the missing space (see docs/paper-ieee/main.tex).
-\newcommand{\tablecapgap}{}
+
 
 \begin{document}
 

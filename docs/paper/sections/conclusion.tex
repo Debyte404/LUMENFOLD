@@ -20,7 +20,7 @@ explains why the method's energy claim is a boundedness claim.
 
 On the comparative side, the position is narrower than a speed-up claim. Against
 an independent brute-force trace we lead at coarse scales ($0.912$ against
-$0.853$ SPPM, $0.823$ Cycles), are within $0.01$ of SPPM at the finest scale
+$0.853$ SPPM, $0.842$ Cycles), are within $0.01$ of SPPM at the finest scale
 measured ($0.719$ against $0.726$), and lose to plain geometric Monte Carlo below a
 budget of about \num{262000} splats. What we do claim is that above roughly
 \num{1000000} splats our single pass is $1.65$ times more accurate at matched
@@ -46,23 +46,31 @@ and three per-channel passes.
 \label{sec:repro}
 
 The paper's artefacts are produced by the following, from the repository root.
-All figures and tables in this paper are generated from these outputs; nothing
-is transcribed by hand.
+All plotted and computed values in this paper are generated from these outputs;
+scene and parameter tables are transcribed from the stated configuration and
+the records named in the evidence log (available as supplementary material).
 
 \begin{table*}[tp]
 \centering
+\caption{The commands that produce every artefact in this paper.}
+\label{tab:commands}
 \scriptsize
 \renewcommand{\arraystretch}{0.88}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.23\textwidth}p{0.21\textwidth}p{0.23\textwidth}p{0.21\textwidth}@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}
+  >{\raggedright\arraybackslash}p{0.31\textwidth}
+  >{\raggedright\arraybackslash}p{0.17\textwidth}
+  >{\raggedright\arraybackslash}p{0.31\textwidth}
+  >{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
 \toprule
 Command & Produces & Command & Produces \\
 \midrule
 \path{tools/airy_facts.py} & Airy peak, intensity divergence & \path{tools/make_colour_figure.py} & Figure~\ref{fig:colour} \\
 \path{tools/verify_refs.py} & citation check against Crossref & \path{tools/parity_cpp_vs_py.py} & C++ vs Python reference \\
-\path{tools/verify_wave_correction.py}, \path{tools/check_airy_lut.py} & two Airy tables vs \texttt{scipy.special.airy} & \path{tools/spmm_vs_groundtruth.py} & three-way ranking, one axis \\
+\path{tools/verify_wave_correction.py},\newline \path{tools/check_airy_lut.py} & two Airy tables vs \texttt{scipy.special.airy} & \path{tools/spmm_vs_groundtruth.py} & three-way ranking, one axis \\
 \path{tools/verify_ray_map.py} & independent brute-force trace & \path{tools/metric_parity_check.py} & both estimator conventions \\
 \path{tools/fig1_geometry.py} & Figure~\ref{fig:scene} geometry and path & \path{tools/accuracy_vs_ground_truth.py} & headline accuracy vs GT \\
-\path{tools/cam_projection_check.py} & camera match of Figure~\ref{fig:ripple} & \path{tools/ablation_profile_control.py} & Airy vs equal-flux Gaussian \\
+\path{tools/cam_projection_check.py} & camera match of Figure~\ref{fig:ripple} & \path{tools/ablation_profile_control.py} & 1-D Airy vs equal-flux Gaussian \\
 \path{tools/fold_diag.py} & fold locus, flux, boundary ablations & \path{tools/parameter_sensitivity_study.py} & sensitivity ($p, w, \text{ceiling}$) \\
 \path{tools/pearcey_cusp.py} & cusp case, exponents and cost & \path{tools/energy_audit.py} & Fresnel throughput audit \\
 \path{tools/colour_study.py} & colour factorial ($4\times5\times4$) & \path{tools/efficiency_study.py} & RMSE vs splat budget \\
@@ -73,15 +81,12 @@ Command & Produces & Command & Produces \\
 \path{tools/render_vs_computed_colour.py} & rendered vs computed colour tiles & \path{tools/build_paper_pdf.py} & this document \\
 \bottomrule
 \end{tabular*}
-\tablecapgap
-\caption{The commands that produce every artefact in this paper.}
-\label{tab:commands}
 \end{table*}
 
 The three ripple animations referenced in the supplementary material are
 produced by \verb|tools/ripple_gifs.py|, which renders the same animating
 caustic through our estimator, Cycles and SPPM with one camera. The camera is
-identical across the three to a projected-point disagreement of \num{0.0000}, and our row uses the operational width \SI{0.123}{\milli\meter} ($18\times$ the physical scene scale $d\approx6.8\,\mu$m); the Cycles and SPPM rows are geometric references. The Airy fringe structure therefore appears only in our row, its fringe count is a display choice, and the dispersion shown there is at the operational width; no physical fringe width is claimed.
+identical across the three to a projected-point disagreement of \num{0.0000}, and our row uses the operational width \SI{0.123}{\milli\meter} ($18\times$ the heuristic reference width $d\approx6.8\,\mu$m); the Cycles and SPPM rows are geometric references. The Airy fringe structure therefore appears only in our row, its fringe count is a display choice, and the dispersion shown there is at the operational width; no physical fringe width is claimed.
 
 The subject exposure is
 matched across the three; the PBRT scene is bare, so its background is black
@@ -89,8 +94,11 @@ where the Blender frames carry a lit environment, and that difference is a prope
 
 \section*{Acknowledgements and Disclosure}
 
-The author thanks the open-source computer graphics community and the developers
+The authors thank the open-source computer graphics community and the developers
 of PBRT-v4, Blender Cycles, and Mitsuba~3. Generative AI tools were utilized during
 this research for literature exploration, script scaffolding, and manuscript proofreading;
 all theoretical derivations, experimental protocols, numerical simulations, and final
-manuscript texts were verified, validated, and approved by the author.
+manuscript texts were verified, validated, and approved by the authors. The
+authors declare no competing financial interests. Code, verification harnesses
+and the supplementary evidence log are available at
+\url{https://github.com/Debyte404/LUMENFOLD} under the MIT licence.

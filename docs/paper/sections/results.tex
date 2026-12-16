@@ -20,31 +20,35 @@ correlated. Table~\ref{tab:threeway} gives the result.
 \begin{table}[tbp]
 \centering
 \caption{Tiled correlation against the independent brute-force trace, at four
-tile sizes, with all three methods on the same axis and the same metric. Tile size in millimetres. Differences below $0.01$ are treated as unresolved ties; the table bolds the row leader only when it leads the runner-up by at least that tolerance. The opposite convention, tile count, inverted this trend in an earlier draft (Section~\ref{sec:verify-metric}).}
+tile sizes, with all three methods on the same axis and the same metric. Tile size in millimetres; bracketed values are 95\% tile-bootstrap intervals (4000 resamples, \texttt{tools/quality\_bootstrap.py}). Differences below $0.01$ are descriptive ties; the bootstrap intervals overlap between ours and SPPM at 40 and 20\,mm. The table bolds the row leader only when it leads the runner-up by at least that tolerance. The opposite convention, tile count, inverted this trend in an earlier draft (Section~\ref{sec:verify-metric}).}
 \label{tab:threeway}
-\small
+\footnotesize
 \begin{tabular}{@{}rrrr@{}}
 \toprule
 Tile size & Ours & SPPM & Cycles \\
 \midrule
-\SI{40}{\milli\meter} & \textbf{0.912} & 0.853 & 0.823 \\
-\SI{20}{\milli\meter} & \textbf{0.866} & 0.814 & 0.607 \\
-\SI{10}{\milli\meter} & 0.793 & 0.796 & 0.481 \\
-\SI{5}{\milli\meter}  & 0.719 & 0.726 & 0.404 \\
+\SI{40}{\milli\meter} & 0.912 \newline {\scriptsize[0.693,0.982]} & 0.853 \newline {\scriptsize[0.562,0.985]} & 0.842 \newline {\scriptsize[0.563,0.962]} \\
+\SI{20}{\milli\meter} & 0.866 \newline {\scriptsize[0.720,0.939]} & 0.814 \newline {\scriptsize[0.640,0.919]} & 0.696 \newline {\scriptsize[0.441,0.835]} \\
+\SI{10}{\milli\meter} & 0.793 \newline {\scriptsize[0.710,0.856]} & 0.796 \newline {\scriptsize[0.697,0.873]} & 0.580 \newline {\scriptsize[0.417,0.703]} \\
+\SI{5}{\milli\meter}  & 0.719 \newline {\scriptsize[0.675,0.764]} & 0.726 \newline {\scriptsize[0.655,0.788]} & 0.480 \newline {\scriptsize[0.389,0.564]} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Ours leads at 40 and 20 mm. At 10 and 5 mm the differences are $0.003$ and
-$0.0062$ unrounded ($0.006$ rounded; $0.007$ when the three-decimal entries are differenced), below the $0.01$ tie
-tolerance, so neither row is a win; the
-finest-scale comparison is unresolved. The coarse-scale ranking is ours
-$0.912$, SPPM $0.853$, Cycles $0.823$. The
-coarse scale is the stable one: at fine tiles the correlation is dominated by
-grain, which is why the numbers fall for everyone and why the ranking at the
-finest tile is not a ranking at all.
+The point estimates put ours first at 40 and 20\,mm. The 95\% tile-bootstrap
+intervals overlap between ours and SPPM at both 40\,mm
+([0.693, 0.982] vs [0.562, 0.985]) and 20\,mm ([0.720, 0.939] vs
+[0.640, 0.919]), so the lead is not statistically resolved at the tile level.
+At 10 and 5\,mm the differences are $0.003$ and $0.0062$ unrounded (below the
+$0.01$ descriptive tie tolerance), and the intervals also overlap; neither row
+is a win. The coarse-scale point ranking is ours $0.912$, SPPM $0.853$, Cycles
+$0.842$; Cycles' intervals sit below ours at 10 and 5\,mm and overlap
+at 40 and 20\,mm. The coarse scale is the
+stable one: at fine tiles the correlation is dominated by grain, which is why
+the numbers fall for everyone and why the ranking at the finest tile is not a
+ranking at all.
 
-Cycles falls away much faster than the other two ($0.823 \to 0.404$). This is
+Cycles falls away much faster than the other two ($0.842 \to 0.480$). This is
 the fold problem showing up as a resolution-dependent loss of structure, and it
 is consistent with the coverage measurement of Section~\ref{sec:current-quality}:
 a method that cannot place energy at the fold loses its correlation first.
@@ -70,7 +74,7 @@ level. The channels separate because \eqref{eq:sellmeier} and
 \label{sec:results-shape}
 
 Figure~\ref{fig:fourpanel} shows the four fields side by side. The converged
-two-dimensional shape of our field and SPPM's agree at $r=+0.933$ as the positive part beyond the map mean (the paper's median rule gives $0.943$) on
+two-dimensional shape of our field and SPPM's agree at $r=+0.933$ as the positive part beyond the map mean (the median rule gives $0.943$) on
 \SI{40}{\milli\meter} tiles. This is a consistency requirement; quality is a separate question: had the two disagreed on shape while we led on the independent
 axis, the pair of results would have been evidence of a shared error somewhere.
 
@@ -110,6 +114,7 @@ while geometric MC plateaus at an asymptotic model-discrepancy floor.}
 Estimator & Splats & RMSE & Note \\
 \midrule
 MC geometric, $M{=}1$    & \num{65000}  & 0.12294 & \\
+ours, $256^2$, 1 pass    & \num{65000}  & 0.13738 & \\
 MC geometric, $M{=}4$    & \num{262000} & 0.07838 & \multirow{2}{*}{beats ours at this coarse budget} \\
 ours, $512^2$, 1 pass    & \num{262000} & 0.10455 & \\
 \midrule
@@ -122,10 +127,11 @@ MC geometric, $M{=}256$  & \num{16800000} & 0.06013 & asymptotic model discrepan
 \end{tabular*}
 \end{table*}
 
-At small budgets (\num{262000} splats and below), plain geometric Monte Carlo
-achieves a lower RMSE against the wave reference ($0.07838$ vs $0.10455$)
-because our low-resolution forward grid incurs discretization error in the boundary
-distance transform. There is no free lunch at coarse resolution.
+At small budgets plain geometric Monte Carlo achieves a lower RMSE against the
+wave reference: at \num{65000} splats $0.12294$ (ours $0.13738$) and at
+\num{262000} splats $0.07838$ vs $0.10455$, because our low-resolution forward
+grid incurs discretization error in the boundary distance transform. There is no
+free lunch at coarse resolution.
 At \num{1000000} splats ($1024^2$), our single pass is $1.65$ times closer to the
 reference ($0.03914$ against $0.06445$).
 As sample count increases, the geometric Monte Carlo error plateaus
@@ -147,7 +153,7 @@ the fold band is adequately resolved.
 \caption{The same caustic four ways: the independent brute-force trace, our
 wave-corrected field, PBRT-v4 SPPM at the budget of Table~\ref{tab:cost}, and
 Blender Cycles. Each panel is normalised to its own maximum at $\gamma = 0.45$,
-so the comparison is of structure than of absolute level. The fold is where the
+so the comparison is of structure rather than of absolute level. The fold is where the
 four differ, and it is the feature all four are trying to show.}
 \label{fig:fourpanel}
 \end{figure*}
@@ -184,8 +190,7 @@ samples. Our field sits at $7.71$ with \SI{0.06}{\percent} above the $6\times$
 threshold, which
 is \emph{conservative} relative to a truth with \SI{0.35}{\percent} above it.
 The claim this supports is that our field is bounded where the geometric estimator is noisy and slowly converging. It does not show that our field is smoother because it is blurrier. The \SI{0.35}{\percent} of the truth above the threshold are resolved
-bright fringes, and our correction reproduces them at the level the profile
-allows; it does not invent them.
+bright fringes; our correction partially reproduces them (\SI{0.06}{\percent} above the threshold) rather than inventing them.
 
 \begin{figure}[tbp]
 \centering
@@ -211,19 +216,17 @@ and SPPM gives $R\ \SI{56}{\milli\meter} > G\ \SI{54}{\milli\meter} > B\
 prediction of \eqref{eq:sellmeier}--\eqref{eq:rubin}: red has the lowest index,
 refracts least, and lands farthest from the axis.
 
-In the independent brute-force trace, the edge radius (defined via
-Section~\ref{sec:estimators} as the outermost radius where mean azimuthal radial intensity
-exceeds $2\%$ of that channel's peak) measures
-$R \approx \SI{104}{\milli\meter} > G \approx \SI{102}{\milli\meter} > B \approx \SI{99}{\milli\meter}$
-(with the same $+\SI{5.0}{\milli\meter}$ red--blue split), confirming that our
-field's boundary ($\SI{107}{\milli\meter}$) accurately tracks the true geometric
-caustic extent (within $3\%$). We hypothesise that SPPM's smaller radius
-($\SI{56}{\milli\meter}$) is an artifact of progressive kernel shrinkage under finite photon budgets: because the peripheral
-caustic fan carries low ray density, SPPM's progressive kernel radius shrinkage
-($r_{i+1}^2 = r_i^2 (i + \alpha) / (i + 1)$ with $\alpha = 2/3$) may leave peripheral bins
-underexposed, causing the outermost radius crossing the $2\%$ threshold to contract inward.
-Both methods agree on the red--blue differential split ($+\SI{5.0}{\milli\meter}$),
-which comes from the dispersion relation. The detector threshold is not the cause.
+SPPM's smaller absolute radius (\SI{56}{\milli\meter}) is not explained by a
+scene-geometry difference: the archived glass and table meshes match the
+exporter, and the archived water PLY differs only slightly in ripple phase
+(EVIDENCE~\S86.5). We hypothesise that it is an artifact of progressive kernel
+shrinkage under finite photon budgets: the peripheral caustic fan carries low
+ray density, so SPPM's kernel may leave peripheral bins underexposed and
+contract the outermost radius crossing the $2\%$ threshold. We do not present
+this as a measurement, and no brute-force edge-radius claim is made. Both
+methods agree on the red--blue differential split ($+\SI{5.0}{\milli\meter}$),
+which comes from the dispersion relation; the edge estimator is defined in
+Section~\ref{sec:estimators}.
 
 \begin{figure}[tbp]
 \centering
@@ -245,8 +248,9 @@ Two linear radiometric factors govern the colour of a caustic in this pipeline:
 bulk absorption along the transmitted ray paths (via Beer--Lambert attenuation)
 and the emission spectrum of the source. Media are parameterized by explicit
 per-metre absorption coefficients, and transmissions over the scene's path
-lengths (approx.\ \SI{7}{\milli\meter} of glass, \SI{90}{\milli\meter} of water)
-are tabulated.
+lengths (approx.\ \SI{7}{\milli\meter} of glass, \SI{90}{\milli\meter} of water
+for the ray-map table; the ripple clips use the \SI{3.5}{\milli\meter} wall)
+are tabulated below.
 
 \paragraph{Physical versus visual fringe scales.}
 Three kinds of spatial scale operate in this study and must not be conflated (the
@@ -258,17 +262,18 @@ appendix table lists every operational width):
       $1.749\,\mu\text{m}$, $1.565\,\mu\text{m}$, and $1.369\,\mu\text{m}$
       at 650, 550, and 450\,nm, reproducing the theoretical $(\lambda/\lambda_0)^{2/3}$
       ratio.
-\item \emph{Physical 3D scene scale}: In the full 3D cylinder geometry,
-      the normal-form cubic parameter $c \approx \SI{0.08115}{\meter}$ yields a physical scene scale of
-      $d \approx 6.8\,\mu\text{m}$ at \SI{550}{\nano\meter} via \eqref{eq:scalelaw}
-      (Section~\ref{sec:scaling}).
-\item \emph{Visual demonstration scale}: At $1024^2$ resolution across a
-      $\SI{320}{\milli\meter}$ receiver, a physical fringe of $6.8\,\mu\text{m}$
+\item \emph{Heuristic reference scale}: Evaluating \eqref{eq:scalelaw} with
+      the old cubic projection $c \approx \SI{0.08115}{\meter}$ gives
+      $d \approx 6.8\,\mu\text{m}$ at \SI{550}{\nano\meter}
+      (Section~\ref{sec:scaling}). This is a heuristic display-reference width,
+      not a predicted physical fringe width.
+\item \emph{Display demonstration scale}: At $1024^2$ resolution across a
+      $\SI{320}{\milli\meter}$ receiver, $6.8\,\mu\text{m}$
       subtends $\approx 1/46$ of a pixel ($\approx 312.5\,\mu\text{m}/\text{px}$) and
-      averages out into a smooth band. For visual and artistic demonstration in
-      Figures~\ref{fig:colour}(c,d), we provide an interactive parameter set to
-      $w = \SI{1.5}{\milli\meter}$ to resolve
-      diffraction ripples explicitly on coarse rasters.
+      averages out into a smooth band. For visual demonstration in
+      Figures~\ref{fig:colour}(c,d), we set the operational display width to
+      $w = \SI{1.5}{\milli\meter}$ to resolve diffraction ripples explicitly on
+      coarse rasters.
 \end{enumerate}
 Across the lit band, the chromatic shift between the outer channels displaces the
 peak positions, producing visible chromatic fringe borders in Figure~\ref{fig:colour}(a).
@@ -287,10 +292,10 @@ spread across them is red 20, green 18, yellow 15, blue 14, cyan 11, neutral 2.
 caustic orbits the glass and the frame does not, which is what makes the motion
 visible; a following camera would cancel it. Panels (c) and (d) are ray-traced
 with the renderer's default fringe width of \SI{0.0015}{\meter}, which is
-$\approx 220\times$ the physical Airy scale of $d \approx 6.8\,\mu\text{m}$ for this geometry at
-550\,nm; the physical fringe is deeply sub-pixel at these resolutions and would not be
-visible, so the width is deliberately exaggerated for visibility and the fringe COUNT is not
-physical. Panels (a) and (b) are computed from the canonical 1D wave integral at
+$\approx 220\times$ the heuristic reference width $d \approx 6.8\,\mu\text{m}$ at
+550\,nm; at these resolutions a physical fringe would be deeply sub-pixel and
+would not be visible, so the width is deliberately exaggerated for visibility
+and the fringe count is not physical. Panels (a) and (b) are computed from the canonical 1D wave integral at
 unmagnified micro-scale ($w \approx 1.565\,\mu\text{m}$ at 550\,nm, scaling strictly as $\lambda^{2/3}$)
 to demonstrate the exact chromatic phase shift without artificial broadening.}
 \label{fig:colour}
@@ -299,8 +304,8 @@ to demonstrate the exact chromatic phase shift without artificial broadening.}
 \paragraph{The medium and the source are interchangeable for tint.}
 Table~\ref{tab:colour} gives the colour of the caustic core. A cobalt glass and a
 cool source both blue the caustic; an amber glass and a warm source both redden it.
-Both pairs act through the same mechanism: each multiplies the three channels. The
-numbers show how nearly interchangeable they are: moving the source from the
+Both pairs act through the same mechanism: each multiplies the three channels. Within this three-channel linear model the numbers show how nearly
+interchangeable they are: moving the source from the
 solar spectrum to \SI{3400}{\kelvin} shifts the core's normalised RGB by
 \num{0.620}, which is comparable to the shift from tinting the glass at all.
 
@@ -310,8 +315,12 @@ geometry does not depend on the medium and every combination is only a reweighti
 of rays already traced. Across the 80 the hue spread is red 20, green 18, yellow
 15, blue 14, cyan 11 and neutral 2. The most saturated are cobalt glass with copper
 water under the cool source (chroma \num{0.987}) and amber glass with tea water
-under the warm one (\num{0.983}). The two neutral cases are the untinted pair under
-the equal-energy source, which is the control.
+under the warm one (\num{0.983}). The two neutral cases are clear glass with clear
+and faint water under the equal-energy source, which is the control. The
+per-metre coefficients used for Table~\ref{tab:colour} are, in R/G/B: glass
+clear $(0.10,0.08,0.07)$, cobalt $(300,30,8)$, amber $(12,60,300)$; water clear
+$(0.02,0.02,0.02)$, faint $(0.35,0.06,0.025)$, copper $(28,3,0.6)$, tea $(1.2,5,22)$; they are applied over
+the \SI{7}{\milli\meter} glass and \SI{90}{\milli\meter} water paths.
 
 \paragraph{A source that moves.}
 With the source rotating and the camera fixed (Figure~\ref{fig:colour}(d)), the experiment is different and needs a fixed frame. By default the camera follows the
@@ -331,8 +340,8 @@ that is a property of the refraction. Neither medium causes it.
 \caption{Colour of the caustic core: the brightest \SI{2}{\percent} of the
 achromatic trace, weighted by the source spectrum and the medium transmission.
 Values are normalised so the largest channel is 1. Source temperatures are Planck
-blackbodies; the media are the Beer--Lambert coefficients listed in the
-reproduction section. The sun is not a backdrop: at 3400\,K the same clear scene
+blackbodies (the equal-energy source is flat); the media are the Beer--Lambert
+coefficients listed in the text. The sun is not a backdrop: at 3400\,K the same clear scene
 gives a red caustic, at 10\,000\,K a blue one.}
 \label{tab:colour}
 \footnotesize
@@ -381,11 +390,12 @@ Figure~\ref{fig:redmedia} renders each case in turn.
 \centering
 \includegraphics[width=\textwidth]{figures/fig12_red_media.pdf}
 \caption{The tinted medium, one variable at a time. The same animation, camera,
-operational Airy width (\SI{0.123}{\milli\meter}, $18\times$ the physical
-scene scale $6.8\,\mu$m) and frame as Figure~\ref{fig:ripple}; only the medium differs.
-The coefficients are per-metre Beer--Lambert chosen so each medium transmits about
-\num{0.90}, \num{0.15}, \num{0.03} over its real path, roughly
-\SI{90}{\milli\meter} of water and \SI{3.5}{\milli\meter} of glass. They are experiment parameters. They are not measurements of specific materials. Exposure is deliberately not
+operational Airy width (\SI{0.123}{\milli\meter}, $18\times$ the heuristic
+reference width $6.8\,\mu$m) and frame as Figure~\ref{fig:ripple}; only the medium differs.
+The coefficients are per-metre Beer--Lambert experiment parameters, not measured materials:
+water $(1.17,21.0,38.9)$ over roughly \SI{90}{\milli\meter} transmits about
+$(0.900,0.151,0.030)$; glass $(30,344,721)$ over the \SI{3.5}{\milli\meter} wall
+transmits about $(0.900,0.300,0.080)$. Exposure is deliberately not
 re-solved per clip, so a tinted medium is genuinely darker; normalising each clip to
 its own brightness would remove the light loss the medium causes. Measured in the
 glass region, $R$ rises from \num{0.978} to \num{1.000} and $B$ falls from
@@ -408,7 +418,7 @@ measurement supports. We have not compared these tints against a photograph, for
 the reason given in Section~\ref{sec:limits-coherence}: at a $0.53^\circ$
 source the fringes this section is about are blurred away by the source's own
 angular size, so the sequence is measurable in a simulation and not in a
-photograph of this scene. The coefficients are the experiment's parameters, and the reproduction section names them.
+photograph of this scene. The coefficients are the experiment's parameters; they are stated above and in the caption of Figure~\ref{fig:redmedia}.
 
 \subsection{Temporal behaviour}
 \label{sec:results-flicker}
@@ -420,9 +430,10 @@ change inside the caustic region.
 
 \begin{table}[tbp]
 \centering
-\caption{Flicker, in 8-bit levels, inside and outside the caustic region. Both
-clips were denoised, which suppresses flicker in both and therefore understates
-the difference; it does not manufacture it.}
+\caption{Flicker, in 8-bit levels, inside and outside the caustic region on the
+static-camera ripple clip (the valid temporal test; the moving-camera clip is
+not a valid flicker comparison). Both clips were denoised, which suppresses
+flicker in both and therefore understates the difference; it does not manufacture it.}
 \label{tab:flicker}
 \small
 \begin{tabular}{@{}lrr@{}}
@@ -435,11 +446,14 @@ Control region & 0.608 & 0.240 \\
 \end{tabular}
 \end{table}
 
-Our caustic contributes essentially nothing to the frame-to-frame change:
-\num{7.9} times less than the path-traced clip. The control region moves more in
-our clip, which is the opposite of what a reader might expect and is explained
-by the denoiser behaving differently on the two; it is reported because leaving
-it out would make the caustic numbers look better than they are.
+On the static-camera ripple clip (the valid temporal test; the moving-camera
+clip is not a valid flicker comparison), our caustic contributes essentially
+nothing to the frame-to-frame change: about \num{8} times less than the
+path-traced clip (the rounded table entries 0.001 vs 0.010 differ by ten times;
+the unrounded ratio is 7.9). The control region moves more in our clip, which is
+the opposite of what a reader might expect and is explained by the denoiser
+behaving differently on the two; it is reported because leaving it out would
+make the caustic numbers look better than they are.
 
 \begin{figure}[tbp]
 \centering
@@ -467,8 +481,8 @@ the measured consequence.}
 \toprule
 Change & Measured consequence \\
 \midrule
-Equal-flux Gaussian profile instead of Airy profile &
-symmetric Gaussian leaks \SI{24.87}{\percent} of band flux into the unphysical shadow zone ($u < -1$), whereas Airy leaks only \SI{0.77}{\percent} (the profile's exponential tail); Gaussian fails to shift the intensity maximum to the lit side ($u = 0.0$ vs true peak $u = +1.018$) and eliminates diffractive fringe structure \\
+Equal-flux Gaussian profile instead of Airy profile (1-D signed-profile control) &
+symmetric Gaussian leaks \SI{24.87}{\percent} of band flux into the unphysical shadow zone ($u < -1$), whereas Airy leaks only \SI{0.77}{\percent}; Gaussian leaves the intensity maximum at $u = 0.0$ vs Airy peak $u = +1.018$ and has no diffractive fringe structure. This is a theoretical 1-D calculation; no renderer-pipeline Gaussian ablation was measured. \\
 \addlinespace
 Brightest-percentile detector instead of $|\detJ|$ &
 flagged set is fixed at the chosen percentage and stops tracking the fold; the
@@ -486,25 +500,22 @@ Single-channel injection instead of RGBA &
 chromatic separation silently discarded; the frame looks plausible and is
 achromatic \\
 \addlinespace
-No ceiling &
-field unbounded at the fold; the tail statistics of Table~\ref{tab:tail} no
-longer hold \\
+No ceiling (expected, not a separate pipeline run) &
+geometrically the raw splat is unbounded at the fold; the tail statistics of
+Table~\ref{tab:tail} are not expected to hold \\
 \bottomrule
 \end{tabular*}
 \end{table*}
 
-The Gaussian control in the first row illustrates the profile's theoretical properties.
-In the continuous 1D model across the fold curve, an equal-flux symmetric Gaussian produces
-a \SI{24.87}{\percent} leakage into the dark geometric shadow, blurring the caustic boundary.
-The continuous Airy profile leaks only \SI{0.77}{\percent} (the profile's exponential
-tail)
-and correctly displaces the peak into the illuminated region ($u = +1.0188$).
-Inside the discrete renderer pipeline, where $u \ge 0$ is evaluated via the distance transform
-and physical fringes ($d \approx 6.8\,\mu\text{m}$) are sub-pixel at standard rasters ($312.5\,\mu\text{m}$ at $1024^2$),
-a smooth Gaussian redistribution yields a comparable coarse-scale irradiance. This demonstrates
-that the renderer's primary numerical stability derives from band-local flux conservation and
-singularity bounding, while the Airy profile specifically supplies the
-$\lambda^{2/3}$ chromatic scaling and exact boundary matching.
+The Gaussian control in the first row is a theoretical, signed 1-D comparison
+(\texttt{tools/ablation\_profile\_control.py}): an equal-flux symmetric Gaussian
+leaks \SI{24.87}{\percent} into the dark geometric shadow whereas the continuous
+Airy profile leaks \SI{0.77}{\percent} and shifts the peak into the illuminated
+region ($u = +1.0188$). It does not run the renderer or measure coarse
+correlation or chromatic fringes. The shipped renderer evaluates only the
+unsigned distance $u \ge 0$ (the shadow branch is not represented), so in the
+current pipeline the profile acts symmetrically on the band; a renderer-level
+Gaussian ablation remains open.
 
 \begin{table}[tbp]
 \centering
@@ -533,7 +544,7 @@ $\kappa = 8.0$ & \SI{2.00}{\percent} & 7.549 & 0.0000 \\
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs physical $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$; varying the fringe scale across $4\times$ shifts it by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). The display ceiling is non-binding between $6\times$ and $8\times$ ($\text{RMSE} = 0.0000$): at those settings $1.35\kappa \ge 8.10\times$ exceeds the $7.55\times$ geometric peak. At $4\times$ the global cap $1.35\kappa = 5.40\times$ clips that geometric core, lowering the peak to $5.40\times$ and changing the field ($\text{RMSE} = 0.0344$); band flux itself remains unchanged. The exact non-binding crossing is $\kappa = 5.59161$; the smallest tested non-binding setting is $\kappa = 6$, so the base setting is safe.
+Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an operational visibility width ($w_{\text{base}} = \SI{0.02}{\meter}$, vs the heuristic reference $d \approx 6.8\,\mu\text{m}$). The estimator is sensitive: varying the detector percentile across $4\times$ shifts the field by $\text{RMSE} \approx 0.51$--$0.57$; varying the fringe scale across $4\times$ shifts it by $\text{RMSE} \approx 0.76$--$0.82$ (measured against our own baseline; no external ground truth is claimed). The display ceiling is non-binding between $6\times$ and $8\times$ ($\text{RMSE} = 0.0000$): at those settings $1.35\kappa \ge 8.10\times$ exceeds the $7.55\times$ geometric peak. At $4\times$ the global cap $1.35\kappa = 5.40\times$ clips that geometric core, lowering the peak to $5.40\times$ and changing the field ($\text{RMSE} = 0.0344$); band flux itself remains unchanged. The exact non-binding crossing is $\kappa = 5.59161$; the smallest tested non-binding setting is $\kappa = 6$, so the base setting is safe.
 
 \begin{figure*}[tp]
 \centering
@@ -542,7 +553,7 @@ Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an oper
 the supplementary clips. All three rows share one camera, verified identical by
 projecting known world points through both camera models to a disagreement of
 \num{0.0000}. Our row uses the operational fringe width of
-\SI{0.123}{\milli\meter}, which is $18\times$ the physical scene scale
+\SI{0.123}{\milli\meter}, which is $18\times$ the heuristic reference width
 $d\approx6.8\,\mu$m; the Cycles and SPPM rows are geometric references and have
 no Airy band width. The fringe \emph{count} in our row is therefore a display
 choice, not a physical prediction, and no physical fringe width is claimed. The
@@ -561,7 +572,7 @@ the field is $1.43\times$ the independent brute-force ground truth at $1024^2$ a
 $0.68\times$ at $4096^2$. By the area holding \SI{80}{\percent}, it is $0.84\times$ and $0.70\times$.
 The $1024^2$ excess is a saturated plateau at the display ceiling
 (Section~\ref{sec:limits-resolution}; \path{tools/breadth_study.py}, EVIDENCE~\S61, \S83).
-In the rendered raster, the apparent visual breadth of the caustic ridge spans approximately 2 pixels at both grids, which reflects the discrete raster filtering floor. The underlying physical band keeps a fixed physical corridor.
+In the rendered raster, the apparent visual breadth of the caustic ridge spans approximately 2 pixels at both grids, which reflects the discrete raster filtering floor. The underlying detector band is set by the fixed relative threshold and does not depend on grid resolution.
 
 \textbf{Phase.} All quality numbers are at one wave phase by default, so
 \texttt{ensemble\_study.py} repeats the measurement over eight phases of a full

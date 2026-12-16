@@ -39,7 +39,7 @@ These share no code with the estimator, which is the point.
 | `band_flux_test.py` | Flux ablation: post-clamp global rescale vs band-local. |
 | `tail_study.py` | Tail/boundedness statistics of the fold against a 6× tail threshold (band-local display bound 1.35×). |
 | `parity_cpp_vs_py.py`, `parity_cpp.py` | C++/Python port agreement, and parallel-vs-serial agreement. |
-| `fringe_scale.py` | Physical fringe width at the fold versus the width the renderer draws. |
+| `fringe_scale.py` | Heuristic fringe reference width at the fold versus the width the renderer draws (EVIDENCE 86.1). |
 | `dispersion_scale.py` | How wide the Airy band must be before dispersion is visible at all. |
 | `physical_predictions.py` | Prints the falsifiable predictions from a bake, in camera-independent units. |
 | `verify_against_photo.py` | Measures those same quantities from a photograph. **Appendix only** — see `docs/PHYSICAL_TEST.md`. |
@@ -74,8 +74,8 @@ These share no code with the estimator, which is the point.
 | Tool | Purpose |
 |---|---|
 | `production_renders.py` | The deliverable stills and clips (`--combined-only`, `--cycles-clips`). |
-| `ripple_gifs.py` | The three ripple GIFs, one camera; our row uses the operational 0.123 mm Airy width (18× physical), the Cycles/SPPM rows are geometric references (`--validate` for frame 0 only, `--encode-only`). |
-| `make_no_exaggeration_figure.py` | Canonical physical fringe width (6.8 µm) vs the ~220× exaggeration, side by side, for the README. |
+| `ripple_gifs.py` | The three ripple GIFs, one camera; our row uses the operational 0.123 mm Airy width (18× heuristic reference), the Cycles/SPPM rows are geometric references (`--validate` for frame 0 only, `--encode-only`). |
+| `make_no_exaggeration_figure.py` | Heuristic reference width (6.8 µm) vs the ~220× exaggeration, side by side, for the README. |
 | `make_paper_figures_pdf.py` | The paper's figures as vector PDF (incl. Fig. 1 as a to-scale technical drawing) with alpha flattened. |
 | `build_paper_pdf.py` | Compile the CGF paper with tectonic or pdflatex and report the page count. |
 | `build_paper_ieee.py` | Compile the IEEEtran edition and fail on engine errors or overfull boxes. |
@@ -83,7 +83,7 @@ These share no code with the estimator, which is the point.
 | `check_paper.py` | Dangling \ref targets, uncited bibliography entries, missing citations. |
 | `scan_ai_tells.py` | AI-writing tells in the manuscript (strips LaTeX comments first; the naive version over-counted em dashes 20x). |
 | `verify_refs.py`, `verify_refs2.py` | Every citation checked against the Crossref API; caught three wrong references. |
-| `airy_honesty_sweep.py` | What narrowing the Airy band to the operational clip width (0.123 mm, 18× the physical 6.8 µm) costs (fringe colour vs aliasing). |
+| `airy_honesty_sweep.py` | What narrowing the Airy band to the operational clip width (0.123 mm, 18× the heuristic reference 6.8 µm) costs (fringe colour vs aliasing). |
 | `colour_study.py` | Caustic + fringe colour over the full 4x5x4 factorial, from the traced ray map (3 traces serve all 80 combinations). |
 | `colour_experiments.py` | The rendered visual proof: medium grid, fixed-camera sun orbit (needs `--cam-fixed`), source sweep as a palindrome. `--mode verify` proves the az/el flags reproduce the default bit-exactly. |
 | `make_colour_figure.py` | Figure 11: mechanism, band colour, the full factorial, and the rotating-source strip. |
@@ -222,9 +222,9 @@ original hardcoded direction `(-0.45, -0.78, 0.44)` bit-identically.
 
 ## Exaggeration must be labelled
 
-The renderer's default Airy scale is 0.0015 m; the canonical physical Airy scale for this geometry
-at 550 nm is $\approx 6.8\,\mu\text{m}$ (from Eq. 14), so the visual default draws fringes **$\approx 220\times$ wider than physical**.
-That is deliberate (the physical fringe is deeply sub-pixel at standard rasters and would not be
+The renderer's default Airy scale is 0.0015 m; the heuristic reference width for this geometry
+at 550 nm is $\approx 6.8\,\mu\text{m}$ (from Eq. 14), so the visual default draws fringes **$\approx 220\times$ wider than the heuristic reference**.
+That is deliberate (the heuristic reference fringe is deeply sub-pixel at standard rasters and would not be
 visible) but it must be STATED wherever it is shown, or a reader measures a fringe and
 assumes physical reality.
 
@@ -232,7 +232,7 @@ assumes physical reality.
 go stale. Panels (c) and (d) of Figure 11 state it in their titles and caption ($\approx 220\times$);
 panels (a) and (b) are computed from the canonical wave integral at micro-scale, and the caption
 supplies the micro-scale explanation. The shipped ripple clips use 0.123 mm, which is **18×** the
-physical scene scale 6.8 µm — an
+heuristic reference width 6.8 µm — an
 earlier operational width, still sub-pixel at the delivered raster, and labelled as such rather than
 called physical.
 
@@ -266,3 +266,5 @@ The dragon rig is separate from the tumbler measurements and appears in
 | `compare_sphere.py`, `compare_sphere_ceiling.py` | Sphere scoring: fixed thresholds (EVIDENCE 55), and against the exact tracer's own noise ceiling (EVIDENCE 56). |
 | `time_sun_modes.py`, `time_interfaces.py` | Operator timing behind the sun-model and bounce-depth defaults (EVIDENCE 57, 59). |
 | `run_audit.py` | Fresh audit. C11 requires a multi-bounce referee verdict; C12 checks both refraction routines against closed-form Snell. |
+
+`quality_bootstrap.py` reports 95% tile-bootstrap intervals for the three-way quality table (reuses `spmm_vs_groundtruth.py` preprocessing).

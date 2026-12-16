@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23377366.svg)](https://doi.org/10.5281/zenodo.23377366)
-[![Paper](https://img.shields.io/badge/paper-PDF%20(29%20pages)-B31B1B.svg)](docs/paper/main.pdf)
+[![Paper](https://img.shields.io/badge/paper-PDF%20(30%20pages)-B31B1B.svg)](docs/paper/main.pdf)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0004--2672--3503-A6CE39.svg)](https://orcid.org/0009-0004-2672-3503)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--0549--4727-A6CE39.svg)](https://orcid.org/0000-0003-0549-4727)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](#quickstart)
@@ -31,9 +31,9 @@ geometry rather than of the discretisation, and applies the wave-optical correct
 only inside a narrowly detected band — where it is cheap, physically motivated, and
 keeps the band's own energy.
 
-- 📄 **[Read the paper (CGF edition)](docs/paper/main.pdf)** — 29 pages, official Eurographics /
+- 📄 **[Read the paper (CGF edition)](docs/paper/main.pdf)** — 30 pages, official Eurographics /
   *Computer Graphics Forum* class (`egpubl.cls`). Section 11 is the full reproduction list.
-- 📄 **[IEEEtran edition](docs/paper-ieee/main.pdf)** — 30 pages, two-column, numbered citations, same body and claims.
+- 📄 **[IEEEtran edition](docs/paper-ieee/main.pdf)** — 31 pages, two-column, numbered citations, same body and claims.
 - 🔬 **[Every number, traced](docs/EVIDENCE.md)** — the measurement log, including the
   results that went against us.
 - ⚔️ **[Our own attack on our claims](docs/CRITIQUE.md)** — the adversarial audit, and
@@ -62,17 +62,17 @@ explicit rays that neither method produced — with an identical metric:
 
 | correlation vs. independent trace | ours | PBRT-v4 SPPM | Cycles |
 |---|---|---|---|
-| 40 mm tiles | **0.912** | 0.853 | 0.823 |
-| 5 mm tiles | 0.719 | 0.726 | 0.404 |
+| 40 mm tiles | **0.912** | 0.853 | 0.842 |
+| 5 mm tiles | 0.719 | 0.726 | 0.480 |
 | coverage of the ground-truth caustic core (top-1% masks; ours 1.62% area after ties; 1400² breadth trace, 956204 hits; Cycles via `breadth_study.py --cycles`) | **71.5 %** | — | 33.9 % |
 
-Differences below 0.01 are unresolved ties; the 5 mm gap is 0.0062 unrounded (0.006 rounded; 0.007 when the three-decimal entries are differenced).
+Differences below 0.01 are unresolved ties; the 5 mm gap is 0.0062 unrounded (0.006 rounded; 0.007 when the three-decimal entries are differenced). Tile-bootstrap 95% intervals (4000 tile resamples, `tools/quality_bootstrap.py`) overlap between ours and SPPM at 40 and 20 mm (EVIDENCE 86.6).
 
 Production cost for **one fixed geometry family** — not a general speed-up claim:
 
 | workload | ours | Cycles | PBRT-v4 SPPM |
 |---|---|---|---|
-| produce a caustic, 512² | **36.22 ms** (8 threads) | — | 34 s |
+| produce a caustic, 512² | **36.22 ms** (8 threads) | — | 46 s |
 | production still, 1600×1000 @ 2048 spp | 34.1 s | 36.1 s | — |
 | orbit clip, 1280×720, 120 frames | **773.3 s** | 1043.2 s | — |
 | ripple clip, 960×540, 72 frames | 481.9 s | **453.0 s** | — |
@@ -117,7 +117,7 @@ Python side: `numpy` for the analysis tools, plus `scipy` for
 1. **Geometric backbone.** Refract the surface by Snell's law and splat to the receiver,
    with the ray map `H(x)` and its Jacobian `det J`. Efficient wherever the map is
    smooth, divergent where it folds.
-2. **Fold locus.** Detect `det J = 0` via a physical scale threshold `|det J| <= \epsilon(\lambda, w) \propto \lambda^{2/3}` (calibrated to the 2nd percentile for this reference benchmark) rather than an ungrounded raw intensity quantile.
+2. **Fold locus.** Detect `det J = 0` by thresholding the receiver-binned minimum Jacobian against `0.10 * median(|det J|)` per channel (the shipped benchmark; the synthetic sensitivity study uses the 2nd percentile, calibrated to `\epsilon_0 = 0.0592`) rather than an ungrounded raw intensity quantile.
 3. **Band-local Airy replacement.** Inside the band, redistribute the band's *own*
    energy by `|Ai(-s/w)|²` with per-channel width `w ∝ λ^(2/3)`, so fringes stay finite
    and chromatic ordering follows from the profile and the measured index laws rather
@@ -152,24 +152,24 @@ That covers geometric transport only, simulation against simulation, on one mesh
 
 The shipped stills bake the fold band at `airy_scale = 1.5 mm` so the fringes
 would be visible on screen. That value is exaggerated ($\approx 220\times$) relative to the
-physical fringe width derived from Eq. 14 for this geometry ($d \approx 6.8\,\mu\text{m}$, first zero at $15.8\,\mu\text{m}$).
-At physical scale on a 1024² raster, fringes are deeply sub-pixel and average into a smooth bright ridge,
+heuristic reference width from Eq. 14 for this geometry (not a derived physical fringe prediction; EVIDENCE 86.1) ($d \approx 6.8\,\mu\text{m}$, first zero at $15.8\,\mu\text{m}$).
+At the heuristic reference scale on a 1024² raster, fringes are deeply sub-pixel and average into a smooth bright ridge,
 so the visible fringes are an operational choice for raster demonstration rather than solar reality.
 
 <p align="center">
   <img src="docs/media/no_exaggeration.png" width="880"
-       alt="Physical fringe width, the same band stretched for visibility, and the difference between them">
+       alt="Heuristic reference width, the same band stretched for visibility, and the difference between them">
 </p>
 
-Left: the physical scale ($d \approx 6.8\,\mu\text{m}$), which is the scale law, not the width used by the shipped stills.
-Middle: the band expanded for visibility (`1.5 mm`, $\approx220\times$ physical), which is what the stills show; the ripple clips use `0.123 mm` ($18\times$).
+Left: the heuristic reference scale ($d \approx 6.8\,\mu\text{m}$), which is the scale law, not the width used by the shipped stills.
+Middle: the band expanded for visibility (`1.5 mm`, $\approx220\times$ the heuristic reference), which is what the stills show; the ripple clips use `0.123 mm` ($18\times$).
 Right: the difference.
 
 Worth noticing from the difference panel: exaggeration changes the *fringe structure*
 inside the band, not the position or the extent of the caustic — the bright region keeps
 the same footprint in both. So an exaggerated render is not "wrong about where the light
-goes", it is wrong about the texture inside the fold; at the physical width that texture
-is below the resolution of the bake anyway (the physical 5w band is ≈0.1 px at 1024²;
+goes", it is wrong about the texture inside the fold; at the heuristic reference width that texture
+is below the resolution of the bake anyway (the heuristic-reference 5w band is ≈0.1 px at 1024²;
 even the 5w band of the 0.123 mm clip is ≈2 px, since `w_c` itself is 0.39 px). That is the
 same conclusion the paper reaches from the coherence argument: the fringes are the visible
 signature of the correction, not its justification.
@@ -238,7 +238,7 @@ which is the opposite of what is happening. `--cam-fixed` locks the frame.
 ### Red medium, one variable at a time
 
 The same ripple animation as `ripple_ours.gif` — same camera, same operational Airy
-width (0.123 mm, 18× the canonical 6.8 µm),
+width (0.123 mm, 18× the heuristic reference 6.8 µm),
 same studio rig, same 72 frames — with only the medium changed:
 
 <p align="center">
@@ -367,10 +367,10 @@ working directory.
 
 ## Scope & Limitations
 
-One scene, one machine, no laboratory ground truth — this is a **computational
-evaluation** and physical-apparatus validation is deliberately out of scope. The physical
+One scene, one machine, no laboratory ground truth - this is a **computational
+evaluation** and physical-apparatus validation is deliberately out of scope. The shipped field is a **display redistribution, not radiometric**: it integrates to mean 0.271/0.274/0.276 (R/G/B) against the normalised geometric stage, i.e. about 73% of the geometric energy is removed by the Airy replacement, ceiling and display normalisation (EVIDENCE 14.5b, 86.3). The physical
 claim is one of *form* (finite fringes, chromatic ordering, no `1/√·` divergence), not
-absolute fringe width: for a glass this size the canonical fringes are 6.8 µm wide
+absolute fringe width: for a glass this size the heuristic reference fringes are 6.8 µm wide
 (0.0068 mm) and a 0.53° sun blurs them away entirely, so a photograph would not show
 them however they are rendered. The efficiency claim is amortised against **one fixed
 geometry family**; change the optic and the solver needs new work.
@@ -389,7 +389,7 @@ Further limits are itemised in **Section 8** of the paper. Two are worth stating
   available and computationally is not, at least not this way — see
   `tools/pearcey_cusp.py`.
 - **The coherent limit is not the sun.** The source subtends 0.53°, a geometric blur of
-  ~925 µm at the receiver, against a canonical physical fringe spacing of 6.8 µm — about
+  ~925 µm at the receiver, against a heuristic reference width of 6.8 µm — about
   136× smaller. A photograph of this scene under the sun would not show the fringe
   structure this paper computes, and the figures should not be read as a prediction of
   one.

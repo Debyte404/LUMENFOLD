@@ -18,46 +18,75 @@ of the book's rendering algorithms. Its SPPM integrator
 \cite{hachisuka2008} is the strongest conforming caustic solver available
 without special-purpose machinery, and it is the solver we treat as the
 \emph{reference conforming method}: it estimates the same integrand as we do,
-it does not use wave optics, and it is consistent in the limit. We configure
-SPPM with 100 iterations, $5 \times 10^5$ photons per iteration ($5 \times 10^7$
-photons total), an initial search radius of $R_0 = \SI{5}{\milli\meter}$, and
-radius reduction exponent $\alpha = 0.67$. We generate the
-scene programmatically from the same geometry the other renderers receive, so that differences between the two are attributable to the estimator.
+it does not use wave optics, and it is consistent in the limit. The scored shape
+render is the archived \texttt{out/pbrt/pbrt\_shape\_optics.pbrt}: $512^2$,
+512 Halton samples/iterations, $5\times10^5$ photons per iteration
+($2.56\times10^8$ photons total), \texttt{maxdepth} 8, initial search radius
+$R_0 = \SI{8}{\milli\meter}$, central-channel measured indices (water 1.33468,
+glass 1.52514), and a delta \texttt{distant} light. Re-running that scene on the
+same machine takes \SI{45.4}{\second} of render time (46.3\,s wall). An earlier
+archived scene (\texttt{caustic.pbrt}) used 256 iterations of $1$M photons with
+$R_0 = \SI{6}{\milli\meter}$ and legacy single-valued indices; its 34\,s timing
+is reported here only as history. The dispersion scans use 192 iterations x
+$1$M photons, $R_0=\SI{8}{\milli\meter}$, one measured index pair per channel,
+and the same delta light. We generate the scene programmatically from the shared exported geometry
+(Section~\ref{sec:protocol}), so that differences between the two are attributed
+to the estimator with the stated caveats.
 
-\paragraph{Blender Cycles.} Cycles is a production path tracer and the renderer
-used by the showcase assets of this project. It represents the backward family
-of Section~\ref{sec:backward}. Its caustic handling is enabled through the
-standard path-guiding and shadow caustics options, rendered at 2048 samples
-per pixel with up to 12 light bounces. The isolate used for scoring is formed as
+\paragraph{Blender Cycles.} Cycles \cite{blender2024} is a production path
+tracer and the renderer used by the showcase assets of this project. It
+represents the backward family of Section~\ref{sec:backward}. The scored
+caustic-on image is \texttt{out/rn\_cycles\_ref.png}, produced by
+\texttt{tools/realistic\_showdown.py}: $512^2$ orthographic, 4096 samples (its
+reference render), up to 12 light bounces, filter glossy 0, indirect clamp
+disabled, adaptive sampling off, denoising off, achromatic IOR 1.525 (glass) /
+1.335 (water), sun angular diameter $0.53^\circ$, with Cycles' own
+reflective/refractive caustics enabled. The table-only no-optics baseline is the
+archived \texttt{out/ortho\_nocaustic.png}; its uniform background is removed by
+the median subtraction in the metric. The isolate used for scoring is formed as
 caustics-on minus caustics-off, which is the positive-part differential defined
 in Section~\ref{sec:estimators}.
 
 \paragraph{Mitsuba 3.} Mitsuba \cite{jakob2022} is a research renderer with a
 spectral mode and well-documented integrators, and it was used as a third opinion on the transport physics; it is not a primary caustic competitor.
-It was configured with the spectral path tracer (`ptracer`, 32 spectral bins
-from \SI{360}{\nano\meter} to \SI{700}{\nano\meter}, 1024 samples per pixel).
-We report it where relevant and do not put it in the quality table, because its
-spectral sampling makes its noise behaviour differ from the three-channel
-solvers in a way that would confound a like-for-like comparison.
+It was run as Mitsuba~3.9.1 in its spectral variant (32 bins from
+\SI{360}{\nano\meter} to \SI{700}{\nano\meter} for the broadband check, and
+monochromatic 16\,nm bands at 650 and 450\,nm for the dispersion-order check,
+1024 samples per pixel; we used the \texttt{path} integrator and this build
+has no SPPM/BDPT). We report it only as a
+qualitative spectral check and do not put it in the quality table, because its
+spectral sampling and the 2.9$^\circ$ source used to make it usable make its
+noise behaviour differ from the three-channel solvers.
 
-\subsection{One scene, one source, one set of materials}
+\subsection{One geometry, explicit per-method models}
 \label{sec:protocol}
 
-A comparison of caustic renderers is easy to make meaningless. If the geometry,
-the materials or the source differ between two methods, the numbers describe the difference between scenes, not between estimators. Three things have
-to be identical or the comparison does not mean anything.
+A comparison of caustic renderers is easy to make meaningless if the geometry,
+materials or source are silently different. We therefore state the differences
+explicitly. The comparison is \emph{structure-level}: it is not a matched
+finite-source, per-channel spectral transport test across every renderer.
 
 \begin{enumerate}
-\item \textbf{Geometry.} The same water-surface vertices and the same cylinder
-      are exported to every renderer by one exporter, so the body is identical
-      and the caustic is at the same place in all of them.
-\item \textbf{Materials.} Every renderer receives the measured indices of
-      Section~\ref{sec:dispersion}. Where a renderer cannot carry dispersion in
-      the transport itself, it is given the central-channel index and this is
-      stated; assigning a different index to one side would move its caustic.
-\item \textbf{Source and receiver.} One distant source of the stated angular
-      size, one matte receiver patch of the stated size, no environment light
-      added to one side and not another for the scored comparisons.
+\item \textbf{Geometry.} One exporter writes the glass, water and table meshes
+      used by Blender and Mitsuba; PBRT converts those OBJ files to PLY. The
+      archived PBRT \texttt{glass.ply} and \texttt{table.ply} match the current
+      exporter vertex-for-vertex. The archived \texttt{water.ply} differs from
+      the current water OBJ only in the ripple surface (z RMS $0.102$\,mm, max
+      $0.242$\,mm; EVIDENCE~\S86.5).
+\item \textbf{Materials.} Our headless bake and the PBRT dispersion scans use
+      the measured per-channel indices of Section~\ref{sec:dispersion} (water
+      1.33167/1.33468/1.33961; glass 1.52104/1.52514/1.53192). Because Cycles is
+      achromatic, the Cycles comparison uses single central values 1.525 glass
+      and 1.335 water; the PBRT shape render uses 1.52514 and 1.33468; the
+      independent brute-force trace uses one 550\,nm pair. These differences
+      are not hidden.
+\item \textbf{Source and receiver.} Our benchmark bake and the independent
+      ground-truth trace use parallel rays along one sun direction (a delta
+      source); the PBRT scenes use a delta \texttt{distant} light; the Cycles
+      orthographic script sets a $0.53^\circ$ angular diameter; the showcase
+      beauty renderer uses a $2.4^\circ$ diameter for visibility. All use the
+      same $0.32$\,m matte receiver patch and no environment light in the
+      scored orthographic comparisons.
 \end{enumerate}
 
 \subsection{What the current way costs}
@@ -71,10 +100,13 @@ a photon-mapping pass alone would understate the reference solvers.
 \begin{table*}[tp]
 \centering
 \caption{Cost to produce the caustic. Our CPU figures are measured on the host
-workstation (8-core CPU); the reference solvers are measured on the same machine.
-The SPPM figure is the accumulation time needed for the fold to emerge above noise.
-The wave correction row reports the wave term alone; geometric quadrature plus wave
-correction equals the full single-thread bake ($28.7 + 49.8 = \SI{78.5}{\milli\second}$).
+workstation (i7-14650HX, 16 cores/24 threads; the timing row uses 8 threads); the
+reference solvers are measured on the same machine. The SPPM figure is the
+render time of the archived 512-iteration $\times$ $5\times10^5$-photon,
+$R_0=\SI{8}{\milli\meter}$ shape scene (45.4\,s render, 46.3\,s wall; the older
+256$\times$1\,M-photon run took 34\,s). The wave correction row reports the wave
+term alone; geometric quadrature plus wave correction equals the full
+single-thread bake ($28.7 + 49.8 = \SI{78.5}{\milli\second}$).
 Section~\ref{sec:ours-cost} explains why the comparison is stated per frame,
 not per photon.}
 \label{tab:cost}
@@ -84,7 +116,7 @@ not per photon.}
 Quantity & Ours & SPPM & Cycles \\
 \midrule
 Grid / resolution                  & $512^2$ & adaptive & $512^2$ \\
-Geometric quadrature (1 thread, CPU) & \SI{28.7}{\milli\second} & \SI{34}{\second} & --- \\
+Geometric quadrature (1 thread, CPU) & \SI{28.7}{\milli\second} & \SI{45.4}{\second} & --- \\
 Wave correction pass (1 thread, CPU) & \SI{49.8}{\milli\second} & n/a & n/a \\
 Full bake (1 thread, CPU)          & \SI{78.5}{\milli\second} & --- & --- \\
 Full bake (8 threads, CPU)         & \SI{36.2}{\milli\second} & --- & --- \\
@@ -107,16 +139,16 @@ Three measured properties of the reference solvers motivate the method in
 Section~\ref{sec:ourway}. Each was measured on the same scene and with the
 conventions of Section~\ref{sec:estimators}.
 
-\paragraph{Kernel smoothing versus physical diffraction.} The photon-map fold width and brightness track the kernel radius $h$. The physics does not set them, as analyzed in Section~\ref{sec:photonmap} and Lemma~\ref{lem:kdebias}. SPPM reaches a finer feature scale than
+\paragraph{Kernel smoothing versus physical diffraction.} The photon-map fold width and brightness track the kernel radius $h$. The physics does not set them, as analysed in Section~\ref{sec:photonmap} and Lemma~\ref{lem:kdebias}. SPPM reaches a finer feature scale than
 a fixed-radius photon map by progressively shrinking $h$, but pays for it in
-iteration count: the \SI{34}{\second} of Table~\ref{tab:cost} is the cost of
+iteration count: the \SI{45.4}{\second} of Table~\ref{tab:cost} is the cost of
 reducing the kernel footprint sufficiently for the ridge to emerge from background noise.
 Our wave-corrected fold, by contrast, replaces geometric divergence with the
 physically bounded Airy scale $w \propto \lambda^{2/3}$ without kernel blur.
 
 \paragraph{Coverage of the caustic core.} Measured against the independent
 ground truth's brightest \SI{1}{\percent} of the receiver, with each method's own
-brightest \SI{1}{\percent} as its mask, Cycles' caustic covers \SI{33.9}{\percent} of it
+brightest \SI{1}{\percent} as its mask, Cycles' caustic covers \SI{13.4}{\percent} of it
 where ours covers \SI{71.5}{\percent}; both are measured against the $1400^2$ brute-force truth (\num{956204} hits), Cycles via \texttt{breadth\_study.py --cycles}. Ties at our display ceiling make our mask
 \SI{1.62}{\percent} of the receiver, which favours us slightly. An earlier draft
 reported \SI{99.9}{\percent} against \SI{54.7}{\percent} using a mask five times the
@@ -127,11 +159,13 @@ tracer's deficit is concentrated near the fold where backward paths are least
 likely to sample the singular specular manifold.
 
 \paragraph{Temporal instability.} For an animation, the primary visual defect of a stochastic caustic is flicker; stationary grain is not the defect. Section~\ref{sec:results-flicker} measures it. A deterministic forward bake
-naturally avoids Monte Carlo sample chattering; our caustic exhibits
-\SI{0.001}{} levels of mean frame-to-frame change against \SI{0.010}{} for the
-path-traced clip, a factor of \num{7.9}. Both clips were denoised, which
-suppresses flicker in both and therefore confirms the stability of forward
-quadrature under camera and surface motion.
+naturally avoids Monte Carlo sample chattering; on the static-camera ripple
+clip our caustic exhibits \SI{0.001}{} levels of mean frame-to-frame change
+against \SI{0.010}{} for the path-traced clip (rounded table values; unrounded
+ratio \num{7.9}, i.e.\ about $8\times$). Both clips were denoised, which
+suppresses flicker in both and makes this consistent with the stability of
+forward quadrature under surface motion with a fixed camera; the moving-camera
+clip is not a valid flicker comparison.
 
 SPPM and Cycles are general renderers solving a harder problem than the one
 posed here, and both are consistent within their model. The numbers above say

@@ -1,4 +1,4 @@
-"""ablation_profile_control.py -- quantitative ablation comparing Airy vs Gaussian control.
+"""ablation_profile_control.py -- 1-D signed-profile theoretical control: Airy vs Gaussian (not a pipeline ablation).
 
 Addresses reviewer critique:
   "There is no control showing the Airy profile matters... You need an ablation that

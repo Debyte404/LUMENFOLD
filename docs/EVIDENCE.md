@@ -30,7 +30,10 @@ are sub-millimetre); it is the identical parameter in every path compared.
 This file is a chronological log, 2,400+ lines long, and most of it is the record
 of how particular numbers were corrected. If you need the current position, read
 this table and then the section named in the last column. The paper's abstract
-and `docs/CRITIQUE.md` are the other two authoritative summaries.
+and `docs/CRITIQUE.md` are the other two authoritative summaries. **Current
+correction note (2026-12-16):** see §86–§87; the 6.77/6.8 um value is a
+heuristic reference width, not a derived physical fringe prediction, and the
+Cycles quality/coverage row in §83 is superseded by §87.
 
 ### 0.1 What is supported by an independent instrument
 
@@ -5948,3 +5951,233 @@ Corpus after the second pass: 17606 words, 807 sentences, mean 21.82 (SD 11.53),
 `python tools/check_dual_format.py`: DUAL-FORMAT OK.
 `python audit/run_audit.py`: ACCEPT 14/14 (C13 45/34; report
 `out/audit/report_20261213T191123Z.md`, gitignored).
+
+## 86. Peer-review correction pass: alignment of claims with code and records (2026-12-16)
+--------------------------------------------------------------------------------
+
+This section records corrections made after an adversarial peer review of the
+IEEE edition (`out/review/peer_review_ieee.md`). Earlier sections are left as
+written; where they disagree with this section, this section is the current
+record and the paper follows it.
+
+### 86.1 Fringe scale: 6.77 um is a heuristic reference, not a derived physical width
+
+`tools/fringe_scale.py` now tests the full 2-D ray map. On the old fixed-height
+slice `z0 = 0.045 m`, the minimum-speed point is `phi = 207.70 deg`, and the
+Jacobian determinant of the 2-D `(phi, z0) -> (x, y)` map there is
+
+    2-D Jacobian determinant at (207.70 deg, z0 = 0.045 m): det J = -0.06545
+
+It is nonzero: the old point is not a fold of the 2-D map. The old fit also has
+a nonzero linear term (`+3.1146e-02 m/rad`) and a cubic projection
+(`c3 = +8.1154e-02 m/rad^3`), and the same tool's transverse diagnostic gives
+`3.91 um`, not `6.77 um`. The true fold set is the zero curve of `det J(phi,z0)`;
+its local strength varies along the curve and degenerates at cusp points, so no
+single scalar `c = 0.08115 m` is derived by that fit. We therefore withdraw the
+claim that `d = 6.77 um` (and the first-zero 15.84 um, 46x pixel, 136x solar,
+220x shipped and 18x ripple ratios) is a predicted physical fringe scale. The
+number is retained only as an *order-of-magnitude heuristic reference width* for
+display-exaggeration labels, computed from the old projection. The rigorous
+boundedness result (the Airy profile is finite) is unaffected. Lean still checks
+the arithmetic of Eq. 14 conditional on the input `c = 0.08115 m`; it is not a
+check of the geometric identification.
+
+### 86.2 Shipped detector matches the benchmark code, not the 0.0592 calibration
+
+`src/app/showcase_main.cpp` (lines 1045--1053) computes, per channel, the
+receiver-binned minimum wall Jacobian `jac` and then
+
+    std::sort(js.begin(), js.end());
+    double thr = 0.10 * js[js.size() / 2];
+    fold[i] = jac[i] < thr;
+
+The shipped 1024^2 benchmark therefore uses a relative threshold equal to 10% of
+the per-channel median of the receiver-binned Jacobian, with a per-channel ray
+map, Jacobian, fold mask and Euclidean distance transform. The value
+`epsilon = 0.0592` (2nd percentile) belongs only to the synthetic fold-test
+sensitivity study (`tools/parameter_sensitivity_study.py`), not to the headline
+fields. The paper now describes the implemented detector and reports 0.0592 only
+as the synthetic calibration.
+
+### 86.3 Abstract claims corrected
+
+* "quadratic grid scaling": the measured RMSE against the 2048^2 wave reference
+  is 0.13738 (256^2), 0.10455 (512^2), 0.03914 (1024^2), i.e. rounded
+  0.137/0.105/0.039 (§1, §4). Doubling ratios are 1.31x and 2.67x, not 4x; the
+  abstract now reports the consistency values and states this is not external
+  accuracy or quadratic convergence.
+* Equal-flux Gaussian control: `tools/ablation_profile_control.py` computes a
+  1-D signed-profile integral only (symmetric Gaussian vs Airy; shadow leakage
+  24.87% vs 0.77%; peak shift 0.0 vs +1.018). It does not run the renderer or
+  measure coarse correlation/chromatic fringes, and the shipped renderer uses
+  the unsigned distance `u >= 0` (shadow branch absent). The paper now labels
+  this a 1-D signed-profile control and removes the unmeasured pipeline claim.
+* Field energy: as recorded in §14.5b, the shipped baked field integrates to
+  mean 0.271/0.274/0.276 (R/G/B) against the geometrical stage's normalised 1.0:
+  ~73% of geometric energy is removed by the Airy replacement, ceiling and
+  normalisation. The field is a display redistribution, not a radiometric
+  quantity. The paper now states this in the energy audit, limitations and
+  abstract instead of saying the display ceiling is the one place field energy
+  is removed.
+
+### 86.4 Reference-solver configurations actually archived
+
+Archived `out/pbrt/pbrt_shape_optics.pbrt` (the scene next to the scored shape
+EXR) has: 512^2, Halton `pixelsamples [512]`, `maxdepth [8]`,
+`photonsperiteration [500000]` (2.56e8 total photons), `radius [0.008]`,
+central-channel measured `eta` 1.52514 (glass) and 1.33468 (water), and a
+`LightSource "distant"` (delta directional) light. Re-running that archived scene
+on this machine with `pbrt --nthreads 20` took 46.28 s wall (pbrt render report
+45.4 s) to `out/review/pbrt_shape_timed.exr` (temp copy; archive untouched). The
+34 s figure in §19.1 belongs to the older `caustic.pbrt` scene (256 iterations x
+1e6 photons, radius 0.006, legacy eta 1.52/1.333) and is superseded for the
+paper's quality row. No archived file sets `alpha = 0.67`; that sentence is
+removed. Dispersion scans in §20.2 use 192 iterations x 1e6 photons, radius
+0.008, one measured index pair per channel.
+
+The per-method protocol has real differences and is now disclosed: our bake uses
+per-channel measured indices and parallel rays (the showcase beauty renderer
+uses a 1.2 deg-radius sun disk); PBRT shape uses central-channel measured
+indices and a delta source; the PBRT dispersion scans use per-channel measured
+indices and a delta source; Cycles `tools/blender_scene.py` uses achromatic
+1.525 glass / 1.335 water; the scored caustic-on image is corrected in §87 to
+`out/rn_cycles_ref.png` (512^2, 4096 spp, 0.53 deg sun, `blur_glossy=0`,
+`max_bounces=12`, `sample_clamp_indirect=0`, adaptive sampling off, denoise off);
+the independent brute-force trace uses a single 550 nm index and parallel rays. The evaluation is therefore
+a structure-level comparison, not a matched finite-source/spectral transport
+test across every method.
+
+### 86.5 Geometry and edge-radius claim corrected
+
+`out/pbrt/glass.ply` and `table.ply` match the current exporter
+(`out/mitsuba/*.obj`) vertex-for-vertex; the archived `water.ply` differs from
+the current `water.obj` only in the ripple surface (z RMS 0.102 mm, max 0.242
+mm). The sentence in §20.3 saying the scenes "differ in water level and glass
+height" is retired by this correction: those parameters match. The 107 vs 56 mm
+edge-radius gap is not explained by those levels. No record or tool produces
+the brute-force `104/102/99 mm` edge radii quoted in an earlier draft; that
+claim is withdrawn unless reproduced. The 1 mm-annulus, 2%-of-channel-max edge
+estimator itself is unchanged for the solver/SPPM comparison recorded in §20.3
+and §83.
+
+### 86.6 Statistical interval for the quality table
+
+`tools/quality_bootstrap.py` (new) resamples the tile pairs of the same
+preprocessing as `tools/spmm_vs_groundtruth.py` 4000 times with replacement and
+reports a 95% percentile tile-bootstrap interval (seed 20261216):
+
+    tile    method   r      95% tile-bootstrap CI
+    40 mm   ours     0.912  [0.693, 0.982]
+    40 mm   SPPM     0.853  [0.562, 0.985]
+    40 mm   Cycles   0.823  [0.463, 0.937]
+    20 mm   ours     0.866  [0.720, 0.939]
+    20 mm   SPPM     0.814  [0.640, 0.919]
+    20 mm   Cycles   0.607  [0.384, 0.779]
+    10 mm   ours     0.793  [0.710, 0.856]
+    10 mm   SPPM     0.796  [0.697, 0.873]
+    10 mm   Cycles   0.481  [0.336, 0.606]
+     5 mm   ours     0.719  [0.675, 0.764]
+     5 mm   SPPM     0.726  [0.655, 0.788]
+     5 mm   Cycles   0.404  [0.335, 0.471]
+
+The Cycles column was re-scored in §87 after the pre-fix image was replaced;
+the current intervals are those in §87. The 40 mm and 20 mm intervals overlap
+between ours and SPPM, so the point ranking is not resolved statistically at
+the tile level; the 10 mm and 5 mm rows are also ties by the 0.01 tolerance.
+The paper reports these intervals and does not claim a significant lead at
+40/20 mm. The 0.01 tolerance is retained only as a descriptive tie rule for
+rounded table entries; the bootstrap interval is the stated uncertainty.
+
+### 86.7 Mathematical, reproducibility and prior-art corrections
+
+* Fold density: for `H(u,v) = (u,v^2)` the two branches `v = +/- sqrt(b)` give
+  density `1/sqrt(b)`, not `1/(2 sqrt(b))`; band flux is `2 sqrt(W)`. Corollary 8
+  now says the Airy tail has the same `sqrt(L)` scaling up to `1/(2 pi)`, not
+  "exactly reproduces". Lean `FoldIntegrals.lean` is updated to the full density
+  `1/sqrt(b)` and `2sqrt(W)` flux; the substitution theorem is explicitly the
+  positive-branch half-density, with the negative branch identical under v -> -v.
+* The introduction no longer says a quadrature cannot converge at any
+  resolution; it states pointwise unboundedness and slow/unbounded-variance
+  naive splatting, with pixel-integrated finiteness.
+* Algorithm 1 now puts the ray map, Jacobian, fold mask and EDT inside the
+  per-channel loop, and names the benchmark 5x5 box mean (Python reference:
+  Gaussian sigma 3 px).
+* Cusp: limitations now says the canonical normal form was tested, not a
+  rendered 3-D scene/detector; the abstract says amplitude exponents `-1/3` and
+  `-1/4` (intensities `-2/3`, `-1/2`), reports the factor `2.1e4`, and Table XIII
+  says the fold rows use Pearcey at a generic fold point of the cusp normal form.
+* Flicker: static-camera ripple clip only; rounded table values 0.001 vs 0.010
+  are 10x (unrounded ratio 7.9x), "consistent with" not "confirms".
+* Colour media: Table VIII's coefficients are printed in the paper. For the
+  red-clip media, water `(1.17, 21.0, 38.9) m^-1` over 90 mm gives
+  `(0.900, 0.151, 0.030)`; glass `(30, 344, 721) m^-1` over 3.5 mm gives
+  `(0.900, 0.300, 0.080)`, not `(0.90, 0.15, 0.03)`; the text is corrected.
+* Machine: i7-14650HX is 16 cores / 24 threads; the timing table caption now
+  says so (8 threads used for the timing row).
+* Prior art: photon-map row now says consistent as h -> 0, fixed h biased;
+  manifold and wave-BRDF rows are scoped and softened; a "what is new" paragraph
+  credits the classical Airy/catastrophe-optics results and the hybrid
+  band-local pipeline as the contribution. Cycles/Blender is cited.
+
+**Verification (2026-12-16).** After this correction pass:
+`python tools/build_paper_pdf.py --engine pdflatex`: 30 pages, 0 overfull,
+12/12 figures; `python tools/build_paper_ieee.py`: 31 pages, 0 overfull;
+`python tools/check_dual_format.py`: DUAL-FORMAT OK; `python tools/check_paper.py`:
+PAPER REFS OK; `python tools/check_lean.py`: 45 theorems, 34 cited, LEAN OK;
+`python tools/check_text_overlap.py`: no colliding text in the CGF edition;
+`python tools/quality_bootstrap.py`: the 4000-resample intervals in §86.6;
+`python tools/fringe_scale.py`: the 2-D determinant check in §86.1;
+`python audit/run_audit.py`: ACCEPT 14/14 (report
+`out/audit/report_20261216T040112Z.md`, gitignored). The page counts rose from
+29/30 because the correction pass added the disclosure/configuration/CIs text
+and one bibliography entry; no page count is hardcoded in prose.
+
+
+## 87. Cycles scored image corrected to the post-fix configuration (2026-12-16)
+--------------------------------------------------------------------------------
+
+An independent verification pass of the §86 edits found that the scored
+Cycles images `out/ortho_glass.png` and `out/ortho_nocaustic.png` were dated
+2026-10-07 22:41/22:42, before the 2026-10-09 Cycles configuration fix and the
+2026-10-11 measured-index commit. The old `ortho_glass.png` was produced by
+`tools/archive/validate_field_vs_cycles.py` (sun 2.4 deg, denoise on, the old
+defaults `blur_glossy=1`, `max_bounces=8`, IOR 1.52/1.333). It is preserved as
+`out/pre_fix_cycles_ortho_glass.png`.
+
+The scored caustic-on image is now `out/rn_cycles_ref.png` (2026-10-12 10:47,
+512x512, EXIF 4096 samples, produced by `tools/realistic_showdown.py` with the
+post-fix configuration: `blur_glossy=0`, `max_bounces=12`,
+`sample_clamp_indirect=0`, adaptive sampling off, `--no-denoise`, achromatic IOR
+1.525/1.335, `--sun-angle 0.53`, `--cycles-caustics`). It was copied over
+`out/ortho_glass.png` so the existing scoring tools read it. The baseline
+`out/ortho_nocaustic.png` is a table-only render with no glass or water (so it
+does not depend on the optical index/settings); its uniform exposure/background
+differs slightly from the new caustic-on render (corner linearised luminance
+0.6405 vs 0.6321) and is removed by the median subtraction used by the metric.
+No Blender executable is present in this environment to re-render the baseline.
+
+Re-scored with `tools/spmm_vs_groundtruth.py --figure-data`,
+`tools/accuracy_vs_ground_truth.py`, `tools/breadth_study.py --cycles`, and
+`tools/quality_bootstrap.py`:
+
+    tile    ours    SPPM    Cycles (new)     Cycles 95% tile-bootstrap CI
+    40 mm   0.912   0.853   0.842            [0.563, 0.962]
+    20 mm   0.866   0.814   0.696            [0.441, 0.835]
+    10 mm   0.793   0.796   0.580            [0.417, 0.703]
+     5 mm   0.719   0.726   0.480            [0.389, 0.564]
+    ours CIs unchanged: 40 [0.693,0.982]; 20 [0.720,0.939];
+    10 [0.710,0.856]; 5 [0.675,0.764]; SPPM: [0.562,0.985], [0.640,0.919],
+    [0.697,0.873], [0.655,0.788].
+
+    accuracy vs 1400^2 truth: cycles 0.841 / 0.696 / 0.580 / 0.480 at 40/20/10/5 mm
+    breadth (breadth_study.py --cycles): cycles A50 0.751% (0.63x truth),
+      A80 3.251% (0.85x truth), top-1% coverage of truth core 13.4% (mask 1.00%),
+      plateau 0.00%; ours 71.5%.
+
+The paper abstract, Table V, Results/Current coverage, conclusion, README,
+CRITIQUE and CLAIMS are updated to 0.842/0.696/0.580/0.480 and 13.4% coverage.
+Figures 5 and 6 are regenerated via `tools/make_all_figures.py` (12/12 pass) and
+`docs/data/figure_data.json` was rewritten by `--figure-data`. This section
+supersedes the Cycles column in §86.6 and corrects the Cycles configuration
+sentence in §86.4. The `out/ortho_glass.png` copy is visible to the scores but
+the original pre-fix image remains archived as named above.

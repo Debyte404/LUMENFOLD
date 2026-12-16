@@ -105,8 +105,9 @@ accounts for where the incident flux went. Following rays after transmission
 into the outer glass wall to the receiver patch yields
 a post-entry transmission of \SI{98.17}{\percent} at 550/650\,nm and
 \SI{98.16}{\percent} at 450\,nm.
-The \SI{1.83}{\percent} deficit is 1.30 points internal Fresnel and 0.54 points
-escape above the wavy surface (components rounded; exact 1.2978 + 0.5354 = 1.8332).
+The \SI{1.83}{\percent} deficit is 1.298 points internal Fresnel and 0.535 points
+escape above the wavy surface (1.2978 + 0.5354 = 1.8332, displayed as 1.30 and
+0.54).
 The glass bottom is in contact with the receiver (no air gap). Rays whose
 inner-wall intersection lies below the receiver plane cross that plane first
 and leave through the glass bottom with the full glass path and zero water
@@ -134,7 +135,7 @@ Inside $B_w$, Lemma~\ref{lem:flux} proves the Airy redistribution \eqref{eq:ksta
 Across the receiver grid, before the display ceiling, the band-local bookkeeping closes by construction (Remark~\ref{rem:circular}): the ratio of the unclipped receiver sum to the geometric sum is $\num{1.000000}$ in double precision.
 
 In the $256^2$ sensitivity configuration ($w = \SI{0.02}{\meter}$) the global peak is $7.55\times$; at the base $\kappa=6$ the bound $1.35\kappa = 8.10\times$ makes the ceiling non-binding and band flux is conserved. The $\kappa=4$ case is reported in Table~\ref{tab:sensitivity}: band flux is unchanged, but the global cap clips the geometric core. In the shipped $1024^2$ field ($w = \SI{1.5}{\milli\meter}$) the $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel and the clipped flux is not conserved; that plateau accounts for the excess breadth reported in Section~\ref{sec:limits-resolution}.
-In the unclipped case, the band-local bookkeeping closes by construction; the non-circular interface audit above gives \SI{98.17}{\percent} throughput across the three wavelengths. In the shipped clipped field the display ceiling is the one place field energy is removed; the remaining \SI{1.83}{\percent} of the post-entry power is lost to internal Fresnel and escape, not in the field construction.
+In the unclipped case, the band-local bookkeeping closes by construction; the non-circular interface audit above gives \SI{98.17}{\percent} throughput across the three wavelengths. That \SI{1.83}{\percent} is an interface-transport measurement and is distinct from the field energy. The shipped baked field integrates to mean $0.271/0.274/0.276$ (R/G/B) against the geometric stage's normalised $1.0$ (EVIDENCE~\S14.5b): the Airy replacement, display ceiling and per-channel normalisation remove about \SI{73}{\percent} of the geometric energy. The shipped field is therefore a display redistribution, not a radiometric quantity, and brightness comparisons from field values inherit this $\approx0.27$ scale factor.
 
 \subsection{An index model that was wrong}
 \label{sec:verify-index}
@@ -200,9 +201,9 @@ two glass surfaces. A two-interface reference shared that truncation and had
 reported agreement (EVIDENCE~\S53, \S58).
 
 This is simulation against simulation, on one mesh and one sun angle. It tests
-geometric transport only: at the \SI{2.9}{\milli\metre} texel of this check the
-\SI{6.77}{\micro\metre} fringe is unresolved, so the wave correction is not
-exercised. It is independent of the water-surface results elsewhere in this paper.
+geometric transport only: at the \SI{2.9}{\milli\metre} texel of this check even
+the heuristic \SI{6.77}{\micro\metre} reference width is unresolved, so the wave
+correction is not exercised. It is independent of the water-surface results elsewhere in this paper.
 
 \subsection{The cusp case: the substitution transfers, the cost does not}
 \label{sec:verify-cusp}
@@ -255,7 +256,9 @@ approaches on which the geometric estimator diverges.
 \centering
 \caption{Divergence, measured by approaching each stratum. The fold is entered
 from its lit side; the shadow side is flat (not tabulated). The corrected
-column is $|\mathrm{Pe}|^2$ on the same points, and is bounded everywhere.}
+column is Pearcey $|\mathrm{Pe}|^2$ on the same points, bounded everywhere; the
+fold rows evaluate Pearcey at a generic fold point of the cusp normal form, not
+the Airy fold correction.}
 \label{tab:cusp}
 \footnotesize
 \begin{tabular}{rrrr}

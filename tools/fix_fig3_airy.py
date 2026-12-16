@@ -42,14 +42,14 @@ def main():
     peak_u, peak_h = 1.01879297, 0.286928
 
     # cumulative integral on a fine grid: one integration, no per-point solver error
-    x = np.arange(-5000.0, 80.0, 0.005)
+    x = np.arange(-5000.0, 5000.0 + 0.0025, 0.005)
     ai2 = airy(x)[0] ** 2
     cum = np.concatenate([[0.0], np.cumsum(0.5 * (ai2[1:] + ai2[:-1]) * np.diff(x))])
-    total = cum[-1]
 
     L = np.linspace(1, 5000, 400)
-    idx = np.searchsorted(x, -L)
-    vals = total - cum[idx]
+    idx_lo = np.searchsorted(x, -L)
+    idx_hi = np.searchsorted(x, L)
+    vals = cum[idx_hi] - cum[idx_lo]
     pred = np.sqrt(L) / np.pi
 
     # the asymptotic mean is (2 pi sqrt(u))^-1, so the integral carries a constant
@@ -61,7 +61,7 @@ def main():
 
     axes[0].plot(u, I, color="black", lw=0.9)
     axes[0].plot([peak_u], [peak_h], "o", ms=2.8, color="black", zorder=5)
-    axes[0].annotate(r"peak at $X = 1.0188$, beside the fold",
+    axes[0].annotate(r"peak at $u = 1.0188$, beside the fold",
                      xy=(peak_u, peak_h), xytext=(2.5, 0.255), fontsize=7,
                      arrowprops=dict(arrowstyle="->", lw=0.6, color="black"))
     axes[0].axvline(0, color="0.65", lw=0.5, ls=":")
@@ -69,13 +69,12 @@ def main():
     axes[0].set_xlabel(r"$u$ (canonical fold coordinate, dimensionless)")
     axes[0].set_ylabel(r"$|\mathrm{Ai}(-u)|^{2}$")
 
-    # the integral lives in the axis label, where mathtext has room to set the bounds
+    # the integrand and its symmetric interval are stated in the caption
     axes[1].plot(L, vals, color="black", lw=0.9, label="computed")
     axes[1].plot(L, pred + const, color="0.45", lw=0.9, ls="--",
                  label=r"$\pi^{-1}\sqrt{L}$  (predicted)")
     axes[1].set_title(r"(b) the normalising integral does not converge")
-    axes[1].set_xlabel(r"truncation $L$:    "
-                       r"$\int_{-L}^{\,80} |\mathrm{Ai}(x)|^{2}\,\mathrm{d}x$")
+    axes[1].set_xlabel(r"truncation $L$ (dimensionless)")
     axes[1].set_ylabel("integral (dimensionless)")
     axes[1].legend(loc="upper left", frameon=True, framealpha=1.0, edgecolor="black",
                    fancybox=False)

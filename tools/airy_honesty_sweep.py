@@ -1,8 +1,8 @@
 """airy_honesty_sweep.py -- pick the airy_scale for the ripple GIFs.
 
-The renders so far use airy_scale = 1.5 mm, which is 220x the physical fringe
-width (6.8 um) and 12.2x the operational clip width (0.123 mm); it was chosen
-for visibility. The physical 6.8 um is far below the 1024^2 grid, so this
+The renders so far use airy_scale = 1.5 mm, which is 220x the heuristic reference
+fringe width (6.8 um) and 12.2x the operational clip width (0.123 mm); it was chosen
+for visibility. The heuristic reference 6.8 um is far below the 1024^2 grid, so this
 measures what happens as the band approaches the operational clip width, and
 warns if the band goes sub-pixel (which would alias across frames instead of
 simply disappearing).
@@ -32,8 +32,8 @@ EXE = f"{ROOT}/build/src/app/Release/showcase.exe"
 OUT = f"{ROOT}/out"
 RES = 1024
 PATCH_MM = 320.0
-PHYSICAL_MM = 0.0068         # physical scale law, this geometry (6.8 um)
-OPERATIONAL_MM = 0.123        # 18x physical, the ripple-clip width
+PHYSICAL_MM = 0.0068         # heuristic reference width, this geometry (6.8 um)
+OPERATIONAL_MM = 0.123        # 18x heuristic reference, the ripple-clip width
 
 
 def read_png16(path):
@@ -71,10 +71,10 @@ def isolated_fraction(lum):
 def main():
     print(f"=== airy_scale sweep at {RES}^2, patch {PATCH_MM:.0f} mm "
           f"({PATCH_MM/RES:.4f} mm/px) ===")
-    print(f"    physical scale law for this geometry: {PHYSICAL_MM} mm "
+    print(f"    heuristic reference width for this geometry: {PHYSICAL_MM} mm "
           f"= {PHYSICAL_MM/(PATCH_MM/RES):.2f} px (far below the grid)")
     print(f"    operational clip width: {OPERATIONAL_MM} mm "
-          f"= {OPERATIONAL_MM/(PATCH_MM/RES):.2f} px (18x physical)")
+          f"= {OPERATIONAL_MM/(PATCH_MM/RES):.2f} px (18x heuristic reference)")
     print()
     hdr = f"{'airy_scale':>11} {'band_px':>8} {'spread':>9} {'peak':>6} {'mean':>7} {'isolated':>9}  note"
     print(hdr)
@@ -97,8 +97,8 @@ def main():
         band_px = 5 * a / (PATCH_MM / RES / 1000.0)
         iso = isolated_fraction(lum)
         ratio = a / (OPERATIONAL_MM / 1000.0)
-        note = ("EXAGGERATED (current, 220x physical)" if a == 0.0015 else
-                "operational clip (18x physical)" if abs(a - 0.000123) < 1e-6 else
+        note = ("EXAGGERATED (current, 220x heuristic reference)" if a == 0.0015 else
+                "operational clip (18x heuristic reference)" if abs(a - 0.000123) < 1e-6 else
                 f"{ratio:.1f}x clip")
         if band_px < 3:
             note += "  <-- band under 3 px, may alias"

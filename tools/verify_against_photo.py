@@ -17,7 +17,7 @@ the caustic's centroid radius in glass radii, its azimuth relative to the light,
 the fan's angular span, and the per-colour radii that establish dispersion order.
 
 Deliberately NOT measured: fringe structure. See docs/PHYSICAL_TEST.md - the
-physical scale is 6.8 um (the 123 um clip is 18x that, operational) and a 0.53
+heuristic reference width is 6.8 um (the 123 um clip is 18x that, operational) and a 0.53
 deg source blurs the pattern by 925 um, so the fringes do not exist under
 sunlight, and what we render is a visibility choice rather than a prediction.
 
@@ -134,7 +134,7 @@ def main():
 
     print()
     print("=== not tested here ===")
-    print("  fringe structure: physical scale 6.8 um (the 123 um clip is 18x,")
+    print("  fringe structure: heuristic reference width 6.8 um (the 123 um clip is 18x,")
     print("  blurs the pattern by 925 um, so the fringes do not exist under")
     print("  sunlight. See docs/PHYSICAL_TEST.md.")
     return 0

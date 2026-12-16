@@ -116,19 +116,18 @@ G(\mathbf{x} \to \mathbf{u}) \;=\;
 \label{eq:geometricterm}
 \end{equation}
 up to the conventions of the particular formulation. The last factor is the
-same $1/|\detJ|$: the connection is undefined where the map is degenerate.
-Backward methods inherit the fold problem exactly, and the
-literature's principal responses are to avoid connecting near degeneracies, to solve for the connection on a manifold directly \cite{hanika2015,zeltner2020}, or to accept the noise and denoise it away.
+same $1/|\detJ|$: the connection weight is undefined where the map is degenerate
+for methods that evaluate this geometric term directly. The literature's
+principal responses are to avoid connecting near degeneracies, to solve for the connection on a manifold directly \cite{hanika2015,zeltner2020}, or to accept the noise and denoise it away.
 
 The manifold-based methods are the most informative comparison for this paper
-because they take the opposite approach to ours. Where we keep the geometric
-quadrature everywhere and \emph{replace} the integrand inside the fold band,
-manifold sampling keeps the geometric integrand and \emph{solves} for where the
-degenerate connection must be. That works well for mirror-like transport and
-for glints, where the manifold is well-conditioned. It does not address the
-fold's divergence, because the divergence is a property of the integrand the
-method still evaluates; near the fold the solution point is sought where the
-Jacobian vanishes, which is the same place the weight blows up.
+because they take a different approach: where we keep the geometric quadrature
+everywhere and \emph{replace} the integrand inside the fold band, manifold
+sampling keeps the geometric integrand and \emph{solves} for the connection on a
+specular manifold \cite{hanika2015,zeltner2020}. They are designed for
+mirror/specular paths and glints, where the manifold is well conditioned. At
+degenerate folds the geometric weighting still requires care; we did not
+evaluate these methods on our scene, and make no claim that they fail generally.
 
 \subsection{The boundary of validity, stated once}
 \label{sec:validity}
@@ -147,8 +146,9 @@ is a density of rays.
 \begin{table*}[tp]
 \centering
 \caption{Where the standard families stand, by the analysis of this section.
-``Exact'' means exact for the geometric model in the limit of infinite budget,
-which is the strongest claim available within that model.}
+Claims are scoped to the stated assumptions; ``consistent'' means convergence as
+the kernel radius or budget tends to the stated limit, not a claim that every
+implementation fails at a fold.}
 \label{tab:families}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.22\textwidth}p{0.18\textwidth}p{0.25\textwidth}p{0.25\textwidth}@{}}
@@ -156,28 +156,28 @@ which is the strongest claim available within that model.}
 Family & Away from $\fold$ & On $\fold$ & Limitation \\
 \midrule
 Photon map \cite{jensen1996} &
-exact in limit, cheap &
+consistent only as $h\to0$; fixed $h$ biased &
 integrand diverges, kernel smooths &
 narrower $h$ trades bias for variance \\
 \addlinespace
 SPPM \cite{hachisuka2008} &
-exact in limit, expensive &
+consistent as $N\to\infty$, expensive &
 consistent in limit, slow at fold &
 high iteration count to resolve ridge \\
 \addlinespace
 Path tracing + NEE &
-exact in limit, cheap for direct &
+unbiased for the pixel integral, cheap for direct &
 geometric weight $\propto |\detJ|^{-1}$ diverges &
 extreme variance near fold \\
 \addlinespace
 Manifold sampling \cite{hanika2015,zeltner2020} &
-excellent, well conditioned &
-evaluates on degenerate manifold &
-solves for singular connection point \\
+designed for mirror/specular manifolds &
+solves on the manifold; care needed at degenerate folds &
+scope here is specular paths; not evaluated in our comparison \\
 \addlinespace
 Wave-optical BRDF \cite{yan2018,cuypers2012,stam1999} &
-changes surface model & changes surface model &
-not applicable to macroscopic transmissive caustics \\
+changes surface diffraction model & models surface microgeometry, not a refractive fold caustic &
+not designed for refractive fold caustics; not evaluated here \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -212,8 +212,9 @@ a rigorous general framework for physical light transport, formulating wave phen
 along paths. 
 
 The underlying catastrophe optics is classical.
-Our contribution is a \textbf{hybrid rendering pipeline}: a fast, conservative, band-local wave correction that
-detects fold singularities on-the-fly and replaces the diverging geometric flux with
-an energy-conserved Airy profile over standard photon splats. The result keeps physically
-faithful caustic boundaries and diffractive dispersion without the prohibitive cost of
-global wave solvers.
+Our contribution is a \textbf{hybrid rendering pipeline}: a fast, band-local wave
+correction that detects fold singularities on-the-fly and replaces the diverging
+geometric flux with a flux-conserving Airy profile over standard photon splats
+(unclipped in the conservation lemma; the shipped display field is clipped and
+non-radiometric). The result keeps structure-level caustic boundaries and
+diffractive dispersion without the prohibitive cost of global wave solvers.

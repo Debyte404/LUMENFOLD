@@ -17,8 +17,8 @@ spatial measure of the caustic network. Assumption~\ref{as:fold} defines the
 
 At isolated cusp points, the local phase is quartic, not cubic, and the
 true diffraction pattern is the two-dimensional Pearcey function $\mathrm{Pe}(x,y)$,
-which our 1D transverse profile does not capture. We tested the cusp case
-numerically in Section~\ref{sec:verify-cusp}, and the findings separate into two:
+which our 1D transverse profile does not capture. We tested the canonical cusp
+normal form numerically in Section~\ref{sec:verify-cusp}, and the findings separate into two:
 the mathematical substitution works ($|y|^{-1/3}$ divergence regularized to a
 finite peak by $\mathrm{Pe}(x,y)$), but evaluating or tabulating the 2D Pearcey
 function is computationally demanding ($2.1 \times 10^4$ slower than a 1D Airy
@@ -31,11 +31,12 @@ Swallowtails and umbilic points remain untested.
 
 The assumption of coherent illumination is the most serious physical limitation. The source in this scene subtends
 $0.53^\circ$, and at the receiver distance that corresponds to a geometric
-blur of roughly $925\,\mu\text{m}$. The physical fringe spacing implied by
-\eqref{eq:scalelaw} for this geometry is $d \approx 6.8\,\mu\text{m}$, about
-\num{136} times smaller. A fully incoherent treatment would therefore wash the
-fringes out, and a photograph of this scene under the sun would not show the
-fringe structure this paper computes.
+blur of roughly $925\,\mu\text{m}$. Relative to the heuristic reference width
+$d \approx 6.8\,\mu\text{m}$ derived in Section~\ref{sec:scaling}, the blur is
+about \num{136} times larger. A fully incoherent treatment would therefore wash
+such fringes out, and a photograph of this scene under the sun would not show the
+fringe structure this paper computes (the true 2-D fold strength varies along
+the caustic, so $6.8\,\mu\text{m}$ is not a predicted physical width).
 
 What the paper's fringe results therefore establish is that the wave-corrected
 estimator reproduces the \emph{coherent-limit} fold profile, that the profile is
@@ -64,12 +65,12 @@ than \SI{40}{\percent}); the Airy profile slightly narrows it. At $4096^2$ there
 plateau and the field is narrower than the ground truth at both levels
 ($0.68\times$, $0.70\times$). An earlier draft gave ratios of $2.30\times$ and $1.87\times$
 from an unrecorded threshold; we withdraw them (EVIDENCE~\S61).
-In the rendered output, the apparent visual peak of the caustic ridge spans approximately 2 pixels across both rasters, demonstrating that discrete pixel filtering sets a visual floor on ridge sharpness (analogous to kernel bandwidth floors in density estimation), even as the physical detector isolates a resolution-independent domain fraction.
+In the rendered output, the apparent visual peak of the caustic ridge spans approximately 2 pixels across both rasters, demonstrating that discrete pixel filtering sets a visual floor on ridge sharpness (analogous to kernel bandwidth floors in density estimation), even as the shipped relative detector (Equation~\eqref{eq:shippeddetector}) tracks a stable domain fraction on the synthetic test.
 
 \subsection{The ceiling is a safeguard}
 \label{sec:limits-ceiling}
 
-The ceiling $\kappa$ is meant as a safeguard against geometric splat outliers. In the sensitivity configuration of Table~\ref{tab:sensitivity} ($256^2$, $w = \SI{0.02}{\meter}$) it is one: wave correction bounds the band peak to $5.10\times$ mean and the global peak is $7.55\times$, both below $1.35\kappa = 8.10\times$ at the base $\kappa=6$, so the ceiling is non-binding and band flux is conserved by Lemma~\ref{lem:flux}. At $\kappa=4$ the global cap is $1.35\kappa = 5.40\times$; it clips the $7.55\times$ geometric core, so the field changes ($\text{RMSE}=0.0344$) even though band flux itself is unchanged. In the shipped $1024^2$ configuration ($w = \SI{1.5}{\milli\metre}$) the ceiling is not a safeguard. The $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel: \SI{0.64}{\percent} from the geometric field alone, about 1.6 percentage points added by the band rescale. The clipped flux is not conserved, and that plateau is the field's excess breadth (Section~\ref{sec:limits-resolution}; EVIDENCE~\S61, \S83).
+The ceiling $\kappa$ is meant as a safeguard against geometric splat outliers. In the sensitivity configuration of Table~\ref{tab:sensitivity} ($256^2$, $w = \SI{0.02}{\meter}$) it is one: wave correction bounds the band peak to $5.10\times$ mean and the global peak is $7.55\times$, both below $1.35\kappa = 8.10\times$ at the base $\kappa=6$, so the ceiling is non-binding and band flux is conserved by Lemma~\ref{lem:flux}. At $\kappa=4$ the global cap is $1.35\kappa = 5.40\times$; it clips the $7.55\times$ geometric core, so the field changes ($\text{RMSE}=0.0344$) even though band flux itself is unchanged. In the shipped $1024^2$ configuration ($w = \SI{1.5}{\milli\metre}$) the ceiling is not a safeguard. The $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel: \SI{0.64}{\percent} from the geometric field alone, about 1.6 percentage points added by the band rescale. The clipped flux is not conserved, and that plateau is the field's excess breadth (Section~\ref{sec:limits-resolution}; EVIDENCE~\S61, \S83). More broadly, the shipped field integrates to mean $0.271/0.274/0.276$ (R/G/B) against the normalised geometric stage: the Airy replacement, ceiling and display normalisation remove about \SI{73}{\percent} of the geometric energy. The field is a display redistribution, not a radiometric quantity; brightness comparisons from field values inherit this $\approx0.27$ scale factor.
 
 \subsection{Estimator dependence}
 \label{sec:limits-estimators}
@@ -114,7 +115,7 @@ regime tested.
 Four experimental qualifications deserve explicit mention:
 \textbf{(1)}~\emph{Mitsuba~3}: Mitsuba was used as a qualitative spectral sanity check; it is not quantitatively compared in Table~\ref{tab:threeway}.
 \textbf{(2)}~\emph{Caustic morphology in Figure~\ref{fig:fourpanel}}: In Figure~\ref{fig:fourpanel}, our regularized field retains a wider branching fan across the receiver resulting from the full geometric pupil, whereas the independent brute-force trace concentrates into a thinner ridge.
-\textbf{(3)}~\emph{Confidence intervals}: The single-pass correlation ($r = 0.912$) is reported without bootstrap confidence intervals; SPPM and Cycles are likewise scored on single matched-budget runs; we did not run multi-seed ensembles.
+\textbf{(3)}~\emph{Uncertainty}: The correlations are single-run point estimates; Table~\ref{tab:threeway} reports 95\% tile-bootstrap intervals over the patch, which overlap between ours and SPPM at 40 and 20\,mm. It does not measure run-to-run variance; we did not run multi-seed SPPM or Cycles ensembles.
 \textbf{(4)}~\emph{Cycles directional lighting}: In Blender Cycles, the MNEE shadow-caustics feature is designed primarily for localized point and spot sources; whether its manifold walker fully optimizes transport under an ideal distant directional sun lamp remains unconfirmed by upstream documentation.
 
 \subsection{What would falsify the approach}
@@ -126,7 +127,8 @@ at a budget comparable to ours, produces a caustic closer to an independent
 ground truth than the corrected field does. That would happen if the fringe skirt and
 the bounded core are not the reason for our advantage on this scene but an
 artefact of it. It fails as a theory if the fold's diffraction pattern measured
-in a physical apparatus is not the Airy profile at the predicted scale. And it
+in a physical apparatus does not follow the Airy profile at the model's scale. And it
 fails as a general technique if the detector cannot be made to track the fold on
-a surface whose caustics are not folds, which is the cusp case we have not
-tested.
+a surface whose caustics are not folds; the cusp case has been tested only in
+the canonical normal form (Section~\ref{sec:verify-cusp}), not in a rendered 3-D
+scene or with the fold detector.

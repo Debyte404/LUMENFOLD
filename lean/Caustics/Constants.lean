@@ -1,18 +1,19 @@
 import Caustics.ScaleLaw
 
 /-!
-# The paper's physical constants, with rigorous bounds
+# The paper's heuristic fringe-reference constants, with rigorous arithmetic bounds
 
 Every bound below is proved from Mathlib's rigorous enclosure of `π`
 (`3.141592 < π < 3.141593`) and elementary bounds on `sin`, `cos` and `tan`.
 No floating point is involved.
 
-Inputs, as stated in the paper: `λ = 550 nm`, fold strength `c = 0.08115 m`
-(measured from the scene), pixel `312.5 µm` (`320 mm / 1024`), solar angular
-diameter `0.53°`. The Airy first-zero position `2.3381` is a cited constant,
-not derived here. The solar blur is the radius at `0.2 m`, equivalently the
-diameter at `0.1 m`; the paper does not state the distance, so it is an
-explicit input.
+Inputs: `λ = 550 nm`, the old cubic-projection value `c = 0.08115 m` (a
+heuristic reference input, not a derived 2-D fold strength; EVIDENCE 86.1),
+pixel `312.5 µm` (`320 mm / 1024`), solar angular diameter `0.53°`. The Airy
+first-zero position `2.3381` is a cited constant, not derived here. The solar
+blur is the radius at `0.2 m`, equivalently the diameter at `0.1 m`. These
+theorems check the arithmetic conditional on `c`; they do not validate the
+geometric identification of `c`.
 -/
 
 namespace Caustics
@@ -32,7 +33,7 @@ theorem fringeScale_cube {lam c : ℝ} (hl : 0 < lam) (hc : 0 < c) :
   rw [e1, e2, e3]
   ring
 
-/-- The scene's fringe scale. -/
+/-- The scene's heuristic reference width (conditional on the old `c` input). -/
 noncomputable def dScene : ℝ := fringeScale 550e-9 0.08115
 
 lemma dScene_pos : 0 < dScene := by
@@ -43,8 +44,9 @@ lemma dScene_pos : 0 < dScene := by
 lemma dScene_cube : dScene ^ 3 = (550e-9 : ℝ) ^ 2 * 0.08115 / (8 * π ^ 2) :=
   fringeScale_cube (by norm_num) (by norm_num)
 
-/-- **The canonical fringe scale: `6.7744 µm < d < 6.7745 µm`.** It rounds to
-6.77 µm (paper abstract, Eq. 14). -/
+/-- **Heuristic reference width: `6.7744 µm < d < 6.7745 µm`.** It rounds to
+6.77 µm given the old input `c = 0.08115 m`; it is not a derived physical
+fringe prediction (EVIDENCE 86.1). -/
 theorem dScene_bounds : (6.7744e-6 : ℝ) < dScene ∧ dScene < 6.7745e-6 := by
   have hπ1 := Real.pi_gt_d6
   have hπ2 := Real.pi_lt_d6
@@ -124,8 +126,8 @@ theorem sunBlur_bounds : (925.0e-6 : ℝ) < sunBlur ∧ sunBlur < 925.1e-6 := by
       rw [div_lt_iff₀ hcpos]; nlinarith
     nlinarith
 
-/-- **Solar blur over fringe spacing: `136 < blur / d < 137`** (paper: about
-136×, so solar fringes are washed out). -/
+/-- **Solar blur over heuristic reference width: `136 < blur / d < 137`**
+(paper: about 136× the heuristic reference width). -/
 theorem sunBlur_ratio_bounds : (136 : ℝ) < sunBlur / dScene ∧ sunBlur / dScene < 137 := by
   obtain ⟨b1, b2⟩ := sunBlur_bounds
   obtain ⟨d1, d2⟩ := dScene_bounds
@@ -135,7 +137,7 @@ theorem sunBlur_ratio_bounds : (136 : ℝ) < sunBlur / dScene ∧ sunBlur / dSce
   · rw [div_lt_iff₀ hd]; nlinarith
 
 /-- The value an earlier draft reported, `(λ² / (2c))^{1/3}`, is about
-`123.1 µm`, and is **not** the fringe scale: it exceeds `d` by more than 18×
+`123.1 µm`, and is **not** the reference width: it exceeds `d` by more than 18×
 (the dimensional error the paper withdraws). -/
 theorem withdrawn_value_not_fringeScale :
     18 * dScene < ((550e-9 : ℝ) ^ 2 / (2 * 0.08115)) ^ (1 / 3 : ℝ) := by

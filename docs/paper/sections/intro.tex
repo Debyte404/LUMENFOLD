@@ -31,8 +31,7 @@ paper trying to falsify it against the tools that practitioners actually run.
 The evaluation is deliberately unflattering in its construction. The ground
 truth is an independent brute-force trace that shares no code with the method
 under test; the reference conforming solver is PBRT-v4 SPPM \cite{pharr2023};
-and a path-traced comparison is produced by Blender Cycles on the same scene
-with the same measured dispersive indices. Where our method loses, we say so.
+and a path-traced comparison is produced by Blender Cycles on the same geometry, with each renderer's index and source model stated explicitly in Section~\ref{sec:protocol}. Where our method loses, we say so.
 
 \subsection{Why the kinematics come first}
 \label{sec:why-kinematics}
@@ -42,10 +41,11 @@ that is being inverted, and most of the literature discourages doing so: photon
 mapping is presented as a Monte Carlo estimator over paths, and its convergence
 is discussed in terms of sample counts and radii. That presentation is
 efficient, but it hides the one property that decides whether the method can
-work at all. A density estimator whose target integrand diverges is not a
-convergence-rate problem. Increasing the sample count does not help, reducing
-the kernel radius does not help, and adding a denoiser hides the failure behind
-a smooth blur that no longer means anything. The only useful question is
+work at all. A pointwise density estimator whose target integrand diverges is
+not a convergence-rate problem: a point sample cannot represent an unbounded
+value, naive uniform splatting has unbounded variance, and a denoiser hides the
+failure behind a smooth blur that no longer means anything (pixel-integrated
+estimators can converge, but slowly, as Section~\ref{sec:fold} states). The only useful question is
 whether the estimator's support contains the singular set, and that question is
 answered by the rank of a Jacobian.
 
@@ -53,8 +53,7 @@ We write the kinematics down. Section~\ref{sec:kinematics} defines the
 surface, the ray map, and the exact irradiance it induces, which is the
 push-forward of the surface measure. The fold locus is then the zero set of the
 Jacobian determinant. We prove the two statements the rest of the paper leans
-on. First, a geometric quadrature cannot converge near the fold at any
-resolution (Lemma~\ref{lem:diverge}). Second, the correct local description is
+on. First, the fold density is unbounded pointwise and naive uniform point splatting has unbounded variance, while the pixel-integrated band flux remains finite (Lemma~\ref{lem:diverge}, Corollary~\ref{cor:integrable}). Second, the correct local description is
 the canonical fold integral whose amplitude envelope is the Airy function
 (Proposition~\ref{prop:foldnormal}). From the same normal form we extract the
 wavelength scaling (Corollary~\ref{cor:scaling}) and, because we have been
@@ -81,9 +80,9 @@ because that boundary is what the hybrid estimator is built around.
 
 Sections~\ref{sec:current} and \ref{sec:ourway} are the two halves of the
 comparison. The first section measures what current practice produces and costs. We
-take the position that a comparative claim is only meaningful if the
-comparison runs on one scene, with one set of measured material data, one
-source, and one set of estimators applied identically to all sides. The section
+take the position that a comparative claim is only meaningful if all methods
+are scored on one geometry with common metrics and with the material and source
+models each renderer can represent stated explicitly. The section
 therefore reports both the numbers and the estimator convention that produced
 them, including one previously published statistic that we withdraw because it
 was an artefact of that convention
@@ -100,33 +99,43 @@ and Section~\ref{sec:results-ablation} measures the sensitivity to each.
 \label{sec:contributions}
 
 \begin{itemize}
-\item We derive the fold's kinematics from the ray map, connecting the rendering
-      estimator to the fold's canonical normal form and establishing the
-      $\lambda^{2/3}$ fringe scaling in the splatting pipeline (Section~\ref{sec:kinematics}).
+\item We derive the fold's kinematics from the ray map, import the classical
+      normal form and Airy reduction into the splatting setting, and show how the
+      $\lambda^{2/3}$ fringe scaling enters the per-channel band width
+      (Section~\ref{sec:kinematics}).
 \item The Airy fold intensity tail is non-integrable on $\mathbb{R}$, which forces
       the flux-conserving correction to be formulated as a band-local discrete flux ratio; a global constant is unphysical (Lemma~\ref{lem:notl1},
       Section~\ref{sec:ours-normalisation}).
-\item A hybrid estimator follows, examined through an equal-flux Gaussian ablation
-      control (confirming that coarse correlation is driven by band flux bounding,
-      while Airy physics controls chromatic fringe structure) and a parameter sensitivity
-      study (Sections~\ref{sec:ourway}, \ref{sec:results-ablation}).
-\item We evaluate like-for-like against PBRT-v4 SPPM and Blender Cycles on measured
-      dispersive materials, with qualitative spectral verification against Mitsuba~3,
-      and documenting estimator conventions and limitations
+\item A hybrid estimator follows, examined through a 1-D signed-profile Gaussian
+      control (a renderer-level Gaussian ablation remains open) and a parameter
+      sensitivity study (Sections~\ref{sec:ourway}, \ref{sec:results-ablation}).
+\item We evaluate in a structure-level comparison against PBRT-v4 SPPM and
+      Blender Cycles on one geometry, stating each renderer's index, source and
+      sampling configuration, with qualitative spectral verification against
+      Mitsuba~3 and documented estimator limitations
       (Sections~\ref{sec:results}, \ref{sec:verify}).
-\item We analyze the colour of the caustic and its fringes under absorbing media
+\item We analyse the colour of the caustic and its fringes under absorbing media
       and non-solar source spectra. Bulk absorption and emission spectra modulate
       channel throughput linearly, while the $\lambda^{2/3}$ scaling displaces fringe
       peaks chromatically across the lit band (Section~\ref{sec:results-colour}).
-\item We test the next singularity stratum. The cusp ($A_3$) case is implemented
-      and verified: its Pearcey diffraction integral regularizes the $|y|^{-1/3}$
-      divergence, but numerical evaluation is four orders of magnitude more expensive
-      than the 1D Airy lookup (Section~\ref{sec:verify-cusp}).
+\item We test the next singularity stratum in the canonical normal form. The cusp
+      ($A_3$) case is implemented and verified: its Pearcey diffraction integral
+      regularizes the amplitude $|y|^{-1/3}$ divergence, but numerical evaluation
+      is a factor $2.1\times10^4$ more expensive than the 1D Airy lookup
+      (Section~\ref{sec:verify-cusp}).
 \item Methodological discrepancies from earlier drafts (fitted Cauchy vs Sellmeier
       dispersion, tile metric conventions, and non-circular energy audits) are
       documented with reproducible diagnostic scripts (Sections~\ref{sec:verify-index},
       \ref{sec:verify-metric}).
 \end{itemize}
+
+The Airy function, the $\lambda^{2/3}$ scaling and catastrophe optics are
+classical \cite{airy1838,berry1980,nye1999}; we do not claim them as new
+physics. What is new here is the hybrid renderer-side formulation: a geometric
+splatting estimator with a band-local, flux-conserving discrete Airy ratio, a
+reproducible negative/positive verification suite, and a structure-level
+comparative evaluation that states where the estimator and the reference
+renderers differ.
 
 \subsection{What this paper does not claim}
 \label{sec:notclaimed}

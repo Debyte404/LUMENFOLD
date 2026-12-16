@@ -179,30 +179,31 @@ coordinates $\detJ = 2v$, vanishing exactly on $v = 0$, which is
 $\fold$.
 
 Test the push-forward against a continuous $\varphi$ with compact support in the
-half-plane $b > 0$:
+half-plane $b > 0$. The two branches $v = \pm\sqrt b$ each contribute the
+Jacobian $1/(2\sqrt b)$, so their sum gives
 \begin{equation}
 \int \varphi \,\dd\mu
 = \int_{\mathbb{R}^2} \varphi\big(u, v^2\big) \,\dd u \,\dd v
 = \int_{\mathbb{R}}\!\!\int_{0}^{\infty}
-\varphi(u,b)\;\frac{\dd b}{2\sqrt{b}}\;\dd u ,
+\varphi(u,b)\;\frac{\dd b}{\sqrt{b}}\;\dd u .
 \end{equation}
-substituting $b = v^2$, $\dd b = 2v\,\dd v$, valid for $v > 0$ and doubled for
-$v<0$. Reading off the density,
+Reading off the density,
 \begin{equation}
-\rho(a,b) \;=\; \frac{1}{2\sqrt{b}} \qquad (b>0),
+\rho(a,b) \;=\; \frac{1}{\sqrt{b}} \qquad (b>0),
 \label{eq:folddensity}
 \end{equation}
 which is independent of $a$ and tends to $+\infty$ as $b \to 0^+$. Since
 $b = 0$ is $\Hm(\fold)$ and the convergence is local, $\rho$ is unbounded in
-every neighbourhood of $\Hm(\mathbf{x}_0)$. The substitution and the
-divergence are machine-checked (\leanref{pushforward_density},
-\leanref{foldDensity_tendsto_atTop}); the normal form is cited.
+every neighbourhood of $\Hm(\mathbf{x}_0)$. The positive-branch substitution and
+the divergence are machine-checked (\leanref{pushforward_density},
+\leanref{foldDensity_tendsto_atTop}); the negative branch is identical under
+$v \mapsto -v$, and the two give the total density $1/\sqrt{b}$. The normal form is cited.
 \end{proof}
 
 \begin{corollary}[The band's flux is finite]
 \label{cor:integrable}
 The singularity in \eqref{eq:folddensity} is integrable:
-$\int_0^{W} (2\sqrt{b})^{-1} \dd b = \sqrt{W}$.
+$\int_0^{W} b^{-1/2} \dd b = 2\sqrt{W}$.
 \end{corollary}
 
 \begin{proof}
@@ -219,18 +220,23 @@ ever-smaller regions. Corollary~\ref{cor:integrable} says the band nevertheless
 holds a \emph{finite} amount of power. The failure is therefore not one of
 energy but of distribution, and the correction has to redistribute a finite quantity; it cannot add one.
 
-The divergence might look like a sign that the sampler is
-insufficiently adaptive. It is not. Adaptive sampling can place points better,
-but no placement makes a function unbounded at a point; it only changes how
-quickly the estimate grows. The measured consequence in our own runs was a
-receiver core whose apparent radius was set by wherever a ceiling was applied. The physics did not set it; that is exactly the artefact the estimators of Section~\ref{sec:estimators} exist to avoid.
+Pointwise unboundedness does not mean that no quadrature can estimate the
+pixel-integrated irradiance: the integral is finite, and adaptive or importance
+quadrature can converge to it, as can SPPM in its consistent limit. The defect
+is that the pointwise integrand cannot be represented by point samples, naive
+uniform splatting has unbounded variance and slow convergence, and a bounded
+image needs explicit regularization. The measured consequence in our own runs
+was a receiver core whose apparent radius was set by wherever a ceiling was
+applied. The physics did not set it; that is exactly the artefact the estimators
+of Section~\ref{sec:estimators} exist to avoid.
 
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_fold.pdf}
 \caption{The ray map of \eqref{eq:raymap}, computed by the independent brute-force trace of Section~\ref{sec:results-quality}; the solver did not produce it. The density in (a) is the caustic; the bright ridge is where
 $|\detJ| \to 0$. Panel (b) cuts through it in raw ray counts. The sharpness of
-that peak is what Lemma~\ref{lem:diverge} says no quadrature can bound.}
+that peak is the pointwise divergence that Lemma~\ref{lem:diverge} bounds only
+after pixel integration or band regularization.}
 \label{fig:fold}
 \end{figure*}
 
@@ -336,7 +342,29 @@ the phase $\Phi(\rho)$ in \eqref{eq:phase} and the fold parameter $c$ both have
 dimensions of length ($\si{\meter}$). The scale $d(\lambda,c)$ therefore has dimensions
 of length ($\si{\meter}^{2/3} \times \si{\meter}^{1/3} = \si{\meter}$).
 
-In our physical reference scene of a solid refracting cylinder (radius $R = \SI{35}{\milli\meter}$, glass index $n = 1.5251$), the ray map $\mathbf{x}(\phi)$ near the fold locus ($\phi_f \approx 207.70^\circ$) has cubic wavefront parameter $c \approx \SI{0.08115}{\meter}$ (transverse curvature $C_{\text{angle}} \approx \SI{0.01561}{\meter}$). The ray map is the gradient of the optical path length, $x(\phi) = \partial W / \partial \phi$. Identifying the cubic phase coefficient in \eqref{eq:phase} with the third derivative of the optical path along the exit pupil maps the third derivative of the geometric ray map ($c_3 = \partial^3 x / \partial \phi^3 \approx \SI{0.08115}{\meter}$) directly to the cubic pupil parameter $c = c_3$. Evaluating \eqref{eq:scalelaw} with $c = \SI{0.08115}{\meter}$ yields the canonical transverse fringe scale $d(\lambda,c) \approx 6.77\,\mu\text{m}$ at $\lambda = \SI{550}{\nano\meter}$; the machine-checked enclosure is $\SI{6.7744}{\micro\metre} < d < \SI{6.7745}{\micro\metre}$ (\leanref{dScene_bounds}, Appendix~\ref{app:lean}). The first Airy zero ($|X| = 2.3381$) is at $15.84\,\mu\text{m}$ (\leanref{first_zero_bounds}). An earlier draft evaluated an unnormalized expression $(\lambda^2 / 2 c_3)^{1/3}$ and obtained $123.1\,\mu\text{m}$; we withdraw that value as dimensionally mismatched. The true diffraction scale is $\approx 6.8\,\mu\text{m}$. A standard $1024^2$ raster pixel ($312.5\,\mu\text{m}$) is $\approx 46\times$ larger than $d$, so physical fringes are deeply sub-pixel in full-receiver renders.
+Equation~\eqref{eq:scalelaw} is a scaling relation, not by itself a
+prediction of a scene's physical fringe width: the cubic coefficient $c$ must be
+taken from a regular fold of the full 2-D map. The value quoted in earlier
+drafts, $c \approx \SI{0.08115}{\meter}$, came from a cubic fit to a
+fixed-height 1-D slice of the solid-cylinder map (radius $R = \SI{35}{\milli\meter}$,
+index $n = 1.5251$). At that slice point ($\phi = 207.70^\circ$, $z_0 = \SI{0.045}{\meter}$)
+the 2-D Jacobian determinant is nonzero ($\detJ \approx -0.0655$; EVIDENCE~\S86.1),
+so the point is not a fold of the 2-D map; the true fold is a curve whose local
+strength varies along it and degenerates at cusp points. We therefore withdraw
+the claim that this yields a predicted physical fringe scale. The value
+$d(\lambda,c) \approx 6.77\,\mu\text{m}$ at $\lambda = \SI{550}{\nano\meter}$
+is retained only as an order-of-magnitude \emph{heuristic reference width} for
+display-exaggeration labels. The machine-checked enclosure
+$\SI{6.7744}{\micro\metre} < d < \SI{6.7745}{\micro\metre}$
+(\leanref{dScene_bounds}, Appendix~\ref{app:lean}) checks the arithmetic of
+\eqref{eq:scalelaw} given the old input, not the geometric identification. The
+first Airy zero ($|X| = 2.3381$) is at $15.84\,\mu\text{m}$ for that reference
+(\leanref{first_zero_bounds}). An earlier draft evaluated an unnormalized
+expression $(\lambda^2 / 2 c_3)^{1/3}$ and obtained $123.1\,\mu\text{m}$; we
+withdraw that value as dimensionally mismatched. A standard $1024^2$ raster
+pixel ($312.5\,\mu\text{m}$) is $\approx 46\times$ larger than the heuristic
+reference, so physical fringes at this scale would be deeply sub-pixel in
+full-receiver renders.
 
 \begin{corollary}[Wavelength scaling]
 \label{cor:scaling}
@@ -364,7 +392,10 @@ w_c \;=\; w_{\text{ref}}\Big(\frac{\lambda_c}{550\,\si{\nano\meter}}\Big)^{2/3},
 \end{equation}
 so chromatic separation in the fold is carried by the measured index
 (Section~\ref{sec:dispersion}) together with \eqref{eq:perchannel}, and by
-nothing else. We verify the exponent numerically against an independent
+nothing else in this per-channel path. (The legacy library baker
+\texttt{caust::bake} uses fixed achromatic geometry and width-only dispersion;
+it is the Python parity reference, not the headline benchmark path.) We verify
+the exponent numerically against an independent
 computation in Section~\ref{sec:verify-scaling}.
 
 \subsection{Asymptotic correspondence and band-local normalisation}
@@ -372,8 +403,9 @@ computation in Section~\ref{sec:verify-scaling}.
 
 To substitute the geometric singularity with a wave profile while conserving energy,
 one might hope to evaluate a closed-form global normalisation constant.
-Because $|\Ai|^2$ asymptotically tracks the geometric $b^{-1/2}$ tail,
-such a global constant cannot exist on $\mathbb{R}$.
+Because $|\Ai|^2$ and the geometric density share the same $b^{-1/2}$ tail
+scaling (up to a constant factor), such a global constant cannot exist on
+$\mathbb{R}$.
 
 \begin{lemma}[Asymptotic divergence of the Airy tail]
 \label{lem:notl1}
@@ -406,10 +438,12 @@ average that produce the integrand are cited, not formalised.
 
 \begin{corollary}[Correspondence principle and band-local normalisation]
 \label{cor:norm}
-The $\sqrt{L}$ tail divergence of Lemma~\ref{lem:notl1} exactly reproduces the
-$\sqrt{L}$ growth of the geometric tail $\int_0^L (2\sqrt{b})^{-1}\dd b = \sqrt{L}$.
-Far from the fold, the wave intensity naturally converges to the classical geometric
-ray density. Because the geometric model carries infinite power over an unbounded domain,
+The $\sqrt{L}$ tail divergence of Lemma~\ref{lem:notl1} has the same
+$\sqrt{L}$ scaling as the geometric tail
+$\int_0^L b^{-1/2}\dd b = 2\sqrt{L}$, with the wave tail smaller by the
+constant factor $1/(2\pi)$; this is a scaling correspondence, not an exact
+amplitude match. Far from the fold, the wave intensity naturally converges to
+the classical geometric ray density. Because the geometric model carries infinite power over an unbounded domain,
 the wave profile is likewise not normalisable on $\mathbb{R}$.
 Energy conservation cannot, therefore, be defined globally; it must be defined
 \emph{locally within a bounded band}, where both the geometric flux and the Airy
@@ -444,9 +478,9 @@ mean tail intensity                 & $(2\pi\sqrt{u})^{-1}$ & Lemma~\ref{lem:not
 \includegraphics[width=\textwidth]{figures/fig3_airy.pdf}
 \caption{Panel (a): the fold intensity $|\Ai(-u)|^2$ used by the correction
 \eqref{eq:profile}, computed with \texttt{scipy.special.airy}. The profile is bounded,
-peaks at $X = 1.0188$ \emph{beside} the fold; the fold itself is not the peak, and its
+peaks at $u = 1.0188$ \emph{beside} the fold; the fold itself is not the peak, and its
 oscillations tighten away from the fold. Panel (b): the same function's normalising
-integral fails to converge, growing as $\pi^{-1}\sqrt{L}$ over a truncated band.
+integral over $[-L,L]$ fails to converge, growing as $\pi^{-1}\sqrt{L}$.
 Lemma~\ref{lem:notl1} explains why the correction is a discrete band ratio \eqref{eq:kstar}; a constant is impossible.}
 \label{fig:airy}
 \end{figure*}
@@ -463,11 +497,13 @@ b(s) \;&=\; 0.15 + 0.85\,P(s;w) .
 \end{aligned}
 \label{eq:profile}
 \end{equation}
-The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The implementation coordinate is $u=s/w\ge0$, where $s$ is the unsigned Euclidean distance to the detected fold band (zero on the band, increasing outward; Section~\ref{sec:ours-distance}); the $[0,8]$ table therefore evaluates the illuminated branch of $|\Ai(-u)|^2$. With the physical width $w=d$ this is the paper's $X$ on the illuminated side, up to the finite band half-width; the shadow branch ($u<0$) is not represented by the shipped path. The C++ renderer uses the unsigned EDT. The additive floor $0.15$ keeps the
+The normaliser is the $0.286928$ of Table~\ref{tab:airyfacts}, and it is a \emph{peak} normalisation, because Lemma~\ref{lem:notl1} forbids an integral one. The implementation coordinate is $u=s/w\ge0$, where $s$ is the unsigned Euclidean distance to the detected fold band (zero on the band, increasing outward; Section~\ref{sec:ours-distance}); the $[0,8]$ table therefore evaluates the illuminated branch of $|\Ai(-u)|^2$. With the heuristic reference width $w=d$ this is the paper's $X$ on the illuminated side, up to the finite band half-width; the shadow branch ($u<0$) is not represented by the shipped path. The C++ renderer uses the unsigned EDT. The additive floor $0.15$ keeps the
 profile nonzero at the Airy zeros (the first at $u=2.338$), so the band does not
 print a zero ring; the $5w_c$ support is a separate display choice. The
 profile is evaluated through a 2048-entry table on $u \in [0,8]$ with linear
 interpolation, and $s$ is the Euclidean distance transform of the detected band.
+The implementation coordinate $u=s/w_c\ge0$ is distinct from the receiver point
+$\mathbf{u}$ and from the canonical coordinate $X$ of \eqref{eq:canonical}.
 
 \subsection{Dispersion, from measured data}
 \label{sec:dispersion}
@@ -492,11 +528,11 @@ least, so red must land farthest from the axis. The chromatic ordering in every
 figure of this paper is a consequence of \eqref{eq:sellmeier}, \eqref{eq:rubin} and \eqref{eq:perchannel}; we added no effect.
 
 The source subtends $0.53^\circ$, which at the receiver distance of this
-scene corresponds to a geometric blur of roughly $925\,\mu\text{m}$. The
-physical fringe spacing implied by \eqref{eq:scalelaw} for this geometry is
-$d \approx 6.8\,\mu\text{m}$, about \num{136} times smaller. A fully incoherent
-treatment would therefore wash the fringes out; the fringes in this paper
-represent a \emph{resolvable wave feature of the coherent-limit model},
+scene corresponds to a geometric blur of roughly $925\,\mu\text{m}$. Relative
+to the heuristic reference width $d \approx 6.8\,\mu\text{m}$, the blur is about
+\num{136} times larger (and the true fold width is not fixed, Section~\ref{sec:scaling}).
+A fully incoherent treatment would therefore wash such fringes out; the fringes in
+this paper represent a \emph{resolvable wave feature of the coherent-limit model},
 not a prediction of what a photograph under the sun would show.
 Section~\ref{sec:limits-coherence} treats this as the method's principal limitation.
 
