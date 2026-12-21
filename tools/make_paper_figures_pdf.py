@@ -469,7 +469,7 @@ def fig_dispersion():
 
 # ------------------------------------------------------------------- figure 9
 def fig_efficiency():
-    """RMSE vs splat budget: the regime where we lose is visible."""
+    """Synthetic resolution study from tail_study.py (EVIDENCE §88)."""
     splats = [65000, 262000, 1000000, 4200000, 16800000]
     mc = [0.12294, 0.07838, 0.06445, 0.06101, 0.06013]
     o_s = [65000, 262000, 1000000]
@@ -477,18 +477,13 @@ def fig_efficiency():
     fig, ax = plt.subplots(figsize=(COL, COL * 0.74))
     ax.plot(splats, mc, marker="s", color="0.45", ms=3.2,
             label="geometric MC (M samples/cell)")
-    ax.plot(o_s, o_r, marker="o", color="black", ms=3.2, label="ours (1 pass)")
-    ax.axhline(0.06013, color="0.6", lw=0.6, ls="--")
-    ax.annotate("MC error floor $0.06013$", xy=(2e6, 0.06013), xytext=(2.2e5, 0.047),
-                fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.5))
-    ax.annotate("we lose\nbelow here", xy=(262000, 0.07838), xytext=(4.2e4, 0.098),
-                fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.5))
+    ax.plot(o_s, o_r, marker="o", color="black", ms=3.2, label="Airy-corrected pass")
     ax.set_xscale("log")
     decade_ticks(ax, "x")
     ax.set_xlabel("splats (log scale)")
-    ax.set_ylabel("RMSE vs converged wave reference")
+    ax.set_ylabel("RMSE vs synthetic wave reference")
     ax.legend(frameon=False, loc="upper right")
-    save(fig, "fig9_efficiency", "cost vs accuracy")
+    save(fig, "fig9_efficiency", "synthetic resolution study")
 
 
 # ------------------------------------------------------------------- figure 10

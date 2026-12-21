@@ -51,15 +51,17 @@ In the same commit, also update every document that repeats the claim:
 * Every quantitative claim names its evidence section (`EVIDENCE §x`) and the
   tool that produced it.
 * Withdrawn claims stay withdrawn. The register is `docs/EVIDENCE.md §0.2`.
-* **Fringe scale.** Canonical physical fringe width is **6.77 µm** (Eq. 14);
-  first Airy zero **15.84 µm**. `airy_scale = 1.5 mm` is a **220× display
-  exaggeration**. The shipped ripple clips at `0.123 mm` are **18× the canonical
-  scale** and are labelled *operational*, never *physical*. Sun blur at ~100 mm is
-  **925 µm**, i.e. **136×** the fringe spacing: solar fringes are not visible.
+* **Fringe scale.** The 6.77 µm width and 15.84 µm Airy zero from Eq. 14
+  are heuristic reference values (EVIDENCE §86.1). The original 1-D fit was not
+  on the 2-D fold. The 1.5 mm stills and 0.123 mm ripple clips use operational
+  widths, roughly 220× and 18× that reference. The estimated solar footprint
+  of 925 µm at ~100 mm is about 136× the heuristic width.
+
 * **Benchmark scope.** One scene family, one machine, one sun angle. The headline
   is a production-cost result for that family, not a general speed-up. State the
-  ties and losses (5 mm tiles, static-camera ripple clip, Monte Carlo below
-  ~262 k splats).
+  ties and losses (5 mm tiles and the static-camera ripple clip). In the
+  separate synthetic study, cite the sampled 65k and 262k budgets as in-model
+  RMSE observations (EVIDENCE §88).
 * **No apparatus validation.** Every check is simulation against simulation.
   Do not imply a photograph has confirmed the model; `docs/PHYSICAL_TEST.md` is a
   protocol, not a result.
@@ -92,7 +94,7 @@ hardcode a page count in prose without rebuilding.
 
 `python tools/verify_refs.py` needs network access. HTTP 429 is rate limiting,
 not a bibliography failure; rerun later and record any DOI that still does not
-resolve. `tools/refs_verified.json` is a cache, not a source of truth.
+resolve. `out/research/refs_verified.json` is a cache, not a source of truth.
 
 ## Figures and media
 
@@ -101,7 +103,7 @@ resolve. `tools/refs_verified.json` is a cache, not a source of truth.
 * Never hand-edit a generated PDF or PNG. Edit the generator and rebuild.
 * README media: `python tools/make_no_exaggeration_figure.py --force` and
   `python tools/ripple_gifs.py`. The left panel of `no_exaggeration.png` is the
-  canonical 6.77 µm scale; the right panel is the labelled 220× comparison.
+  heuristic 6.77 µm reference; the right panel is the labelled 220× comparison.
 * Plot labels use `\SI`/`\num` and the same units as the paper.
 
 ## Code and prose conventions

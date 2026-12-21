@@ -134,7 +134,7 @@
 \bibitem[SY21]{steinberg2021}
 \textsc{Steinberg S., Yan L.-Q.}:
 \newblock A generic framework for physical light transport.
-\newblock \emph{ACM Transactions on Graphics 40}, 4 (2021), 1--20.
+\newblock \emph{ACM Transactions on Graphics 40}, 4 (2021), 139:1--139:20.
 
 \bibitem[Vea97]{veach1997}
 \textsc{Veach E.}:
@@ -147,11 +147,10 @@
   the Plane into the Plane}.
 \newblock \emph{Annals of Mathematics 62}, 3 (1955), 374--410.
 
-\bibitem[YHJ{\etalchar{*}}18]{yan2018}
-\textsc{Yan L.-Q., Hasan M., Jakob W., Lawrence J., Marschner S., Ramamoorthi
-  R.}:
+\bibitem[YHW{\etalchar{*}}18]{yan2018}
+\textsc{Yan L.-Q., Ha{\v{s}}an M., Walter B., Marschner S., Ramamoorthi R.}:
 \newblock Rendering specular microgeometry with wave optics.
-\newblock \emph{ACM Transactions on Graphics 37}, 4 (2018), 1--10.
+\newblock \emph{ACM Transactions on Graphics 37}, 4 (2018), 75:1--75:10.
 
 \bibitem[ZGJ20]{zeltner2020}
 \textsc{Zeltner T., Georgiev I., Jakob W.}:

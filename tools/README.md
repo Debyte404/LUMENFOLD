@@ -32,7 +32,7 @@ These share no code with the estimator, which is the point.
 | `flux_weight_eval.py` | `showcase --splat-weight flux` (cos(theta_in) per wall sample, no 1/\|J\|) scored against the truth: raw estimator vs jac, and the pipeline with the shipped and U bands. EVIDENCE 63. |
 | `check_lean.py` | Builds `lean/` (Lean 4 + Mathlib), rejects `sorry`/`admit`/`axiom`, prints `#print axioms` for all 45 theorems (34 cited in the paper), and fails if a theorem the paper cites via `\leanref{}` is missing. Audit C13. EVIDENCE 65-83. |
 | `flux_u_float_remeasure.py` | flux + U and shipped scored from unclipped float dumps (`showcase --dump-float x.npy`: float32 (N, N, 3), row 0 = +Y). EVIDENCE 64. |
-| `breadth_study.py` | Threshold-free breadth: the smallest receiver area holding 50% / 80% of the power, for a field vs the brute-force truth, plus top-1% core coverage and the ceiling-plateau fraction. `--cycles` scores the Cycles differential (ortho_glass − ortho_nocaustic, sRGB→linear) on the same grid/truth. `--bake` runs the pipeline ablation through `showcase --ablate raw\|cap\|band\|full --splat-weight jac\|count` (defaults bit-identical to the shipped bake). EVIDENCE 61, 83. |
+| `breadth_study.py` | Half-power and 80%-power areas, threshold and equal-area core coverage, and peak plateau. Equal-area coverage uses fractional weights for cutoff ties. `--cycles` scores the linearized Cycles differential on the same grid as the reference. `--bake` repeats the pipeline ablation (EVIDENCE §§61, 83, 87–88). |
 | `spmm_vs_groundtruth.py` | SPPM scored on the same axis, with the sign convention stated. `--figure-data` rewrites the quality arrays in `docs/data/figure_data.json`. |
 | `metric_parity_check.py` | Scores all methods under both estimator conventions and reports where the ordering flips — this is what caught the false `r = 0.40` for SPPM. |
 | `fold_diag.py` | Fold-locus convergence: analytic `\|det J\|` vs the intensity percentile. |
@@ -82,7 +82,7 @@ These share no code with the estimator, which is the point.
 | `check_dual_format.py` | Prove the CGF and IEEE editions share the same body, abstract, and canonical claim values. |
 | `check_paper.py` | Dangling \ref targets, uncited bibliography entries, missing citations. |
 | `scan_ai_tells.py` | AI-writing tells in the manuscript (strips LaTeX comments first; the naive version over-counted em dashes 20x). |
-| `verify_refs.py`, `verify_refs2.py` | Every citation checked against the Crossref API; caught three wrong references. |
+| `verify_refs.py` | Resolves the exact DOIs in the current shared bibliography and caches their returned metadata. `verify_refs2.py` records the older title-search approach. |
 | `airy_honesty_sweep.py` | What narrowing the Airy band to the operational clip width (0.123 mm, 18× the heuristic reference 6.8 µm) costs (fringe colour vs aliasing). |
 | `colour_study.py` | Caustic + fringe colour over the full 4x5x4 factorial, from the traced ray map (3 traces serve all 80 combinations). |
 | `colour_experiments.py` | The rendered visual proof: medium grid, fixed-camera sun orbit (needs `--cam-fixed`), source sweep as a palindrome. `--mode verify` proves the az/el flags reproduce the default bit-exactly. |
@@ -96,7 +96,8 @@ These share no code with the estimator, which is the point.
 | `fix_spmm_exposure.py`, `tune_spmm_scale.py` | Calibrate the SPMM clip's exposure to the Blender one. |
 | `make_comparison_figure.py` | The photograph / ours / Cycles comparison figure. |
 | `airy_caustic.py` | Python reference baker for the pool scene, and its comparison image. |
-| `efficiency_study.py` | Accuracy vs splat budget: Monte-Carlo against the deterministic pass. |
+| `efficiency_study.py` | Historical synthetic study with an intensity-percentile detector and a 1024² reference. |
+| `tail_study.py` | Produces the paper's sample-count RMSE and tail statistics against the internal 2048² synthetic reference (EVIDENCE §88). |
 | `gen_lut.py` | Regenerate the Airy LUT header from its `.npz` source. |
 | `make_hero.py` | 3-way animated hero comparison (ours vs Cycles vs SPPM) for repository and documentation. |
 | `make_all_figures.py` | Runs all figure producers in sequence and gates on `figure_lint.py`. |

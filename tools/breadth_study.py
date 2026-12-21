@@ -6,7 +6,7 @@ Pre-registered in docs/superpowers/plans/2026-12-06-breadth-investigation.md.
 Metric: each map is BOX-resampled to the truth grid (verify_ray_map: 512^2 over
 +-0.16 m) and normalised to unit power. A50 / A80 = the smallest fraction of the
 receiver that holds 50% / 80% of the power. Breadth ratio = A(map) / A(truth).
-Fair core coverage: the map's top-1% mask over the truth's top-1% core.
+Core coverage: threshold masks and fixed-area expected recall under cutoff ties.
 
 > `breadth_study.py --cycles` scores the Cycles differential (ortho_glass −
 > ortho_nocaustic, sRGB→linear) on the same grid/truth; EVIDENCE 83.
@@ -47,6 +47,17 @@ def to_truth_grid(field, shape):
                       .resize(shape[::-1], Image.BOX), dtype=np.float64)
 
 
+def equal_area_coverage(field, core):
+    """Expected core recall when cutoff ties share a fixed top-1% pixel budget."""
+    values = field.ravel()
+    count = max(1, round(0.01 * values.size))
+    cutoff = np.partition(values, values.size - count)[values.size - count]
+    above = field > cutoff
+    tied = field == cutoff
+    tie_weight = (count - above.sum()) / tied.sum()
+    return float(((above & core).sum() + tie_weight * (tied & core).sum()) / core.sum())
+
+
 def score(name, m, gt, gt_core):
     m = m / m.sum()
     a50, a80 = area_frac(m, 0.5), area_frac(m, 0.8)
@@ -55,14 +66,16 @@ def score(name, m, gt, gt_core):
     # can then exceed 1% of the frame; its area is reported alongside.
     top = m >= np.percentile(m, 99)
     cov = float((top & gt_core).sum() / gt_core.sum())
+    equal_cov = equal_area_coverage(m, gt_core)
     plateau = float((m >= m.max() * (1 - 1e-6)).mean())
     r = {"A50": a50, "A80": a80, "A50_ratio": a50 / GT["A50"],
          "A80_ratio": a80 / GT["A80"], "core_cover_top1": cov,
+         "core_cover_equal_area": equal_cov,
          "top1_mask_area": float(top.mean()), "plateau_at_max": plateau}
     print("%-24s A50 %6.3f%% A80 %6.3f%% r50 %5.2fx r80 %5.2fx  core %5.1f%% "
-          "(mask %4.2f%%)  plateau %5.2f%%"
+          "(mask %4.2f%%)  equal-area core %5.1f%%  plateau %5.2f%%"
           % (name, 100 * a50, 100 * a80, r["A50_ratio"], r["A80_ratio"],
-             100 * cov, 100 * top.mean(), 100 * plateau))
+             100 * cov, 100 * top.mean(), 100 * equal_cov, 100 * plateau))
     return r
 
 

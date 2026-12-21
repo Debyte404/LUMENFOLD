@@ -27,7 +27,7 @@ list of what a photograph *cannot* settle.
 | the fold's position | the sharp bright edge at the radius where the ray map folds | visual/radial profile | few mm |
 | dispersion ORDER | **red lands farther out than blue** | per-colour centroids in the photo | direction |
 | dispersion SIZE | R-B separation = **4.9% of the edge radius** (5 mm on 102 mm; was 2.9% of centroid radius under the legacy Cauchy) | per-colour edges | +-1% |
-| peak boundedness | the fold's intensity is **finite**, a ridge not a spike | HDR exposure, peak/background ratio | see below |
+| transverse profile | geometric and wave model profiles after source and detector integration | calibrated HDR line profiles and instrument response | set before comparing the models |
 
 `tools/physical_predictions.py` prints these from the current bake;
 `tools/verify_against_photo.py` measures the same quantities from a photograph.
@@ -40,7 +40,7 @@ Two independent reasons, both fatal:
 
 1. **The fringes do not exist under this illumination.** A fold has a heuristic
    reference width of **6.8 um** for this geometry (not a derived physical width; EVIDENCE 86.1) (first Airy zero at
-   15.8 um; `tools/fringe_scale.py`, from the ray map's cubic term and Eq. 14).
+   15.8 um; `tools/fringe_scale.py`, from the historical 1-D fit and Eq. 14).
    But a source of finite angular size blurs the pattern by `angle x distance`:
    the sun is 0.53 deg, and at ~100 mm to where the caustic forms that is
    **925 um — 136x the fringe spacing**. The fringes are washed out. Under a real
@@ -59,13 +59,13 @@ legible; they do not depict reality, and no photograph can confirm them.** Any
 statement implying the fringe pattern has been or could be experimentally
 validated should be removed.
 
-**What survives that critique is boundedness.** The physical claim of the wave
-model is not "there are fringes" but "the intensity stays finite at the fold
-instead of diverging". That IS testable: photograph the caustic with HDR
-(exposed for the caustic, not the background) and compare the peak-to-background
-ratio against the prediction. A geometric ray model predicts a divergence; a
-wave model predicts a bounded ridge. If the measured peak is finite and matches
-the bounded prediction, that is real evidence.
+**Compare instrument-integrated profiles.** Both a geometric fold and a wave
+model can yield a finite measured peak once integrated over the detector pixels
+and source angles. Record the illumination, detector sampling, optics and
+exposure response. Compare calibrated line profiles with both forward models
+after applying the same instrument response. A coherent-source fringe test
+also needs the local fold strength from the full map. The 6.8 µm heuristic
+reference is for scale comparison (EVIDENCE §86.1).
 
 ## 3. The apparatus
 
@@ -95,7 +95,8 @@ In rough order of how badly it would hurt:
   from 1.5 glass radii;
 * **blue landing farther out than red** — that inverts the index ordering and
   the per-channel ray map is simply wrong;
-* a fold intensity consistent with a divergence, with no bounded ridge;
+* a calibrated coherent-source line profile inconsistent with the predicted
+  fold profile after applying the source and detector response;
 * a caustic with fine fringes visible under sunlight, which would mean our
   understanding of the source-blur argument is wrong.
 

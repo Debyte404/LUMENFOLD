@@ -3,22 +3,18 @@
 \label{sec:cg}
 %-----------------------------------------------------------------------
 
-Every caustic method in production use estimates \eqref{eq:irradiance}.
-Rendering caustics by following light through curved bodies is as old as
-global-illumination rendering itself \cite{mitchell1992}; what has changed since
-is the estimator. The object being estimated has not changed. The
-methods differ in how they sample the surface-to-receiver map and in how they
-turn samples into a density, and the differences matter enormously for cost and
-variance. They do not differ in the integrand, and the integrand is what
-Lemma~\ref{lem:diverge} says is unbounded. This section reads the standard
-constructions as answers to the kinematic problem, so that the boundary of
-their validity can be stated exactly.
+Ray based caustic estimators share the geometric transport problem in
+\eqref{eq:irradiance}. Early work on curved reflectors already addressed how
+to locate specular paths and weight them \cite{mitchell1992}. Photon mapping
+and camera based methods solve related sampling problems from opposite
+directions. Their pixel estimates remain meaningful at a fold because the
+singular density in Lemma~\ref{lem:diverge} is locally integrable.
 
 \subsection{Estimating a push-forward}
 \label{sec:two-families}
 
 Estimating $I(\mathbf{u})$ requires samples of $\Hm$ and a way to convert them
-into a density at $\mathbf{u}$. There are exactly two families in practice.
+into a density at $\mathbf{u}$. We outline two common sampling strategies.
 
 \emph{Forward} methods sample the surface, push the samples through $\Hm$, and
 estimate the resulting density where the samples land. Photon mapping
@@ -32,11 +28,11 @@ term that contains the same $1/|\detJ|$ factor. Path tracing with next-event
 estimation, bidirectional path tracing, and the manifold-based methods
 \cite{hanika2015,zeltner2020} are members. These avoid storing photons: they solve for the connection point directly.
 
-Both families are Monte Carlo estimators of the same integral. Both are
-unbiased for the \emph{integral} of $I$ over a pixel, which is what a renderer
-must produce. The trouble is not unbiasedness in the integral sense; it is that
-the integrand's unboundedness turns into variance that grows without limit as
-the pixel shrinks or the kernel narrows.
+The two strategies can target the same geometric pixel integral. A finite
+photon kernel changes that target by smoothing the field, and its bias
+depends on bandwidth. Directly sampling a singular factor can also give
+high variance near a fold. The variance depends on the sampling density and
+the quantity being estimated.
 
 \subsection{Forward: photon mapping and the bias at the fold}
 \label{sec:photonmap}
@@ -55,7 +51,7 @@ recurring source of the method's failures.
 
 \begin{lemma}[Kernel smoothing and the fold singularity]
 \label{lem:kdebias}
-Let $K_h$ be a symmetric kernel with $\int K_h = 1$, and let $I$ be the
+Let $K_h=h^{-1}K(\cdot/h)$ with $K$ a bounded, symmetric unit-mass kernel supported on $[-1,1]$, and let $I$ be the
 push-forward density of \eqref{eq:irradiance}. Near the fold, where
 $I(b) \sim C b^{-1/2} H(b)$ in the normal coordinate $b$ of \eqref{eq:normalform},
 $I$ is not twice differentiable at $b=0$, so standard $O(h^2 \nabla^2 I)$ bias

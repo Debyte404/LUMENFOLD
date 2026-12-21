@@ -97,25 +97,20 @@ def main():
     print(f"  withdrawn heuristic formula (early draft):    delta = {delta_withdrawn*1e6:8.1f} um")
     print(f"  what renderer uses for visibility:            airy_scale = {AIRED*1e6:8.1f} um")
 
-    # Does the fringe pattern survive the source's angular size at all?
+    # Compare the angular footprint with the heuristic reference width.
     SUN_ANGLE = np.radians(0.53)      # the real sun
     L_TO_CAUSTIC = 0.10               # glass to where the caustic forms, m
     blur = SUN_ANGLE * L_TO_CAUSTIC
     print()
-    print("  ...under a real sun, fringes do not exist:")
+    print("  Solar footprint estimate:")
     print(f"     source angular size 0.53 deg at {L_TO_CAUSTIC*1000:.0f} mm "
           f"blurs by {blur*1e6:.0f} um")
-    print(f"     that is {blur/d_eq14:.1f}x the heuristic reference width -> washed out")
+    print(f"     that is {blur/d_eq14:.1f}x the heuristic reference width")
     print()
-    print("  CONCLUSION: the 6.77 um number is retained only as a heuristic display")
-    print("  reference; a genuine 2-D fold calculation has no single scalar c along")
-    print("  the caustic curve. The defensible physical claim is boundedness, not")
-    print("  the fringe pattern or its width.")
-    print()
-    print("  What the wave model does predict PHYSICALLY, and a photograph can")
-    print("  test, is that the intensity stays FINITE at the fold instead of")
-    print("  diverging: a bounded bright ridge, not a singularity. That is the")
-    print("  claim to take to an experiment - boundedness, not pattern.")
+    print("  The local strength varies along the actual fold curve. Predicting")
+    print("  fringe visibility requires that strength and the source and detector")
+    print("  response. Both geometric and wave models can give a finite measured")
+    print("  peak after pixel and source integration.")
 
 
 if __name__ == "__main__":

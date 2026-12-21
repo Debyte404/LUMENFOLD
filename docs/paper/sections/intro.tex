@@ -3,161 +3,76 @@
 \label{sec:intro}
 %-----------------------------------------------------------------------
 
-\IEEEPARstart{A}{caustic} is the envelope of a family of refracted or reflected rays. Where the
-envelope touches the receiving surface, neighbouring rays cross, the
-surface-to-receiver map loses rank, and the ray density that a renderer
-integrates becomes infinite. Every production caustic method in use today
-integrates that density. The methods differ in how they estimate the integral:
-photon maps store the ray density as points \cite{jensen1996}, SPPM does so
-with a radius that shrinks as it converges \cite{hachisuka2008}, and path tracers
-connect vertices \cite{veach1997}. They share the integrand, and the
-integrand is singular on the very feature the user is trying to see.
+A curved glass in sunlight can project a bright ridge onto
+a table. The ridge forms near a fold, where neighbouring rays meet and the
+surface-to-receiver map loses rank. Geometric optics assigns an unbounded
+pointwise density to the fold, although the flux integrated over a pixel
+is finite. Under coherent illumination, the local cubic phase gives an Airy
+diffraction pattern with a characteristic width proportional to $\lambda^{2/3}$
+\cite{airy1838,berry1980,nye1999}.
 
-This paper starts from that observation. The theory comes first, which is why
-the paper opens with kinematics and not with rendering. The singularity is the
-fold of a smooth map. It has a normal form, and
-the normal form dictates both how the geometric estimate fails and what the
-correct description near the fold looks like. The normal form also fixes a
-number: the fold
-is described near its degeneracy by a cubic phase, and the cubic phase carries
-one wavelength and one geometric coefficient, whose ratio is a length. That length scales as $\lambda^{2/3}$; neither $\lambda$ nor the Fresnel $\sqrt{\lambda}$ describes it. Nobody fits that exponent; it falls out of the normal form,
-and it is what makes a per-channel fringe width more than a decoration.
-
-The practical side follows. If the wave description is right near the
-fold, and the geometric description is right away from it, then a single
-estimator can use each where it is valid, at the cost of detecting where the
-boundary is. We implement that estimator and then spend the second half of the
-paper trying to falsify it against the tools that practitioners actually run.
-The evaluation is deliberately unflattering in its construction. The ground
-truth is an independent brute-force trace that shares no code with the method
-under test; the reference conforming solver is PBRT-v4 SPPM \cite{pharr2023};
-and a path-traced comparison is produced by Blender Cycles on the same geometry, with each renderer's index and source model stated explicitly in Section~\ref{sec:protocol}. Where our method loses, we say so.
-
-\subsection{Why the kinematics come first}
+\subsection{From the ray map to the fold}
 \label{sec:why-kinematics}
 
-A caustic renderer can be written without ever writing down the map
-that is being inverted, and most of the literature discourages doing so: photon
-mapping is presented as a Monte Carlo estimator over paths, and its convergence
-is discussed in terms of sample counts and radii. That presentation is
-efficient, but it hides the one property that decides whether the method can
-work at all. A pointwise density estimator whose target integrand diverges is
-not a convergence-rate problem: a point sample cannot represent an unbounded
-value, naive uniform splatting has unbounded variance, and a denoiser hides the
-failure behind a smooth blur that no longer means anything (pixel-integrated
-estimators can converge, but slowly, as Section~\ref{sec:fold} states). The only useful question is
-whether the estimator's support contains the singular set, and that question is
-answered by the rank of a Jacobian.
+The ray map gives us a quantity to detect before applying a local correction:
+the determinant of its Jacobian vanishes on the fold. In
+Section~\ref{sec:kinematics}, we derive the map for our scene and state the
+conditions under which its push-forward has the expected fold singularity.
+The same section derives the canonical Airy profile from the cubic phase
+and distinguishes the wavelength scaling law from a scene-specific width.
 
-We write the kinematics down. Section~\ref{sec:kinematics} defines the
-surface, the ray map, and the exact irradiance it induces, which is the
-push-forward of the surface measure. The fold locus is then the zero set of the
-Jacobian determinant. We prove the two statements the rest of the paper leans
-on. First, the fold density is unbounded pointwise and naive uniform point splatting has unbounded variance, while the pixel-integrated band flux remains finite (Lemma~\ref{lem:diverge}, Corollary~\ref{cor:integrable}). Second, the correct local description is
-the canonical fold integral whose amplitude envelope is the Airy function
-(Proposition~\ref{prop:foldnormal}). From the same normal form we extract the
-wavelength scaling (Corollary~\ref{cor:scaling}) and, because we have been
-bitten by this, the statement that the resulting intensity is not integrable.
-A correction built on it cannot be normalised by a constant
-(Lemma~\ref{lem:notl1}).
-
-\subsection{How computer graphics builds caustics}
+\subsection{Geometric rendering methods}
 \label{sec:why-cg}
 
-Section~\ref{sec:cg} then reads the standard constructions as answers to the
-kinematic problem, which makes their shared limitation visible. Forward
-constructions, such as photon mapping and its progressive variant, estimate the
-push-forward by depositing samples and integrating density. Backward
-constructions, including path tracing and the bidirectional and vertex-connection
-variants \cite{veach1997,muller2017}, estimate it by connecting vertices
-and dividing by a geometric term. Both factor the same $1/|\detJ|$, and both
-become invalid exactly on $\fold$. The section states where each family is
-exact, where each is merely expensive, and where neither can be repaired,
-because that boundary is what the hybrid estimator is built around.
+Photon mapping and its progressive variants estimate geometric transport
+from deposited photons \cite{jensen1996,hachisuka2008,hachisuka2009}. Path tracing
+and manifold methods construct light paths from the camera side or connect
+sampled vertices \cite{veach1997,hanika2015}. A finite pixel or photon kernel
+can average over the singularity. We discuss how the resulting bias and
+variance depend on the estimator in Section~\ref{sec:cg}.
 
-\subsection{The current way, and the way we take}
+\subsection{The hybrid bake and its evaluation}
 \label{sec:why-current}
 
-Sections~\ref{sec:current} and \ref{sec:ourway} are the two halves of the
-comparison. The first section measures what current practice produces and costs. We
-take the position that a comparative claim is only meaningful if all methods
-are scored on one geometry with common metrics and with the material and source
-models each renderer can represent stated explicitly. The section
-therefore reports both the numbers and the estimator convention that produced
-them, including one previously published statistic that we withdraw because it
-was an artefact of that convention
-(Section~\ref{sec:verify-metric}).
+We build a geometric splat field and replace the distribution inside a
+detected band with a smoothed field modulated by an Airy profile. The
+unwindowed Airy intensity is not integrable on the real line. Within the
+finite mask, a discrete ratio matches the original band sum before the
+display ceiling is applied.
 
-The second section states our method, which is small: keep the geometric
-quadrature, detect the fold band analytically from $|\detJ|$, and inside the
-band replace the divergent density with a normalised Airy profile while
-conserving the band's own measured flux. The method introduces three
-quantities (a detector percentile, a reference fringe width, and a ceiling),
-and Section~\ref{sec:results-ablation} measures the sensitivity to each.
+Our primary comparison uses an independent explicit-ray reference and
+rendered fields from PBRT-v4 SPPM and Blender Cycles. The geometry is shared
+up to the differences in Section~\ref{sec:protocol}, and the source and index
+settings are recorded for each renderer. We examine shape at several tile
+sizes and report timings for specific production workloads.
 
 \subsection{Contributions}
 \label{sec:contributions}
 
 \begin{itemize}
-\item We derive the fold's kinematics from the ray map, import the classical
-      normal form and Airy reduction into the splatting setting, and show how the
-      $\lambda^{2/3}$ fringe scaling enters the per-channel band width
-      (Section~\ref{sec:kinematics}).
-\item The Airy fold intensity tail is non-integrable on $\mathbb{R}$, which forces
-      the flux-conserving correction to be formulated as a band-local discrete flux ratio; a global constant is unphysical (Lemma~\ref{lem:notl1},
-      Section~\ref{sec:ours-normalisation}).
-\item A hybrid estimator follows, examined through a 1-D signed-profile Gaussian
-      control (a renderer-level Gaussian ablation remains open) and a parameter
-      sensitivity study (Sections~\ref{sec:ourway}, \ref{sec:results-ablation}).
-\item We evaluate in a structure-level comparison against PBRT-v4 SPPM and
-      Blender Cycles on one geometry, stating each renderer's index, source and
-      sampling configuration, with qualitative spectral verification against
-      Mitsuba~3 and documented estimator limitations
-      (Sections~\ref{sec:results}, \ref{sec:verify}).
-\item We analyse the colour of the caustic and its fringes under absorbing media
-      and non-solar source spectra. Bulk absorption and emission spectra modulate
-      channel throughput linearly, while the $\lambda^{2/3}$ scaling displaces fringe
-      peaks chromatically across the lit band (Section~\ref{sec:results-colour}).
-\item We test the next singularity stratum in the canonical normal form. The cusp
-      ($A_3$) case is implemented and verified: its Pearcey diffraction integral
-      regularizes the amplitude $|y|^{-1/3}$ divergence, but numerical evaluation
-      is a factor $2.1\times10^4$ more expensive than the 1D Airy lookup
-      (Section~\ref{sec:verify-cusp}).
-\item Methodological discrepancies from earlier drafts (fitted Cauchy vs Sellmeier
-      dispersion, tile metric conventions, and non-circular energy audits) are
-      documented with reproducible diagnostic scripts (Sections~\ref{sec:verify-index},
-      \ref{sec:verify-metric}).
+\item A geometric splat bake with a Jacobian-based fold detector and local
+      Airy redistribution, including the discrete flux ratio and display
+      ceiling (Section~\ref{sec:ourway}).
+\item Independent geometric comparisons and an analysis of which changes
+      to the band, clipping and profile affect the field
+      (Sections~\ref{sec:results} and~\ref{sec:verify}).
+\item Numerical checks of the canonical fold and cusp profiles, the effect
+      of pupil size on the fitted wavelength exponent, and verification
+      of selected derivations in Lean (Section~\ref{sec:verify} and the appendix).
 \end{itemize}
 
-The Airy function, the $\lambda^{2/3}$ scaling and catastrophe optics are
-classical \cite{airy1838,berry1980,nye1999}; we do not claim them as new
-physics. What is new here is the hybrid renderer-side formulation: a geometric
-splatting estimator with a band-local, flux-conserving discrete Airy ratio, a
-reproducible negative/positive verification suite, and a structure-level
-comparative evaluation that states where the estimator and the reference
-renderers differ.
-
-\subsection{What this paper does not claim}
+\subsection{Scope}
 \label{sec:notclaimed}
 
-The correction applies to folds. A cusp requires a Pearcey function in place of
-the Airy one; we build that case and measure it
-(Section~\ref{sec:verify-cusp}), and the construction carries over while the cost
-does not. That is a narrower claim than we would like, and a more useful one
-than leaving it open. Swallowtails and the umbilic normal forms are untested, and
-we make no claim about them (Section~\ref{sec:limitations}). We also do not
-validate against a physical
-apparatus. The comparison in this paper is entirely computational, against
-solvers and against an independent trace, and the quantities compared are
-therefore properties of those solvers and that scene. A laboratory measurement
-would test a different claim, and the scene here is specified precisely enough
-that someone may make it.
+The correction uses the illuminated branch of the Airy profile at unsigned
+distance. Its operational width and ceiling serve the raster display.
+The matched geometric reference checks the placement and shape of the
+caustic in simulation. Physical fringe prediction would require calibration
+of the local fold strength and validation under measured illumination.
 
 \subsection{Reading order}
 \label{sec:reading}
 
-Section~\ref{sec:kinematics} is self-contained and can be read as a short
-treatment of fold optics for graphics. Readers who want only the method should
-read Section~\ref{sec:ourway} after Section~\ref{sec:cg}; readers who question
-the numbers should read Section~\ref{sec:estimators} first, because three of our
-earlier errors lived there and not in the physics.
+Section~\ref{sec:ourway} describes the estimator. Sections~\ref{sec:protocol}
+and~\ref{sec:estimators} give the renderer settings and scoring conventions
+used in Section~\ref{sec:results}.

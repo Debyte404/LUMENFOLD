@@ -52,7 +52,7 @@ def c1_scale_law():
     claim_um = 6.77
     ok = approx(d * 1e6, claim_um, 0.02)
     record("scale law", "C1", ok,
-           f"Eq.14 with c={c} m, lambda=550 nm gives d = {d*1e6:.3f} um "
+           f"Eq.14 with heuristic input c={c} m at 550 nm gives d = {d*1e6:.3f} um "
            f"(paper: {claim_um} um)", f"{d*1e6:.3f} um")
     return d * 1e6
 
@@ -99,8 +99,8 @@ def c2_airy_zero():
 
 
 # --- C3: first-zero / second-zero ratio and the peak position ----------------
-def c3_profile(d_um):
-    if d_um is None:
+def c3_profile(d_um, first_zero):
+    if d_um is None or first_zero is None:
         return
     # second zero from the same quadrature
     lo, hi = -5.0, -3.0
@@ -120,11 +120,12 @@ def c3_profile(d_um):
         record("wave", "C3", False, "second-zero bracket failed")
         return
     first = 15.84
-    z1 = 2.338107410459767 * d_um
-    ok = approx(z1, first, 0.01) and approx(z2 / 2.338107410459767, 4.0879 / 2.3381, 0.01)
+    z1 = first_zero * d_um
+    ratio = z2 / first_zero
+    ok = approx(z1, first, 0.01) and approx(ratio, 4.0879 / 2.3381, 0.01)
     record("wave", "C3", ok,
            f"first zero {z1:.2f} um (paper {first} um); second zero "
-           f"{z2 * d_um:.2f} um; ratio {z2:.4f} (standard 1.7475)",
+           f"{z2 * d_um:.2f} um; ratio {ratio:.4f} (standard 1.7484)",
            f"z1={z1:.2f}um z2={z2*d_um:.2f}um")
 
 
@@ -133,15 +134,14 @@ def c4_washout(d_um):
     if d_um is None:
         return
     theta = 0.53
-    L = 0.200
-    blur = np.pi / 180 * (theta / 2) * L     # small-angle tan ~ rad
-    blur_exact = np.tan(np.pi / 180 * (theta / 2)) * L
+    L = 0.100
+    blur_exact = 2 * np.tan(np.deg2rad(theta / 2)) * L
     claim = 925e-6
     ratio = blur_exact / (d_um * 1e-6)
     ok = approx(blur_exact, claim, 0.02) and approx(ratio, 136.0, 0.02)
     record("solar", "C4", ok,
-           f"0.53 deg at 200 mm blurs {blur_exact*1e6:.0f} um; ratio to "
-           f"{d_um:.2f} um spacing = {ratio:.1f} (paper: 925 um, 136x)",
+           f"0.53 deg angular diameter at 100 mm spans {blur_exact*1e6:.0f} um; "
+           f"ratio to the {d_um:.2f} um heuristic reference = {ratio:.1f}",
            f"{blur_exact*1e6:.0f} um, {ratio:.1f}x")
 
 
@@ -153,8 +153,8 @@ def c5_subpixel(d_um):
     ratio = px * 1000 / d_um
     ok = approx(ratio, 46.0, 0.03)
     record("raster", "C5", ok,
-           f"320 mm / 1024 = {px*1000:.1f} um/px = {ratio:.1f}x the fringe "
-           f"spacing (paper: ~46x, 312.5 um/px)", f"{ratio:.1f}x")
+           f"320 mm / 1024 = {px*1000:.1f} um/px = {ratio:.1f}x the "
+           f"heuristic reference width", f"{ratio:.1f}x")
 
 
 # --- C6: wavelength scaling -------------------------------------------------
@@ -424,8 +424,8 @@ def main():
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     print("=== fresh audit", stamp, "===")
     d_um = c1_scale_law()
-    c2_airy_zero()
-    c3_profile(d_um)
+    first_zero = c2_airy_zero()
+    c3_profile(d_um, first_zero)
     c4_washout(d_um)
     c5_subpixel(d_um)
     c6_lambda_scaling()

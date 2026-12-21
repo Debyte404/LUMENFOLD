@@ -3,22 +3,16 @@
 \label{sec:current}
 %-----------------------------------------------------------------------
 
-The comparison in this paper is against three solvers in current practice:
-PBRT-v4's stochastic progressive photon mapping, Blender Cycles' path tracer,
-and Mitsuba~3. They were chosen because they are the tools a practitioner would
-reach for, because two of them are open and inspectable, and because between
-them they cover both estimator families of Section~\ref{sec:cg}. This section
-states what each was asked to do, what it cost, and what it produced.
+We compare the bake with PBRT-v4 SPPM and Blender Cycles on a cylinder scene
+and use Mitsuba~3 for a separate qualitative spectral check. The source and
+index settings differ between methods and are specified below.
 
 \subsection{The solvers}
 \label{sec:solvers}
 
 \paragraph{PBRT-v4 SPPM.} PBRT \cite{pharr2023} is the reference implementation
 of the book's rendering algorithms. Its SPPM integrator
-\cite{hachisuka2008} is the strongest conforming caustic solver available
-without special-purpose machinery, and it is the solver we treat as the
-\emph{reference conforming method}: it estimates the same integrand as we do,
-it does not use wave optics, and it is consistent in the limit. The scored shape
+\cite{hachisuka2009} gives us a progressive photon density estimate as a geometric reference. The scored shape
 render is the archived \texttt{out/pbrt/pbrt\_shape\_optics.pbrt}: $512^2$,
 512 Halton samples/iterations, $5\times10^5$ photons per iteration
 ($2.56\times10^8$ photons total), \texttt{maxdepth} 8, initial search radius
@@ -139,24 +133,19 @@ Three measured properties of the reference solvers motivate the method in
 Section~\ref{sec:ourway}. Each was measured on the same scene and with the
 conventions of Section~\ref{sec:estimators}.
 
-\paragraph{Kernel smoothing versus physical diffraction.} The photon-map fold width and brightness track the kernel radius $h$. The physics does not set them, as analysed in Section~\ref{sec:photonmap} and Lemma~\ref{lem:kdebias}. SPPM reaches a finer feature scale than
-a fixed-radius photon map by progressively shrinking $h$, but pays for it in
-iteration count: the \SI{45.4}{\second} of Table~\ref{tab:cost} is the cost of
-reducing the kernel footprint sufficiently for the ridge to emerge from background noise.
-Our wave-corrected fold, by contrast, replaces geometric divergence with the
-physically bounded Airy scale $w \propto \lambda^{2/3}$ without kernel blur.
+\paragraph{Width at the fold.} A photon kernel averages the density over its
+bandwidth (Section~\ref{sec:photonmap}). SPPM shrinks its radius as it collects
+photons. Our bake applies an Airy shape at an operational width and also
+smooths the geometric field over neighbouring texels.
 
-\paragraph{Coverage of the caustic core.} Measured against the independent
-ground truth's brightest \SI{1}{\percent} of the receiver, with each method's own
-brightest \SI{1}{\percent} as its mask, Cycles' caustic covers \SI{13.4}{\percent} of it
-where ours covers \SI{71.5}{\percent}; both are measured against the $1400^2$ brute-force truth (\num{956204} hits), Cycles via \texttt{breadth\_study.py --cycles}. Ties at our display ceiling make our mask
-\SI{1.62}{\percent} of the receiver, which favours us slightly. An earlier draft
-reported \SI{99.9}{\percent} against \SI{54.7}{\percent} using a mask five times the
-size of the core; that figure rewarded breadth and is withdrawn
-(EVIDENCE~\S61, \S83). The number describes how much of the
-feature a practical finite-sample frame actually reconstructs. The path
-tracer's deficit is concentrated near the fold where backward paths are least
-likely to sample the singular specular manifold.
+\paragraph{Coverage of the caustic core.} We compare each method's brightest
+\SI{1}{\percent} of receiver pixels with the core of the $1400^2$ geometric
+reference (\num{956204} hits). We share the remaining pixel budget equally over
+ties at the cutoff. The bake covers \SI{44.1}{\percent} of the reference core
+and Cycles covers \SI{13.4}{\percent}. Counting every cutoff tie instead gives
+\SI{71.5}{\percent} and \SI{13.4}{\percent}, using masks of \SI{1.62}{\percent}
+and \SI{1.00}{\percent} of the receiver, respectively
+(\texttt{breadth\_study.py --cycles}, EVIDENCE~\S88).
 
 \paragraph{Temporal instability.} For an animation, the primary visual defect of a stochastic caustic is flicker; stationary grain is not the defect. Section~\ref{sec:results-flicker} measures it. A deterministic forward bake
 naturally avoids Monte Carlo sample chattering; on the static-camera ripple

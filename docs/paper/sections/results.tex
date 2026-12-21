@@ -3,24 +3,21 @@
 \label{sec:results}
 %-----------------------------------------------------------------------
 
-Every number in this section comes from an artefact this project produced and
-is reproducible with the commands listed in Section~\ref{sec:repro}. Where a
-result is unfavourable to our method it is reported in the same form as the
-favourable ones.
-
-\subsection{Quality against an independent ground truth}
+\subsection{Agreement with an independent geometric trace}
 \label{sec:results-quality}
 
-The primary comparison puts all three methods on one axis: an independent
-brute-force trace of $810{,}000$ explicit rays that shares no code with any of
-them, uses no parametrisation, no Jacobian and no renormalisation. Each method's
-caustic is isolated as the positive part beyond the map median, tiled, and
-correlated. Table~\ref{tab:threeway} gives the result.
+We scored the three fields against a separately written trace of
+\num{810000} explicit rays. We kept the positive residual above each field's
+median, averaged over square tiles and correlated the tile values with those
+of the reference. The procedure is implemented in
+\texttt{tools/spmm\_vs\_groundtruth.py} (EVIDENCE~\S87).
 
 \begin{table}[tbp]
 \centering
-\caption{Tiled correlation against the independent brute-force trace, at four
-tile sizes, with all three methods on the same axis and the same metric. Tile size in millimetres; bracketed values are 95\% tile-bootstrap intervals (4000 resamples, \texttt{tools/quality\_bootstrap.py}). Differences below $0.01$ are descriptive ties; the bootstrap intervals overlap between ours and SPPM at 40 and 20\,mm. The table bolds the row leader only when it leads the runner-up by at least that tolerance. The opposite convention, tile count, inverted this trend in an earlier draft (Section~\ref{sec:verify-metric}).}
+\caption{Correlation with the independent geometric trace by tile size.
+Brackets give marginal 95\% intervals from 4000 tile resamples
+(\texttt{tools/quality\_bootstrap.py}, EVIDENCE~\S87). Differences below $0.01$
+are descriptive ties.}
 \label{tab:threeway}
 \footnotesize
 \begin{tabular}{@{}rrrr@{}}
@@ -35,29 +32,17 @@ Tile size & Ours & SPPM & Cycles \\
 \end{tabular}
 \end{table}
 
-The point estimates put ours first at 40 and 20\,mm. The 95\% tile-bootstrap
-intervals overlap between ours and SPPM at both 40\,mm
-([0.693, 0.982] vs [0.562, 0.985]) and 20\,mm ([0.720, 0.939] vs
-[0.640, 0.919]), so the lead is not statistically resolved at the tile level.
-At 10 and 5\,mm the differences are $0.003$ and $0.0062$ unrounded (below the
-$0.01$ descriptive tie tolerance), and the intervals also overlap; neither row
-is a win. The coarse-scale point ranking is ours $0.912$, SPPM $0.853$, Cycles
-$0.842$; Cycles' intervals sit below ours at 10 and 5\,mm and overlap
-at 40 and 20\,mm. The coarse scale is the
-stable one: at fine tiles the correlation is dominated by grain, which is why
-the numbers fall for everyone and why the ranking at the finest tile is not a
-ranking at all.
+The bake has the highest point estimate at 40 and 20\,mm. At 10 and 5\,mm
+its correlation with the trace differs from SPPM's by $0.003$ and $0.0062$
+before rounding, both within the $0.01$ descriptive tolerance. The marginal
+tile bootstrap intervals for the bake and SPPM overlap at every tile size.
+They describe variability under tile resampling of these fields. A paired
+comparison or repeat render would answer a different statistical question.
 
-Cycles falls away much faster than the other two ($0.842 \to 0.480$). This is
-the fold problem showing up as a resolution-dependent loss of structure, and it
-is consistent with the coverage measurement of Section~\ref{sec:current-quality}:
-a method that cannot place energy at the fold loses its correlation first.
-
-The three-way result also reconciles an earlier two-way one. Before this
-measurement SPPM had only ever been compared against \emph{our} field, where it
-scored $r=+0.932$ on the pre-rebake field. It scores $0.853$ on the independent axis, so it correlates
-with us more strongly than either correlates with the trace. Two methods that
-share a model should behave that way.
+All three correlations decrease as the tiles get smaller. Cycles shows the
+largest decline ($0.842$ to $0.480$), consistent with its lower core coverage
+in this scene (Section~\ref{sec:current-quality}). The experiment does not
+isolate which differences in the rendering protocols contribute to that decline.
 
 \begin{figure*}[tp]
 \centering
@@ -92,21 +77,19 @@ axis on tile size.}
 \subsection{Convergence and model discrepancy}
 \label{sec:results-cost}
 
-Speed claims about caustics are usually made per photon or per pass, and that
-framing flatters whichever method has the least to do. The meaningful
-comparison is cost against accuracy across estimator families. Table~\ref{tab:efficiency}
-evaluates self-convergence and cross-model discrepancy against a high-resolution
-wave-corrected reference ($2048^2$, block-averaged to $256^2$), comparing our
-forward pass against jittered geometric Monte Carlo sampling across matched splat budgets.
+This experiment uses a synthetic \SI{6}{\metre} square water patch and a
+\SI{0.02}{\metre} operational width. The Python correction uses the
+2nd percentile of $|\detJ|$ to detect the band. The target is the same
+correction at $2048^2$, block averaged to $256^2$. We compute RMSE in the
+display-mapped green channel. The geometric Monte Carlo runs use one seed
+and jitter $M$ samples per cell on a fixed $256^2$ grid
+(\texttt{tools/tail\_study.py}, EVIDENCE~\S88).
 
 \begin{table*}[tp]
 \centering
-\caption{RMSE against a converged wave-corrected reference ($2048^2$, block-averaged
-to $256^2$) at matched splat budgets. The plain geometric Monte Carlo column is a
-standard integrator's cost model with $M$ jittered samples per cell. At coarse budgets,
-geometric MC achieves lower RMSE than our low-resolution forward pass; at production
-budgets ($10^6$ splats), our method converges closer to the wave-regularized target,
-while geometric MC plateaus at an asymptotic model-discrepancy floor.}
+\caption{Display RMSE against the synthetic $2048^2$ corrected reference.
+Splat counts are rounded. The first three pairs use the same number of splats.}
+
 \label{tab:efficiency}
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -119,33 +102,20 @@ MC geometric, $M{=}4$    & \num{262000} & 0.07838 & \multirow{2}{*}{beats ours a
 ours, $512^2$, 1 pass    & \num{262000} & 0.10455 & \\
 \midrule
 MC geometric, $M{=}16$   & \num{1000000} & 0.06445 & \\
-\textbf{ours, $1024^2$, 1 pass} & \num{1000000} & \textbf{0.03914} & $1.65\times$ lower RMSE \\
+\textbf{ours, $1024^2$, 1 pass} & \num{1000000} & \textbf{0.03914} & lower self-reference RMSE \\
 \midrule
 MC geometric, $M{=}64$   & \num{4200000} & 0.06101 & \\
-MC geometric, $M{=}256$  & \num{16800000} & 0.06013 & asymptotic model discrepancy floor \\
+MC geometric, $M{=}256$  & \num{16800000} & 0.06013 & sampled value \\
 \bottomrule
 \end{tabular*}
 \end{table*}
 
-At small budgets plain geometric Monte Carlo achieves a lower RMSE against the
-wave reference: at \num{65000} splats $0.12294$ (ours $0.13738$) and at
-\num{262000} splats $0.07838$ vs $0.10455$, because our low-resolution forward
-grid incurs discretization error in the boundary distance transform. There is no
-free lunch at coarse resolution.
-At \num{1000000} splats ($1024^2$), our single pass is $1.65$ times closer to the
-reference ($0.03914$ against $0.06445$).
-As sample count increases, the geometric Monte Carlo error plateaus
-at an asymptotic floor of $0.06013$ ($M = 256$, $1.68 \times 10^7$ splats). This plateau
-is structural: geometric Monte Carlo converges to the geometric caustic model
-(which has an integrable singularity and zero energy in the diffraction fringes),
-producing a persistent discrepancy relative to any wave-regularized reference.
-Our $1024^2$ pass lands $35\,\%$ below that model floor using sixteen times fewer
-splats than the $M{=}256$ run.
-
-The comparison demonstrates model consistency; no algorithmic failure of Monte Carlo integration is implied. For fidelity against an unbiased geometric ground
-truth, we rely on the independent brute-force trace in Table~\ref{tab:threeway}.
-For the wave-regularized target, our forward quadrature converges efficiently once
-the fold band is adequately resolved.
+Geometric Monte Carlo has lower RMSE at the sampled \num{65000} and
+\num{262000} splats. At roughly one million splats, the corrected pass gives
+$0.03914$ against Monte Carlo's $0.06445$. The finer corrected pass shares
+the profile and detector of the reference. The results therefore describe
+agreement with that synthetic target. We use wall times for production costs
+and a separate geometric trace for the quality comparison.
 
 \begin{figure*}[tp]
 \centering
@@ -168,9 +138,10 @@ display bound is $1.35\kappa = 8.1\times$.
 
 \begin{table}[tbp]
 \centering
-\caption{Tail statistics with a threshold at $6\times$ the mean; the band-local
-display bound is $1.35\kappa = 8.1\times$. The converged
-wave truth itself has \SI{0.35}{\percent} above the threshold, because bright fringes are real structure. The relevant comparison is against that number; zero is the wrong baseline.}
+\caption{Tail statistics after resampling to $256^2$ on the synthetic water
+patch (\texttt{tools/tail\_study.py}, EVIDENCE~\S88). The intensity threshold for
+the last column is $6\times$ the mean. The display ceiling is $8.1\times$.}
+
 \label{tab:tail}
 \small
 \begin{tabular}{@{}lrrr@{}}
@@ -185,12 +156,11 @@ converged wave truth     & 7.73 & 6.87 & \SI{0.35}{\percent} \\
 \end{tabular}
 \end{table}
 
-The geometric tail decays slowly: $8.71 \to 7.25$ for a factor of \num{256} in
-samples. Our field sits at $7.71$ with \SI{0.06}{\percent} above the $6\times$
-threshold, which
-is \emph{conservative} relative to a truth with \SI{0.35}{\percent} above it.
-The claim this supports is that our field is bounded where the geometric estimator is noisy and slowly converging. It does not show that our field is smoother because it is blurrier. The \SI{0.35}{\percent} of the truth above the threshold are resolved
-bright fringes; our correction partially reproduces them (\SI{0.06}{\percent} above the threshold) rather than inventing them.
+The geometric maximum falls from $8.71$ to $7.25$ across the sampled budgets.
+The corrected $512^2$ pass reaches $7.71$, close to the synthetic reference's
+$7.73$. Its fraction above the threshold is smaller than the reference's
+($0.06\%$ and $0.35\%$), so the similar maxima conceal a difference in the
+rest of the bright tail.
 
 \begin{figure}[tbp]
 \centering
@@ -205,8 +175,8 @@ further work. Log scale on time.}
 \subsection{Dispersion}
 \label{sec:results-dispersion}
 
-Chromatic separation is a consequence of the measured indices and the
-$\lambda^{2/3}$ width law, so it tests the derivation; it is not a feature. The edge estimator of Section~\ref{sec:estimators} gives
+The refractive indices shift the geometric caustic with wavelength. The
+Airy width separately determines the spacing of the operational fringe profile. The edge estimator of Section~\ref{sec:estimators} gives
 \begin{equation}
 \text{edge radius},\ \text{ours} = R\ \SI{107}{\milli\meter} > G\
 \SI{105}{\milli\meter} > B\ \SI{102}{\milli\meter},
@@ -458,15 +428,29 @@ make the caustic numbers look better than they are.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig9_efficiency.pdf}
-\caption{RMSE against a converged wave-corrected reference by splat budget. The
-plain geometric estimator is \emph{better} at the smallest budgets and stalls at
-a floor that more samples do not move, because it converges to a different
-model. The regime where our method loses is drawn. We did not omit it.}
+\caption{RMSE against a synthetic wave-corrected reference by splat budget.
+Geometric Monte Carlo has lower RMSE at the sampled 65,000 and approximately
+262,000 splat budgets; our pass has lower RMSE at 1,000,000 splats. These are
+self-reference consistency measurements, not independent accuracy or speed
+results.}
 \label{fig:efficiency}
 \end{figure}
 
 \subsection{Ablations}
 \label{sec:results-ablation}
+
+As a renderer-level sensitivity check, we compared the shipped 1024$^2$ bake
+with a flat profile and with the Airy profile using
+\texttt{tools/breadth\_study.py --bake --cycles} (EVIDENCE~\S88). On the
+resampled analysis grid, the Airy profile changes $A_{50}$ from 1.843\% to
+1.712\% and $A_{80}$ from 3.378\% to 3.241\%; the peak plateau changes from
+2.01\% to 1.62\%. The independent reference has $A_{50}=1.195\%$ and
+$A_{80}=3.839\%$, so the Airy variant is closer on the first measure and farther
+on the second. The plateau values are for the resampled grid and differ from
+the native green-channel clipping fraction reported above. This comparison
+holds the other bake settings fixed, so it isolates the profile's contribution
+to these breadth measures. A Gaussian renderer comparison and a wave-optical
+reference for the full scene remain open.
 
 The method has three parameters and three structural choices, and we measured
 each by disabling it.

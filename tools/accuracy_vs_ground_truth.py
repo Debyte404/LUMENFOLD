@@ -104,7 +104,7 @@ def main():
 
     print()
     print("correlation against the independent ground truth")
-    print("(higher = that method's caustic is closer to the real one)")
+    print("(higher = stronger structure correlation with the geometric trace)")
     print(f"  {'tiles':>6} {'tile':>6} {'OUR FIELD':>11} {'CYCLES':>9}")
     for k in (8, 16, 32, 64):
         c2 = corr(gt, cyc, k)

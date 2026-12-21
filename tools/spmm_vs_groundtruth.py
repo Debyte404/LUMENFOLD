@@ -156,15 +156,13 @@ def main():
 
     print()
     print("  ranking at 40 mm tiles (coarsest, most stable):")
-    order = sorted(res[40], reverse=True)
     names = ["ours", "SPPM", "Cycles"]
     rank = sorted(zip(names, res[40]), key=lambda t: -t[1])
     for i, (n, v) in enumerate(rank, 1):
         print(f"    {i}. {n:6s} {v:.3f}")
     print()
-    print("  NOTE: SPPM's estimate is radius-dependent (initial radius 6 mm, 256")
-    print("  iterations x 1 M photons), so its 5 mm-tile number is limited by")
-    print("  photon-map density rather than by any smoothing model.")
+    print("  Archived SPPM shape render: 8 mm initial radius, 512 iterations")
+    print("  x 500,000 photons, central-channel indices, delta directional light.")
 
     if "--figure-data" in sys.argv:
         path = f"{ROOT}/docs/data/figure_data.json"

@@ -17,11 +17,12 @@ python tools/airy_caustic.py       # regenerates docs/media/caustic_compare.png
 ./build/src/app/Release/bench.exe 5    # timing (set CAUSTIC_THREADS)
 ```
 
-Honest scope, stated once and applying to every table: ONE scene, ONE machine,
-ONE sun angle, no laboratory ground truth. The "truth" below is the same model
-evaluated at higher resolution, block-averaged down to 256^2. `airy_scale`
-exaggerates the physical fringe width for visibility (real pool-scale fringes
-are sub-millimetre); it is the identical parameter in every path compared.
+The opening experiments use a synthetic water patch and in-model resolution
+references. The later solver benchmark uses one cylinder scene family, one
+machine and one sun angle, with a separately written geometric reference.
+Every experiment is computational. The operational `airy_scale` makes the
+Airy profile visible in the bake. See §86.1 for the status of the physical
+fringe-width estimate and §88 for the synthetic resolution study protocol.
 
 --------------------------------------------------------------------------------
 ## 0. Results that survived
@@ -30,10 +31,11 @@ are sub-millimetre); it is the identical parameter in every path compared.
 This file is a chronological log, 2,400+ lines long, and most of it is the record
 of how particular numbers were corrected. If you need the current position, read
 this table and then the section named in the last column. The paper's abstract
-and `docs/CRITIQUE.md` are the other two authoritative summaries. **Current
-correction note (2026-12-16):** see §86–§87; the 6.77/6.8 um value is a
-heuristic reference width, not a derived physical fringe prediction, and the
-Cycles quality/coverage row in §83 is superseded by §87.
+and `docs/CRITIQUE.md` are the other two authoritative summaries. See §86–§88
+for current corrections. The 6.77/6.8 um value is a heuristic reference width.
+§87 replaces the Cycles quality and coverage scores in §83. §88 documents
+the scope of the synthetic sample-count study and repeats the flat-profile
+renderer control.
 
 ### 0.1 What is supported by an independent instrument
 
@@ -41,7 +43,7 @@ Cycles quality/coverage row in §83 is superseded by §87.
 |---|---|---|---|
 | fold position, solid cylinder | **0.1 mm** on a 320 mm patch | exact Snell + bisection | 16 |
 | field vs independent geometric trace | **r = 0.912** at 40 mm; 0.719 at 5 mm | 810 k explicit rays, no Jacobian | 83 |
-| coverage of the ground-truth caustic core, top-1% masks (ours 1.62% area after ties) | **71.5%** (Cycles 33.9%) | breadth_study.py --cycles, 1400^2 trace, 956204 hits | 83 |
+| coverage of the geometric reference core with equal 1% area | **44.1%** (Cycles 13.4%) | `breadth_study.py --cycles`, 1400^2 trace, 956204 hits; fractional weights for cutoff ties | 88 |
 | Airy header table `kAiryLUT` | **7.699e-08** of peak; first local minimum 1.800e-6 at u=2.3371 | `scipy.special.airy` | 14.1, 77 |
 | showcase runtime amplitude | **8.118e-03** amplitude; **1.576e-02** squared intensity | `scipy.special.airy` | 14.1, 77 |
 | fold peak location | **X = +1.00** vs analytic +1.0188 (tool coordinate Xc = x/d = -1.00 vs -1.0188) | cubic-phase pupil integral | 14.2, 71, 72 |
@@ -61,10 +63,10 @@ Cycles quality/coverage row in §83 is superseded by §87.
 | "both caustics peak at the same level" | both images clipped at 255 | withdrawn as vacuous |
 | "flux conserved to 1.0000" | circular: the band step divides by the measured flux | transport throughput 98.17% (14.5b, 83) |
 | "1.65x more accurate than Monte Carlo" | self-referenced target | 0.912 / 0.719 against the brute-force trace (83) |
-| fringe scale 123 um / 12.2x | dimensionally mismatched normal form | physical scene scale **6.8 um**, first zero 15.8 um (Eq. 14) |
-| "visible fringes are physical" | 0.53 deg sun blurs them by **136x** | boundedness is the physical claim; fringes are a display choice |
+| fringe scale 123 um / 12.2x, and later 6.8 um as a scene prediction | 123 um came from a dimensionally mismatched normal form; the 6.8 um fit was not on a 2-D fold | 6.8 um is retained as a heuristic reference, with first Airy zero at 15.8 um for that input (`fringe_scale.py`, §86.1) |
+| "visible fringes are physical" | the operational width was chosen for raster visibility; the solar footprint estimate is about 136x the heuristic width | the canonical Airy profile is bounded; physical fringes require a calibrated fold and source model (§86.1) |
 | "2.30x broader than the brute force at 1024^2, 1.87x at 4096^2" | no tool named, threshold unrecorded; not reproducible | A50 / A80 ratio 1.43x / 0.84x at 1024^2, 0.68x / 0.70x at 4096^2 (83) |
-| "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | top-1% masks: 71.5% vs 33.9% (ours 1.62% after ties; 1400^2/956204; 83) |
+| "covers 99.9% of the truth's core (Cycles 54.7%)" | top-5% mask vs a 1% core rewards breadth | 99th-percentile masks: 71.5% vs 13.4% (ours 1.62% after ties vs Cycles 1.00%; `breadth_study.py --cycles`, §87–§88) |
 | fold shape error 0.1847 | compared against the mirrored Ai(-Xc)^2 | raw 0.0016 mean / 0.0067 max at Ai(Xc)^2 (71, 72) |
 | fringe exponent 0.6977 | the "first minimum" search took the dark-side window edge | 0.652 fixed grid (2.2% below 2/3); 0.6667 d-scaled is a coordinate check; 0.611 at c=1e-3 (0.618 at 3200) is finite-pupil-limited (71-76) |
 | fringe exponent 0.6667 as a law test | the d-scaled grid imposes the sampling scale | 0.652 on a fixed physical grid; the analytic Ai^2 control is 0.669 (+0.4%); the finite-pupil shift is about -2.6% (72-76) |
@@ -90,9 +92,11 @@ Cycles quality/coverage row in §83 is superseded by §87.
   brute-force trace's, while the 80%-power area is 0.84x. The plateau comes from
   the ceiling plus the band rescale, not from the Airy profile, and is absent at
   4096^2 (61, 83).
-* **Not uniformly faster.** Plain geometric Monte Carlo is better below ~262 k
-  splats; the static-camera ripple clip is marginally slower than Cycles
-  (17). The 2-3 order-of-magnitude production cost applies to one geometry family.
+* **Performance depends on the workload.** The static-camera ripple clip is
+  slower than Cycles (§17). The recorded bake and SPPM job times are specific to
+  this geometry and protocol (§86.4). In the separate synthetic study, geometric
+  MC has lower in-model RMSE at the two sampled budgets of roughly 65k and 262k
+  splats (`tail_study.py`, §88).
 * **One scene family.** A cylinder with a rippled water surface. The cusp case is
   tested for correctness but costs ~2.1e4x an Airy lookup (14.5l).
 * **Bounce depth.** The mesh bake now samples up to 15 interfaces by default
@@ -176,6 +180,10 @@ discarded.
 --------------------------------------------------------------------------------
 ## 4. Stochastic geometric vs deterministic wave-corrected
 --------------------------------------------------------------------------------
+
+**Current interpretation:** §88 identifies the producing script for these
+rows and supersedes the accuracy, cost and asymptotic language below. The
+reported RMSEs describe agreement with an internal synthetic reference.
 
 Both estimators integrate the same model; they differ in how they estimate it.
 `efficiency_study.py` runs M jittered samples per surface cell (a real
@@ -6181,3 +6189,105 @@ Figures 5 and 6 are regenerated via `tools/make_all_figures.py` (12/12 pass) and
 supersedes the Cycles column in §86.6 and corrects the Cycles configuration
 sentence in §86.4. The `out/ortho_glass.png` copy is visible to the scores but
 the original pre-fix image remains archived as named above.
+
+## 88. Publication audit: scope and provenance of the comparisons (2026-12-21)
+
+**Synthetic resolution and sample-count study.** The efficiency and tail
+tables (and Figure 9) use `tools/tail_study.py`. The tool uses a 6 m × 6 m
+rippled water patch, a 0.02 m operational width, and the Python 2nd-percentile
+absolute-Jacobian detector for the corrected runs. It block-averages the
+2048² corrected reference to 256² and computes display-space green-channel
+RMSE. The Monte Carlo runs use the default seed 12345. `tools/efficiency_study.py`
+contains an earlier experiment with a 1024² reference and a different detector
+and rescaling rule. Its command does not produce the paper's table.
+
+The 65k and 262k rows favor geometric MC on this internal metric. These are
+two sampled budgets, and a shared splat count does not equate wall times. The
+0.06013 row is a finite-budget observation at 16.8 million splats. The 1.65×
+external accuracy claim stays withdrawn (§0.2). This study checks consistency
+with a particular synthetic wave-regularized target. It establishes neither a
+universal crossover nor an asymptotic error bound for geometric estimators.
+
+**Scored outputs and workloads.** §87 supersedes the §83 Cycles scores. Its
+core coverage is 71.5% for the bake and 13.4% for Cycles, with mask areas of
+1.62% and 1.00% respectively. The threshold includes ties, so this comparison
+does not hold the retained area fixed. The 7.9× measured temporal statistic
+belongs to the static-camera ripple clip, while the 1.35× wall-time ratio is
+from the orbit clip (§17, §86.7, `tools/clip_flicker.py`). The SPPM shape
+job in §86.4 took 46.28 s wall time (45.4 s in its render report), and the
+36.22 ms bake ran a different workload. Compare the recorded costs within
+that geometry and protocol.
+
+**Flat profile control, repeat protocol.** Before running, fix the current
+bottom-in-contact geometry, 1024² bake, default 1.5 mm width and the existing
+`tools/breadth_study.py --bake --cycles` protocol. Compare `jac / band` against
+`jac / full` using A50, A80 and the fraction at peak, with the deterministic
+absolute differences reported as observed and no parameter tuning. This isolates
+the profile change on the shipped pipeline and uses an independent geometric
+reference for breadth. It does not test physical wave fidelity or provide a
+renderer comparison with a Gaussian profile.
+
+**Flat profile control, result.** `python tools/breadth_study.py --bake
+--cycles` reproduced the current headline output and used 956,204 reference
+hits. Flat profile: A50 1.843%, A80 3.378%, peak plateau 2.01% of the
+analysis grid. Airy profile: A50 1.712%, A80 3.241%, peak plateau 1.62%.
+The changes are −0.131, −0.137 and −0.39 percentage points. Relative to the
+reference, the Airy variant moves A50 closer and A80 farther away, so the
+result is mixed. Both variants still have a plateau. The same run reproduced
+71.5% / 13.4% core coverage for the bake and Cycles. The primary three-way
+correlations and the tile-resampling intervals reproduced with
+`tools/spmm_vs_groundtruth.py` and `tools/quality_bootstrap.py`.
+
+**Shipped splat weights.** `build_caustic_wavy` in `src/app/showcase_main.cpp`
+deposits a reciprocal-Jacobian weight modulated by path transmission. This
+adds concentration on top of the compression created by the landing map.
+The manuscript now distinguishes this display choice from a flux-per-sample
+push-forward. The existing control with incident-flux weights produced
+higher geometric correlations at every tested tile size under the §63
+protocol, even though the candidates missed the pre-registered breadth
+or clipping criteria (§§63–64, `tools/flux_weight_eval.py` and
+`tools/flux_u_float_remeasure.py`).
+
+**Bibliography.** The publisher's record for DOI
+`10.1145/3197517.3201351` lists Ling-Qi Yan, Miloš Hašan, Bruce Walter,
+Steve Marschner and Ravi Ramamoorthi, article 75. The shared bibliography
+had transposed the author list from a different publication. Both editions
+use the corrected entry. The DOI in `steinberg2021` resolved to *Neural
+Complex Luminaires*. The authors' version of *A Generic Framework for
+Physical Light Transport* records article 139 and DOI
+`10.1145/3450626.3459791`. The DOI in `nye1999` did not resolve in the exact
+Crossref lookup. The University of Bristol catalogue identifies the 1999
+edition by print ISBN `0750306106`, now used in the shared bibliography.
+
+**Reproduction inputs.** `docs/data/benchmark_inputs.zip` contains the scored
+bake, the Cycles image pair, and the two PBRT shape images, their scene files
+and their geometry. The archive was byte-checked against the inputs used in
+this audit. Extract it into a fresh checkout to populate `out/` for rescoring
+the headline comparisons. SHA-256:
+`737ca9660c03569c1b7ba01c8073eba6f5b0e3332efd43af0ba07dfdaa9cae55`.
+
+**Equal-area coverage diagnostic, protocol.** Keep the same scored images,
+geometric reference core and resampling as §87. For each method, retain
+the highest-scored 1% of pixels (rounded to the nearest pixel). At a tie on
+the cutoff, distribute the remaining pixel budget uniformly across the tied
+pixels. This gives the expected recall if a fixed number of cutoff pixels
+were sampled uniformly. Report this alongside the original threshold mask
+coverage. The diagnostic varies the scoring convention only.
+
+**Equal-area coverage diagnostic, result.** `tools/breadth_study.py --cycles`
+gives 44.1% for the bake and 13.4% for Cycles at equal area, compared with
+71.5% and 13.4% using the original threshold masks. The previous difference
+was partly attributable to the bake retaining more receiver area at its tied
+maximum. The ordering persists for this scene under the fixed-area rule.
+
+**Publication checks.** Both editions build with zero overfull boxes (CGF 28
+pages, IEEEtran 29), and the text overlap scan passed in both. All 12 figures
+passed lint. `check_paper.py` found no missing or unused citations, and
+`check_dual_format.py` passed for the shared sections, abstracts and claim
+values. `verify_refs.py` resolved all 19 DOI records in the corrected
+bibliography. Scoring the supplied inputs in a separate directory reproduced
+the ray-map, correlation, tile interval and equal-area coverage results. The
+formal check passed with 45 theorems checked and 34 cited. The independent
+audit passed 14/14 checks (`out/audit/report_20261221T152958Z.md`). The DataCite
+record for the existing project DOI identifies the earlier Zenodo release
+v1.0.0.

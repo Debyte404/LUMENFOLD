@@ -9,14 +9,15 @@ authority, not this table.
 |---|---|---|---|
 | C01 | heuristic fringe reference width at the fold (not a derived physical width) | 6.8 | EVIDENCE 86.1 |
 | C02 | first Airy zero (heuristic reference) | 15.84 | EVIDENCE 86.1 |
-| C03 | renderer display exaggeration | 220 | EVIDENCE 14.5f |
+| C03 | display width relative to the heuristic reference | 220 | EVIDENCE 86.1 |
 | C05 | solar blur / heuristic reference width | 136 | EVIDENCE 86.1 |
 | C06 | 40 mm tile correlation, ours / SPPM / Cycles | 0.912 / 0.853 / 0.842 | EVIDENCE 87 |
 | C06b | SPPM-vs-ours shape, median / mean rule | 0.943 / 0.933 at 40 mm | EVIDENCE 83 |
-| C07 | 5 mm tile correlation, ours / SPPM | 0.719 / 0.726 | EVIDENCE 83 |
-| C08 | ground-truth core coverage, ours / Cycles | 71.5 / 13.4 (top-1% masks; ours 1.62% area after ties) | EVIDENCE 87 |
+| C07 | 5 mm tile correlation, ours / SPPM | 0.719 / 0.726 | EVIDENCE 87 |
+| C08 | geometric reference core coverage at fixed area, ours / Cycles | 44.1 / 13.4 | EVIDENCE 88 |
 | C09 | 512^2 production cost, ours / SPPM | 36.2 / 45.4 | EVIDENCE 19.1, 86.4 |
-| C12 | post-entry internal interface transport | 98.17 (1.3 Fresnel + 0.5 escape deficit) | EVIDENCE 83 |
+| C12 | post-entry internal interface transport at 550 nm | 98.17 (1.30 Fresnel + 0.54 escape deficit) | EVIDENCE 83 |
 | C13 | field broadening (half-power / 80%-power areas) | 1.43 at 1024^2, 0.68 at 4096^2; 0.84 at 1024^2, 0.70 at 4096^2 | EVIDENCE 83 |
 | C14 | cusp / fold divergence exponents | -0.3333 / -0.2434 | EVIDENCE 14.5l |
-| C15 | Monte Carlo crossover | 262000 | EVIDENCE 17 |
+| C15 | sampled budget with lower Monte Carlo RMSE against the synthetic wave reference | 262000 | EVIDENCE 4, 88 |
+| C16 | flat / Airy half-power area in the renderer control | 1.843 / 1.712 | EVIDENCE 88 |

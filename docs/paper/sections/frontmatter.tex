@@ -30,15 +30,24 @@
 
 %--- abstract -----------------------------------------------------------
 \begin{abstract}
-We describe a hybrid caustic estimator. Photon splatting and path-traced caustics both diverge at the fold. We treat that as a model property, not a discretisation error. A geometric quadrature carries the image; a wave-optical correction redistributes the band's own energy according to the Airy profile with per-channel width scaling as $\lambda^{2/3}$. We derive the kinematics from the ray map, the fold condition, the normal form, and the wavelength scaling. That derivation shows where standard CG methods succeed and where they must fail.
+At a caustic fold, the geometric irradiance is unbounded pointwise but
+integrable over a pixel. We combine geometric photon splatting with an Airy
+profile applied within a band detected from the ray map Jacobian. The profile
+uses a channel width proportional to $\lambda^{2/3}$ and redistributes the
+band's geometric flux before display clipping. In the implementation,
+unsigned distance and an operational width give a bounded display field.
 
-We evaluate against PBRT-v4 SPPM and Blender Cycles on one geometry with measured refractive-index data (water: Daimon \& Masumura 2007; glass: Rubin 1985), using Mitsuba~3 for qualitative spectral verification; our field and the PBRT dispersion scans use per-channel indices, whereas the reference quality renders use central-channel or achromatic indices and delta or finite sources as detailed in Section~\ref{sec:protocol}. Against an independent brute-force geometric ground truth of $810{,}000$ rays, our estimator scores $0.912$ correlation at 40\,mm tiles, vs $0.853$ for SPPM and $0.842$ for Cycles; tile-bootstrap $95\%$ intervals overlap between our estimate and SPPM at 40 and 20\,mm, and at 10 and 5\,mm the differences are below the $0.01$ tie tolerance (10\,mm: $0.793$ vs $0.796$; 5\,mm: $0.719$ vs $0.726$). Plain geometric Monte Carlo is better below about 262k splats, and the static-camera ripple clip is marginally slower than Cycles. A 1-D signed-profile control illustrates the theoretical shadow-leakage and peak-shift advantage of the Airy profile. The shipped unsigned-distance renderer is a band-local display redistribution, not radiometric: relative to the normalised geometric stage it retains mean $0.271/0.274/0.276$ (R/G/B), i.e.\ about $73\%$ of the geometric energy is removed. Against our own $2048^2$ wave-corrected pass the RMSE is $0.105$ at $512^2$ and $0.039$ at $1024^2$, a consistency check rather than quadratic convergence. Post-entry internal transport is $98.17\%$ ($1.3$ points Fresnel, $0.5$ points escape); normal-incidence four-interface transmission from the source is $90.7\%$. Band-local flux conservation holds for the unclipped band; the shipped display field is clipped over $2.2\%$ of the receiver.
-
-We also analyse chromatic dispersion under absorbing media and non-solar spectra. Bulk absorption and emission spectra modulate channel throughput linearly; the $\lambda^{2/3}$ scaling displaces fringe peaks chromatically across the band.
-
-The correction is defined for regular fold arcs. We test the next stratum in the canonical normal form: a cusp requires a Pearcey function; its geometric amplitude divergence exponent differs from the fold's (measured $-0.3333$ vs analytic $-1/3$; fold $-0.2434$ vs $-1/4$; intensities $-2/3$ and $-1/2$). The substitution carries over and bounds the field in that normal form where the geometric estimator diverges. The cost is a factor $2.1\times10^4$ higher, so we report that measurement and offer no production method. We also show a continuous global normalisation of the fold is impossible because $|\Ai(-u)|^2$ is not integrable on $\mathbb{R}$, which is why the correction is a band-local discrete flux ratio. Limitations, experimental controls, and solver failure modes are detailed in the paper. All source code, verification harnesses, and the Blender add-on are MIT licensed at \url{https://github.com/Debyte404/LUMENFOLD}.
+We compare the bake with PBRT-v4 SPPM and Blender Cycles on a rippled water
+cylinder. Correlations with an independent geometric trace at
+\SI{40}{\milli\meter} are $0.912$, $0.853$ and $0.842$, respectively. The bake
+and SPPM differ by less than $0.01$ at \SI{5}{\milli\meter}. The bake takes
+less time for the orbit sequence and more for the static-camera ripple
+sequence than the Cycles comparison. Replacing the Airy profile with a flat
+one yields mixed changes in agreement with the reference, depending on the
+power fraction used to measure breadth. These comparisons characterize
+geometric structure and production costs for one scene family.
 \end{abstract}
 
 %--- keywords -----------------------------------------------------------
 \keywords{caustics, wave optics, photon splatting, photon mapping, SPPM,
-diffraction, Airy function, grid-free rendering, comparative evaluation}
+diffraction, Airy function, fold caustics, geometric optics}

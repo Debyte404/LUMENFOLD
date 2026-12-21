@@ -29,27 +29,19 @@ Swallowtails and umbilic points remain untested.
 \subsection{The coherent limit is not the sun}
 \label{sec:limits-coherence}
 
-The assumption of coherent illumination is the most serious physical limitation. The source in this scene subtends
-$0.53^\circ$, and at the receiver distance that corresponds to a geometric
-blur of roughly $925\,\mu\text{m}$. Relative to the heuristic reference width
-$d \approx 6.8\,\mu\text{m}$ derived in Section~\ref{sec:scaling}, the blur is
-about \num{136} times larger. A fully incoherent treatment would therefore wash
-such fringes out, and a photograph of this scene under the sun would not show the
-fringe structure this paper computes (the true 2-D fold strength varies along
-the caustic, so $6.8\,\mu\text{m}$ is not a predicted physical width).
+The Airy form describes a coherent local fold. For an extended solar source
+of angular diameter $0.53^\circ$, a simple geometric estimate gives a
+footprint of about $925\,\mu\text{m}$. This is about \num{136} times the
+heuristic reference width $d \approx 6.8\,\mu\text{m}$
+(Section~\ref{sec:scaling}, EVIDENCE~\S86.1). The comparison suggests strong
+fringe washout under sunlight. A quantitative visibility prediction would
+require the local fold strength and integration over the source and detector.
 
-What the paper's fringe results therefore establish is that the wave-corrected
-estimator reproduces the \emph{coherent-limit} fold profile, that the profile is
-the Airy function, and that the resulting field is bounded and smooth where the
-geometric estimator is neither. They do not establish that the fringes are
-visible under a real solar source, and the figures in this paper should not be
-read as a prediction of a photograph. We state the ratio above so that a reader can make the judgement themselves.
-
-The practical consequence is that the method's value here is not the fringes.
-Its value is that replacing a divergent integrand with a bounded one, at the correct
-flux, produces a caustic that is both closer to the converged answer and stable
-in time (Section~\ref{sec:results-flicker}). A boundedness argument does not
-depend on the coherence ratio; the fringe pattern does.
+The display bake uses an unsigned distance, so points on either side of the
+mask can receive the same value from the illuminated Airy branch. It also
+clips the field after redistributing band flux. We assess the canonical
+profile with numerical wave calculations and the displayed field with
+geometric structure and timing measurements.
 
 \subsection{Not resolved at the production grid}
 \label{sec:limits-resolution}
@@ -65,9 +57,15 @@ than \SI{40}{\percent}); the Airy profile slightly narrows it. At $4096^2$ there
 plateau and the field is narrower than the ground truth at both levels
 ($0.68\times$, $0.70\times$). An earlier draft gave ratios of $2.30\times$ and $1.87\times$
 from an unrecorded threshold; we withdraw them (EVIDENCE~\S61).
-In the rendered output, the apparent visual peak of the caustic ridge spans approximately 2 pixels across both rasters, demonstrating that discrete pixel filtering sets a visual floor on ridge sharpness (analogous to kernel bandwidth floors in density estimation), even as the shipped relative detector (Equation~\eqref{eq:shippeddetector}) tracks a stable domain fraction on the synthetic test.
 
-\subsection{The ceiling is a safeguard}
+The earlier flux-per-sample control improved geometric correlations at every
+tested scale relative to the raw reciprocal-Jacobian splat. The corresponding
+corrected candidates missed the pre-registered breadth or clipping criteria,
+and the benchmark kept the original weighting (EVIDENCE~\S63--64,
+\texttt{tools/flux\_weight\_eval.py}). This leaves geometric weighting as a
+confound when comparing the full pipeline against other solvers.
+
+\subsection{Effects of the display ceiling}
 \label{sec:limits-ceiling}
 
 The ceiling $\kappa$ is meant as a safeguard against geometric splat outliers. In the sensitivity configuration of Table~\ref{tab:sensitivity} ($256^2$, $w = \SI{0.02}{\meter}$) it is one: wave correction bounds the band peak to $5.10\times$ mean and the global peak is $7.55\times$, both below $1.35\kappa = 8.10\times$ at the base $\kappa=6$, so the ceiling is non-binding and band flux is conserved by Lemma~\ref{lem:flux}. At $\kappa=4$ the global cap is $1.35\kappa = 5.40\times$; it clips the $7.55\times$ geometric core, so the field changes ($\text{RMSE}=0.0344$) even though band flux itself is unchanged. In the shipped $1024^2$ configuration ($w = \SI{1.5}{\milli\metre}$) the ceiling is not a safeguard. The $1.35\kappa$ clip binds over \SI{2.2}{\percent} of the receiver in the native green channel: \SI{0.64}{\percent} from the geometric field alone, about 1.6 percentage points added by the band rescale. The clipped flux is not conserved, and that plateau is the field's excess breadth (Section~\ref{sec:limits-resolution}; EVIDENCE~\S61, \S83). More broadly, the shipped field integrates to mean $0.271/0.274/0.276$ (R/G/B) against the normalised geometric stage: the Airy replacement, ceiling and display normalisation remove about \SI{73}{\percent} of the geometric energy. The field is a display redistribution, not a radiometric quantity; brightness comparisons from field values inherit this $\approx0.27$ scale factor.
@@ -121,14 +119,12 @@ Four experimental qualifications deserve explicit mention:
 \subsection{What would falsify the approach}
 \label{sec:limits-falsify}
 
-To keep the claims checkable we state what we would take as a refutation. The
-approach fails as a method if a scene exists in which the geometric estimator,
-at a budget comparable to ours, produces a caustic closer to an independent
-ground truth than the corrected field does. That would happen if the fringe skirt and
-the bounded core are not the reason for our advantage on this scene but an
-artefact of it. It fails as a theory if the fold's diffraction pattern measured
-in a physical apparatus does not follow the Airy profile at the model's scale. And it
-fails as a general technique if the detector cannot be made to track the fold on
-a surface whose caustics are not folds; the cusp case has been tested only in
-the canonical normal form (Section~\ref{sec:verify-cusp}), not in a rendered 3-D
-scene or with the fold detector.
+The claims in this paper have distinct ways they could be challenged. An
+independent geometric reference can test the reported scene-level comparisons;
+a physical measurement can test whether the modeled fold profile describes an
+apparatus; and additional geometries can test how well the detector transfers
+beyond the present scene. A contrary result on another scene would limit the
+scope of generalisation, rather than refute the measurements reported here. The
+cusp case has been tested only in its canonical normal form
+(Section~\ref{sec:verify-cusp}), not in a rendered 3-D scene or with the fold
+detector. No physical apparatus validation is reported.

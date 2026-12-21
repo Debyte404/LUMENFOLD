@@ -6,21 +6,16 @@ in `docs/EVIDENCE.md` or to a verification in `tools/`.
 
 ## Verdict in one paragraph
 
-The **geometric core is sound and now independently verified** by two unrelated
-methods (a brute-force tracer and a path tracer), and the **wave correction is
-real physics** — its profile follows the Airy function to the stated accuracy, its fold peak lands
-where Ai² says, its λ^(2/3) fringe scaling is confirmed numerically, and its
-chromatic ordering is correct. But three claims in our own write-ups do not
-survive contact: the headline "17-18x less noise" is measured against each
-method's *own* noisy reference and is therefore inflated; "both caustics peak at
-the same level" is vacuous because both are clipped; and "flux conserved to
-1.0000" is a property of our construction, not evidence about the world. The
-field's core is **saturated at 1024^2**: a plateau at the display ceiling makes
-the half-power area 1.43x the brute-force trace's (the 80%-power area is 0.84x;
-EVIDENCE 61, 83). The earlier "over-smooths by 2x" was an unreproducible
-threshold measurement and is withdrawn. Net: a verified method, wrapped in two
-inflated claims and one vacuous one, with an honest but unflattering limit on
-detail.
+The explicit ray trace checks geometry and coarse field structure. The
+canonical fold integral and lookup checks establish how the Airy profile
+behaves. The shipped raster also uses reciprocal Jacobian splat weights,
+unsigned distance and clipping, so its agreement with the geometric reference
+describes the whole display pipeline. The saturated core limits fine detail.
+Counting all cutoff ties gives masks of unequal area. The equal-area diagnostic
+reduces the bake's coverage to 44.1% (Cycles 13.4%, EVIDENCE §88). The
+"17–18x less noise", equal clipped peaks, exact physical conservation and
+"1.65x more accurate" claims remain withdrawn. The current measurements and
+provenance are in EVIDENCE §§83, 86–88.
 
 ## Claim by claim
 
@@ -96,11 +91,11 @@ field-energy measurement.
 
 ### C6. Accuracy — NOW INDEPENDENTLY GROUNDED (upgraded after the audit).
 
-The original "1.65x more accurate than Monte Carlo" was self-referenced, same
-structure as C1. That has now been replaced by a comparison against a reference
-neither method produced: the brute-force geometric trace
-(`tools/accuracy_vs_ground_truth.py`). Re-run 2026-10-11 with measured indices
-on all sides:
+The original "1.65x more accurate than Monte Carlo" scored agreement with the
+pipeline's own high-resolution synthetic result. The finite-budget results
+remain a consistency check (EVIDENCE §88, tail_study.py). The table below
+compares the shipped bake with Cycles on the independent geometric trace
+(EVIDENCE §87, spmm_vs_groundtruth.py):
 
 | tiles | tile | OUR FIELD | CYCLES |
 |---|---|---|---|
@@ -110,8 +105,9 @@ on all sides:
 | 64 | 5 mm | 0.719 | 0.480 |
 
 Of the ground truth's caustic core (its brightest 1%), our field's brightest 1%
-covers **71.5%** and Cycles' **13.4%** (EVIDENCE 87; our mask is 1.62% of the
-frame after ceiling ties). The earlier 99.9% / 54.7%
+covers **44.1%** and Cycles' **13.4%** after dividing the cutoff tie weights to
+retain equal area (EVIDENCE §88). Counting all ties gives coverage of 71.5%
+for the bake with 1.62% of the receiver selected (EVIDENCE §87). The earlier 99.9% / 54.7%
 used a top-5% mask against a 1% core, which rewards a broad field, and is
 withdrawn. Our field is closer to the
 independent reference than Cycles at every scale; SPPM edges it by 0.006 on
@@ -148,7 +144,7 @@ model*. It does not mean verified as the full light transport. A fix is planned
 correction is not exercised at these texel sizes, and none of this is a
 photograph (C13).
 
-### C7. "Wave correction" — VERIFIED. This is the real result.
+### C7. Canonical wave profile and renderer controls
 
 Previously asserted from theory. Now checked three ways
 (`tools/verify_wave_correction.py`):
@@ -172,7 +168,11 @@ Previously asserted from theory. Now checked three ways
   earlier 0.698 is withdrawn as a window-edge search on the dark side
   (EVIDENCE 71-76).
 
-That last one is the load-bearing number for the whole dispersion story.
+The fixed-grid exponent checks the canonical diffraction calculation. In
+the renderer, the flat-to-Airy control changed the half-power area toward the
+geometric reference and the 80%-power area away from it. Both variants retain
+a plateau (breadth_study.py --bake --cycles, EVIDENCE §88). The existing Gaussian
+comparison is a signed one-dimensional profile calculation.
 
 ### C8. "Dispersion is correct" — VERIFIED (ordering, not just magnitude).
 

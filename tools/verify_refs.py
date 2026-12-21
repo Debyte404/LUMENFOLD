@@ -1,85 +1,61 @@
-"""verify_refs.py -- check every reference this paper cites against Crossref.
+"""Resolve the exact DOI identifiers in the current paper bibliography."""
 
-The earlier draft of this work carried a note saying its citation identifiers
-had never been verified (the survey IP got HTTP 429). A paper cannot ship that
-way, so this queries the Crossref REST API (no key required) for each intended
-reference and reports what actually came back, so the bibliography is built
-from returned metadata rather than from memory.
-"""
 import json
+import re
 import time
-import urllib.parse
-import urllib.request
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 
-# Repo root, derived rather than hardcoded: this file lives one level down.
-import os as _os
-_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
-
-QUERIES = [
-    ("airy1838",        "On the intensity of light in the neighbourhood of a caustic Airy"),
-    ("berry1980",       "Catastrophe optics morphologies of caustics and their diffraction patterns"),
-    ("whitney1955",     "On singularities of mappings of Euclidean spaces Whitney"),
-    ("daimon2007",      "Measurement of the refractive index of distilled water near-infrared ultraviolet Daimon"),
-    ("rubin1985",       "Optical properties of soda lime silica glasses Rubin"),
-    ("jensen1996",      "Global illumination using photon maps Jensen"),
-    ("hachisuka2008",   "Progressive photon mapping Hachisuka Ogaki Jensen"),
-    ("veach1997",       "Robust Monte Carlo methods for light transport simulation Veach"),
-    ("hanika2015",      "Manifold next event estimation Hanika Droske Fascione"),
-    ("zeltner2020",     "Specular manifold sampling for rendering highly glossy and caustic scenes"),
-    ("yan2018",         "Rendering specular microgeometry with wave optics Yan"),
-    ("muller2017",      "Practical path guiding for efficient light transport simulation"),
-    ("kouyoumjian1974", "A uniform geometrical theory of diffraction for an edge in a perfectly conducting surface"),
-    ("musbach2013",     "Full wave modeling of light propagation and reflection Musbach"),
-    ("cuypers2012",     "Reflectance model for diffraction Cuypers"),
-    ("jakob2010",       "Mitsuba renderer Jakob"),
-    ("pharr2023",       "Physically Based Rendering from theory to implementation Pharr Jakob Humphreys"),
-    ("bittner2020",     "Vertex connection and merging Muller"),
-    ("arvo1994",        "The irradiance Jacobian for partially occluded polyhedral sources Arvo"),
-    ("mitchell1987",    "ray tracing caustics Mitchell"),
-]
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def q(title, rows=3):
-    u = ("https://api.crossref.org/works?rows=%d&select=title,author,issued,"
-         "container-title,DOI,volume,page,type&query.bibliographic=%s"
-         % (rows, urllib.parse.quote(title)))
-    r = urllib.request.Request(u, headers={"User-Agent": "caustics-paper-refcheck/1.0 (mailto:research@example.org)"})
-    with urllib.request.urlopen(r, timeout=40) as f:
-        return json.load(f)["message"]["items"]
+def exact_record(doi):
+    url = "https://api.crossref.org/works/" + quote(doi, safe="/")
+    request = Request(url, headers={"User-Agent": "LUMENFOLD-reference-check/1.0"})
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=15) as response:
+                return json.load(response)["message"]
+        except HTTPError as exc:
+            if exc.code != 429 or attempt == 2:
+                raise
+            time.sleep(2 ** (attempt + 1))
 
 
 def main():
-    out = {}
-    for key, title in QUERIES:
+    bibliography = (ROOT / "docs/paper/refs.bib").read_text(encoding="utf-8")
+    entries = re.split(r"(?m)^@\w+\{([^,]+),", bibliography)
+    checked, failed = {}, []
+    for key, entry in zip(entries[1::2], entries[2::2]):
+        match = re.search(r"\bdoi\s*=\s*\{([^}]+)\}", entry)
+        if not match:
+            continue
+        doi = match[1]
         try:
-            items = q(title)
-            if not items:
-                print(f"[{key}] NO RESULT")
-                continue
-            it = items[0]
-            t = (it.get("title") or ["?"])[0]
-            ct = (it.get("container-title") or ["?"])[0]
-            yr = it.get("issued", {}).get("date-parts", [[None]])[0][0]
-            au = it.get("author", [])
-            first = f"{au[0].get('family','?')}" if au else "?"
-            out[key] = {
-                "title": t, "container": ct, "year": yr, "first_author": first,
-                "doi": it.get("DOI"), "volume": it.get("volume"),
-                "page": it.get("page"), "type": it.get("type"),
-                "n_authors": len(au),
-                "authors": [f"{a.get('given','')} {a.get('family','')}".strip() for a in au],
-            }
-            print(f"[{key}] {yr} {first} | {t[:66]}")
-            print(f"        {ct[:60]} | vol {it.get('volume')} p {it.get('page')} | {it.get('DOI')}")
-        except Exception as e:
-            print(f"[{key}] ERROR {type(e).__name__}: {e}")
-        time.sleep(0.7)
-
-    p = _ROOT + "/out/research/refs_verified.json"
-    json.dump(out, open(p, "w", encoding="utf-8"), indent=1)
-    print(f"\n{len(out)}/{len(QUERIES)} resolved -> {p}")
+            record = exact_record(doi)
+        except (URLError, TimeoutError) as exc:
+            failed.append(key)
+            print(f"{key}: {doi} | {exc}")
+            continue
+        checked[key] = {
+            "doi": doi,
+            "title": next(iter(record.get("title", [])), ""),
+            "authors": [
+                " ".join(a.get(part, "") for part in ("given", "family")).strip()
+                for a in record.get("author", [])
+            ],
+            "year": record.get("issued", {}).get("date-parts", [[None]])[0][0],
+        }
+        print(f"{key}: {doi} | {ascii(checked[key]['title'])}")
+    cache = ROOT / "out/research/refs_verified.json"
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(checked, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(checked)} of {len(checked) + len(failed)} DOI records resolved")
+    return int(bool(failed) or not checked)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

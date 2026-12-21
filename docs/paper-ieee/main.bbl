@@ -21,28 +21,6 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{jensen1996}
-H.~W. Jensen, ``Global illumination using photon maps,'' in \emph{Rendering
-  Techniques '96 (Eurographics Workshop on Rendering)}, 1996, pp. 21--30.
-
-\bibitem{hachisuka2008}
-T.~Hachisuka, S.~Ogaki, and H.~W. Jensen, ``Progressive photon mapping,'' in
-  \emph{ACM SIGGRAPH Asia 2008 Papers}, 2008, pp. 1--8.
-
-\bibitem{veach1997}
-E.~Veach, ``{Robust Monte Carlo Methods for Light Transport Simulation},''
-  Ph.D. dissertation, Stanford University, 1997.
-
-\bibitem{pharr2023}
-M.~Pharr, W.~Jakob, and G.~Humphreys, \emph{Physically Based Rendering: From
-  Theory to Implementation}, 4th~ed.\hskip 1em plus 0.5em minus 0.4em\relax MIT
-  Press, 2023.
-
-\bibitem{muller2017}
-T.~M{\"u}ller, M.~Gross, and J.~Nov{\'a}k, ``Practical path guiding for
-  efficient light-transport simulation,'' \emph{Computer Graphics Forum},
-  vol.~36, no.~4, pp. 91--100, 2017.
-
 \bibitem{airy1838}
 G.~B. Airy, ``On the intensity of light in the neighbourhood of a caustic,''
   \emph{Transactions of the Cambridge Philosophical Society}, vol.~6, pp.
@@ -57,6 +35,26 @@ M.~V. Berry and C.~Upstill, ``{IV Catastrophe Optics: Morphologies of Caustics
 J.~F. Nye, \emph{Natural Focusing and Fine Structure of Light: Caustics and
   Wave Dislocations}.\hskip 1em plus 0.5em minus 0.4em\relax Institute of
   Physics Publishing, 1999.
+
+\bibitem{jensen1996}
+H.~W. Jensen, ``Global illumination using photon maps,'' in \emph{Rendering
+  Techniques '96 (Eurographics Workshop on Rendering)}, 1996, pp. 21--30.
+
+\bibitem{hachisuka2008}
+T.~Hachisuka, S.~Ogaki, and H.~W. Jensen, ``Progressive photon mapping,'' in
+  \emph{ACM SIGGRAPH Asia 2008 Papers}, 2008, pp. 1--8.
+
+\bibitem{hachisuka2009}
+T.~Hachisuka and H.~W. Jensen, ``Stochastic progressive photon mapping,'' in
+  \emph{ACM SIGGRAPH Asia 2009 Papers}, 2009, pp. 1--8.
+
+\bibitem{veach1997}
+E.~Veach, ``{Robust Monte Carlo Methods for Light Transport Simulation},''
+  Ph.D. dissertation, Stanford University, 1997.
+
+\bibitem{hanika2015}
+J.~Hanika, M.~Droske, and L.~Fascione, ``Manifold next event estimation,''
+  \emph{Computer Graphics Forum}, vol.~34, no.~4, pp. 87--97, 2015.
 
 \bibitem{arvo1994}
 J.~Arvo, ``{The irradiance Jacobian for partially occluded polyhedral
@@ -85,10 +83,6 @@ M.~Rubin, ``Optical properties of soda lime silica glasses,'' \emph{Solar
 D.~P. Mitchell and P.~Hanrahan, ``Illumination from curved reflectors,''
   \emph{ACM SIGGRAPH Computer Graphics}, vol.~26, no.~2, pp. 283--291, 1992.
 
-\bibitem{hanika2015}
-J.~Hanika, M.~Droske, and L.~Fascione, ``Manifold next event estimation,''
-  \emph{Computer Graphics Forum}, vol.~34, no.~4, pp. 87--97, 2015.
-
 \bibitem{zeltner2020}
 T.~Zeltner, I.~Georgiev, and W.~Jakob, ``Specular manifold sampling for
   rendering high-frequency caustics and glints,'' \emph{ACM Transactions on
@@ -99,14 +93,10 @@ B.~W. Silverman, \emph{Density Estimation for Statistics and Data
   Analysis}.\hskip 1em plus 0.5em minus 0.4em\relax London: Chapman and Hall,
   1986.
 
-\bibitem{hachisuka2009}
-T.~Hachisuka and H.~W. Jensen, ``Stochastic progressive photon mapping,'' in
-  \emph{ACM SIGGRAPH Asia 2009 Papers}, 2009, pp. 1--8.
-
 \bibitem{yan2018}
-L.-Q. Yan, M.~Hasan, W.~Jakob, J.~Lawrence, S.~Marschner, and R.~Ramamoorthi,
+L.-Q. Yan, M.~Ha{\v{s}}an, B.~Walter, S.~Marschner, and R.~Ramamoorthi,
   ``Rendering specular microgeometry with wave optics,'' \emph{ACM Transactions
-  on Graphics}, vol.~37, no.~4, pp. 1--10, 2018.
+  on Graphics}, vol.~37, no.~4, pp. 75:1--75:10, 2018.
 
 \bibitem{cuypers2012}
 T.~Cuypers, T.~Haber, P.~Bekaert, S.~B. Oh, and R.~Raskar, ``Reflectance model
@@ -117,6 +107,11 @@ T.~Cuypers, T.~Haber, P.~Bekaert, S.~B. Oh, and R.~Raskar, ``Reflectance model
 J.~Stam, ``Diffraction shaders,'' in \emph{Proceedings of the 26th Annual
   Conference on Computer Graphics and Interactive Techniques}, ser. SIGGRAPH
   '99, 1999, pp. 101--110.
+
+\bibitem{muller2017}
+T.~M{\"u}ller, M.~Gross, and J.~Nov{\'a}k, ``Practical path guiding for
+  efficient light-transport simulation,'' \emph{Computer Graphics Forum},
+  vol.~36, no.~4, pp. 91--100, 2017.
 
 \bibitem{kouyoumjian1974}
 R.~G. Kouyoumjian and P.~H. Pathak, ``A uniform geometrical theory of
@@ -130,8 +125,13 @@ A.~Musbach, G.~W. Meyer, F.~Reitich, and S.~B. Oh, ``Full wave modelling of
 
 \bibitem{steinberg2021}
 S.~Steinberg and L.-Q. Yan, ``A generic framework for physical light
-  transport,'' \emph{ACM Transactions on Graphics}, vol.~40, no.~4, pp. 1--20,
-  2021.
+  transport,'' \emph{ACM Transactions on Graphics}, vol.~40, no.~4, pp.
+  139:1--139:20, 2021.
+
+\bibitem{pharr2023}
+M.~Pharr, W.~Jakob, and G.~Humphreys, \emph{Physically Based Rendering: From
+  Theory to Implementation}, 4th~ed.\hskip 1em plus 0.5em minus 0.4em\relax MIT
+  Press, 2023.
 
 \bibitem{blender2024}
 {Blender Foundation}, ``Blender 4.2 {LTS} and {Cycles},''

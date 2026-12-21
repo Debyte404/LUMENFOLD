@@ -1,6 +1,6 @@
 # IEEEtran edition
 
-This is the IEEE two-column, numbered-citation edition of
+This is the IEEEtran two-column, numbered-citation preprint of
 **Wave-Corrected Caustics over Photon Splatting**. It is not a second paper:
 the body, appendix, figures, bibliography, and every quantitative claim are the
 same as the CGF edition in `../paper/`.

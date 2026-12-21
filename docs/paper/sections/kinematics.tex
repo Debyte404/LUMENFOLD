@@ -3,20 +3,18 @@
 \label{sec:kinematics}
 %-----------------------------------------------------------------------
 
-This section is the foundation the rest of the paper stands on. It defines the
-scene, derives the map from surface positions to receiver positions, states
-exactly what irradiance that map induces, and then establishes the statements
-about the fold that matter for rendering: that its density is unbounded, that
-it has a normal form, that the normal form yields the wavelength scaling, and
-that the resulting intensity cannot be normalised by a constant.
+We first derive the surface-to-receiver map for the cylinder scene. Its
+Jacobian relates incoming flux to geometric irradiance. The local form of the
+map near a fold explains the unbounded density and leads to a wave profile
+with a wavelength dependent scale.
 
 \subsection{The scene}
 \label{sec:scene}
 
 The test configuration is a circular glass cylinder, a water column inside it,
-and a matte receiver, lit by a distant source. The parameters are fixed for the
-whole paper and are listed in Table~\ref{tab:scene}; Figure~\ref{fig:scene}
-draws the arrangement to scale.
+and a matte receiver, lit by a distant source. Table~\ref{tab:scene} lists the reference geometry, and
+Figure~\ref{fig:scene} draws it to scale. Source and spectral settings vary
+with the renderer as described in Section~\ref{sec:protocol}.
 
 \begin{table*}[tp]
 \centering

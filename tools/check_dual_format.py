@@ -71,7 +71,7 @@ def main():
 
     claims = []
     for line in CLAIMS.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"\|\s*(C\d\d)\s*\|.*?\|\s*([^|]+?)\s*\|", line)
+        m = re.match(r"\|\s*(C\d{2}[a-z]?)\s*\|.*?\|\s*([^|]+?)\s*\|", line)
         if m:
             claims.append((m.group(1), m.group(2).strip()))
     if not claims:

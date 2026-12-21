@@ -19,7 +19,8 @@ is asserted without a measurement; currency is stated per file.
 
 | Path | Contents |
 |---|---|
-| `paper/` | The CGF LaTeX source: `main.tex`, `sections/`, `refs.bib` (every entry verified against Crossref), `egpubl.cls` and the vector figures in `paper/figures/`. |
+| `paper/` | The CGF LaTeX source: `main.tex`, `sections/`, `refs.bib`, `egpubl.cls` and the vector figures in `paper/figures/`. |
+| [`data/benchmark_inputs.zip`](data/benchmark_inputs.zip) | The scored bake and Cycles and SPPM images, plus the PBRT shape scenes and meshes. In a fresh checkout, run `python -m zipfile -e docs/data/benchmark_inputs.zip .` to populate `out/` for the three-way quality, bootstrap, and coverage scripts. The scripts use NumPy and Pillow, and the three-way and bootstrap tools use Mitsuba to read EXR files (EVIDENCE §88). |
 | `media/` | Presentation media. The ripple animation three ways — **`ripple_{ours,cycles,spmm}.gif`**, one verified camera — where our clip uses the operational 0.123 mm fringe width (18× the heuristic reference width 6.8 µm; EVIDENCE 14.5f) and the Cycles/SPPM rows are geometric references with no Airy band width; exposure-matched subject. Plus **`hero_comparison.gif`/`.png`**, **`no_exaggeration.png`**, and the colour set: **`colour_media_grid.png`** (20 rendered caustics, 4 glass × 5 water), **`colour_sun_orbit.gif`** (camera fixed, sun rotated a full turn), and **`ripple_{water,glass,both}_red.gif`** (one medium variable at a time). |
 | `data/` | Machine-readable artefacts: the baked caustic field (`caustic_wave.npy`), the efficiency study results, **`colour_results.json`** (the full 4×5×4 glass × water × source factorial — 80 caustic cases, 15 fringe cases), **`figure_data.json`** (the numbers `tools/make_paper_figures_pdf.py` plots), **`control_corpus.json`** (156 pre-2020 human control abstracts for stylometry and overlap baselines), and **`detector_results.json`** (chunked AI detector evaluations). |
 | `archive/` | Superseded material, kept for the record rather than deleted: `PAPER.md` and `PAPER_PLAN.md` (the markdown draft of the manuscript, and its planning document — both replaced by `paper/main.tex`) and `figures/` (the earlier raster figures, replaced by the vector PDFs in `paper/figures/`). |
@@ -34,7 +35,7 @@ Nothing in the paper is asserted without a measurement behind it. The independen
 instruments, none of which share code with the estimator:
 
 - **brute-force geometric trace** — 810 k explicit rays, no parametrisation, no
-  Jacobian, no renormalisation (`tools/verify_ray_map.py`). The primary ground truth.
+  Jacobian, no renormalisation (`tools/verify_ray_map.py`). The primary geometric reference.
 - **closed-form cylinder** — exact Snell, fold found by bisection to machine precision
   (`tools/analytic_caustic.py`).
 - **PBRT-v4 SPPM** — the reference conforming caustic solver
@@ -53,3 +54,7 @@ instruments, none of which share code with the estimator:
 Two estimator conventions are documented because each one manufactured a false
 conclusion before being caught (EVIDENCE §14.5e): the sign convention for a
 differential caustic, and the tile-size-vs-tile-count naming collision.
+
+The splat-budget figure uses `tools/tail_study.py` and a synthetic reference
+from the same model family. The current renderer scores are in EVIDENCE §§87–88,
+including the equal-area core coverage and the mixed flat-profile ablation.

@@ -3,38 +3,36 @@
 \label{sec:ourway}
 %-----------------------------------------------------------------------
 
-The method follows directly from the two facts established in
-Section~\ref{sec:fold}: the geometric quadrature is right wherever the map is
-non-degenerate, and the band it cannot represent carries a finite amount of
-power (Corollary~\ref{cor:integrable}). So we keep the geometric quadrature
-everywhere, detect the band, and inside the band redistribute the band's own
-measured energy according to the fold profile. Nothing is added to the image
-that was not already in it under the geometric model; only its distribution
-changes.
+We retain the geometric field as the starting point. The fold's
+pixel-integrated flux is finite, even though its pointwise density diverges
+(Corollary~\ref{cor:integrable}). That gives us a finite quantity to redistribute
+on the receiver grid.
 
-\subsection{The idea in one paragraph}
+\subsection{Fold-band correction}
 \label{sec:ours-idea}
 
-Sample the surface, refract, splat, and compute $|\detJ|$ by finite differences
-of the map \eqref{eq:raymap}. Threshold $|\detJ|$ to find the band. Outside the
-corrected band (the detected band plus a narrow shell), keep the geometric
-field untouched. Inside it, replace the geometric weight with the
-peak-normalised Airy profile evaluated at the (unsigned) distance to the band,
-and rescale that band's values so it integrates to the flux it had before.
-Because the correction is confined to the corrected band and conserves its own
-power, it cannot change the image outside the feature apart from the global
-display ceiling, and cannot introduce energy at all.
+We sample the surface, refract and splat onto the receiver, then use finite
+differences of \eqref{eq:raymap} to estimate $|\detJ|$. A threshold on the
+binned Jacobian identifies the initial band. Within a narrow dilation of this
+band, we modulate a smoothed, capped version of the geometric field by the
+Airy profile evaluated at unsigned distance and scale it to match the band's
+original sum. The display ceiling subsequently caps values both inside and
+outside the corrected band.
+
+The benchmark bake weights each deposit by the reciprocal Jacobian and
+path transmission. The landing density already reflects the compression of
+the map, so the extra reciprocal weight concentrates the display field beyond
+a flux-per-sample push-forward. We evaluate the resulting field empirically
+and discuss the flux-per-sample control in Section~\ref{sec:limits-resolution}.
 
 \subsection{Fold detection}
 \label{sec:ours-detect}
 
-The detector matters as much as the correction, and a careless one will appear
-to work while being unable to converge.
+A detector that always flags the same fraction of the grid cannot shrink to a curve.
 
 \begin{lemma}[Fixed-quantile detectors cannot converge]
 \label{lem:quantiledetector}
-Let a detector flag a fixed quantile $p \in (0, 1)$ of any scalar field (whether image
-radiance or Jacobian determinant $|\detJ|$). Then the measure of the flagged set is
+Let a detector flag a fixed fraction $p \in (0,1)$ by rank, resolving ties to retain that fraction. Then the measure of the flagged set is
 fixed at $p \cdot \operatorname{area}(\recv)$ for all resolutions, independent of the
 physical wavelength $\lambda$ or local wavefront curvature. Under mesh refinement,
 the flagged set cannot contract to the true caustic curve $\Hm(\fold)$ (which has
@@ -42,8 +40,7 @@ Lebesgue measure zero).
 \end{lemma}
 
 \begin{proof}
-By definition of the order statistic, the measure of the set where the field is below
-its $p$-th quantile is $p \cdot \operatorname{area}(\recv)$ identically.
+Selecting a fixed fraction by rank makes the measure $p \cdot \operatorname{area}(\recv)$ by construction.
 As the sampling resolution $N \to \infty$, the measure of the flagged domain remains
 constant at $p$; it does not shrink to zero as an asymptotic neighbourhood
 of the 1D fold curve requires. The discrete form (flagging $\lceil pN \rceil$ of
@@ -100,12 +97,10 @@ ceiling (below) may still cap geometric outliers.
 \subsection{Normalisation, and why it is a discrete ratio}
 \label{sec:ours-normalisation}
 
-We now come to the point Lemma~\ref{lem:notl1} forces. The band's correction
-multiplies a profile by a scale, and the scale is not a constant that can be
-written down: because $|\Ai|^2$ is not integrable, there is no $Z$ with
-$Z^{-1}|\Ai|^2$ a probability density, so a closed-form normaliser does not
-exist. What does exist is a discrete ratio over the corrected band, and
-Corollary~\ref{cor:integrable} is what makes it meaningful.
+The unwindowed Airy intensity has infinite integral
+(Lemma~\ref{lem:notl1}), so a single global factor cannot make it a unit-mass
+profile. We instead match the geometric flux over the finite corrected band.
+The factor depends on the mask and the sampled field.
 
 Let $G_i$ be the geometric field \eqref{eq:irradiance} on the corrected band
 $B_w$, let $\bar G$ be its spatially smoothed version, let $\kappa$ be the
@@ -119,15 +114,14 @@ k^{*} \;=\;
 
 \begin{lemma}[Band-local flux is conserved]
 \label{lem:flux}
-With $I_i = \min(\bar G_i,\kappa)\,b(s_i)\,k^{*}$ for $i \in B_w$ and no
-$1.35\kappa$ display clip applied, the corrected band carries exactly the
+For a nonzero denominator in \eqref{eq:kstar}, let $I_i = \min(\bar G_i,\kappa)\,b(s_i)\,k^{*}$ for $i \in B_w$. Before applying the
+$1.35\kappa$ display clip, the corrected band carries exactly the
 geometric band's flux:
 $\sum_{i \in B_w} I_i = \sum_{i \in B_w} G_i$.
 \end{lemma}
 
 \begin{proof}
-Substituting \eqref{eq:kstar}, and writing each step on its own line because the
-chain does not fit a single column measure,
+Substituting \eqref{eq:kstar} gives
 \begin{equation}
 \begin{split}
 \sum_{i \in B_w} I_i
@@ -202,7 +196,7 @@ evaluating surface cells in a single cache-local sweep.
         \State $\mathbf{u} \gets \Hm_c(\mathbf{x})$ \eqref{eq:raymap}
         \If{$\mathbf{u} \notin \recv$} \textbf{continue} \Comment{discard, do not clamp}
         \EndIf
-        \State accumulate ray flux into $G_c$ (bilinear splat);
+        \State splat the reciprocal Jacobian times transmission into $G_c$;
                $J_c$ at nearest pixel $\gets\min(J_c,|\detJ|)$
     \EndFor
     \State mean-normalise $G_c$ and restore mean transmission $A_c$

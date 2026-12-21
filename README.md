@@ -3,8 +3,8 @@
 ### Wave-corrected caustics over photon splatting
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23377366.svg)](https://doi.org/10.5281/zenodo.23377366)
-[![Paper](https://img.shields.io/badge/paper-PDF%20(30%20pages)-B31B1B.svg)](docs/paper/main.pdf)
+[![Zenodo v1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.23377366.svg)](https://doi.org/10.5281/zenodo.23377366)
+[![Paper](https://img.shields.io/badge/paper-PDF-B31B1B.svg)](docs/paper/main.pdf)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0004--2672--3503-A6CE39.svg)](https://orcid.org/0009-0004-2672-3503)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--0549--4727-A6CE39.svg)](https://orcid.org/0000-0003-0549-4727)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](#quickstart)
@@ -24,16 +24,14 @@ comparison against the caustic solvers in current practice — **PBRT-v4 SPPM**,
   <code>python tools/make_hero.py</code>.</em>
 </p>
 
-The geometric push-forward that both photon splatting and path tracing evaluate has a
-vanishing Jacobian determinant at a fold, so the estimator diverges there and no
-amount of sampling repairs it. This project states that failure as a property of the
-geometry rather than of the discretisation, and applies the wave-optical correction
-only inside a narrowly detected band — where it is cheap, physically motivated, and
-keeps the band's own energy.
+The geometric ray map has a vanishing Jacobian determinant at a fold. The
+pointwise density diverges there, while the flux over a pixel remains finite.
+The bake uses an Airy profile to redistribute flux in a detected band and
+applies a display ceiling afterward.
 
-- 📄 **[Read the paper (CGF edition)](docs/paper/main.pdf)** — 30 pages, official Eurographics /
+- 📄 **[Read the paper (CGF edition)](docs/paper/main.pdf)** — official Eurographics /
   *Computer Graphics Forum* class (`egpubl.cls`). Section 11 is the full reproduction list.
-- 📄 **[IEEEtran edition](docs/paper-ieee/main.pdf)** — 31 pages, two-column, numbered citations, same body and claims.
+- 📄 **[IEEEtran edition](docs/paper-ieee/main.pdf)** — two columns, numbered citations, shared body and claims.
 - 🔬 **[Every number, traced](docs/EVIDENCE.md)** — the measurement log, including the
   results that went against us.
 - ⚔️ **[Our own attack on our claims](docs/CRITIQUE.md)** — the adversarial audit, and
@@ -64,9 +62,14 @@ explicit rays that neither method produced — with an identical metric:
 |---|---|---|---|
 | 40 mm tiles | **0.912** | 0.853 | 0.842 |
 | 5 mm tiles | 0.719 | 0.726 | 0.480 |
-| coverage of the ground-truth caustic core (top-1% masks; ours 1.62% area after ties; 1400² breadth trace, 956204 hits; Cycles via `breadth_study.py --cycles`) | **71.5 %** | — | 33.9 % |
+| coverage of the geometric reference core (equal 1% area with fractional weights for cutoff ties) | **44.1 %** | — | 13.4 % |
 
-Differences below 0.01 are unresolved ties; the 5 mm gap is 0.0062 unrounded (0.006 rounded; 0.007 when the three-decimal entries are differenced). Tile-bootstrap 95% intervals (4000 tile resamples, `tools/quality_bootstrap.py`) overlap between ours and SPPM at 40 and 20 mm (EVIDENCE 86.6).
+The 5 mm gap is 0.0062 before rounding, below the 0.01 descriptive tolerance.
+Marginal tile-resampling intervals overlap at 40 and 20 mm. Counting all cutoff
+ties gives 71.5% coverage for the bake with 1.62% of the receiver selected. The
+equal-area score accounts for that advantage. Sources and procedures:
+`tools/spmm_vs_groundtruth.py`, `tools/quality_bootstrap.py`, and
+`tools/breadth_study.py --cycles` (EVIDENCE §§87–88).
 
 Production cost for **one fixed geometry family** — not a general speed-up claim:
 
@@ -77,30 +80,37 @@ Production cost for **one fixed geometry family** — not a general speed-up cla
 | orbit clip, 1280×720, 120 frames | **773.3 s** | 1043.2 s | — |
 | ripple clip, 960×540, 72 frames | 481.9 s | **453.0 s** | — |
 
-**Read the caveats, they matter.** For this one geometry family the production cost of a
-caustic is 2–3 orders of magnitude below re-converging SPPM, and the method wins on
-animations that re-bake per frame (1.35×, with 7.9× less caustic flicker). This is a
-solver-specific production-cost result, not a general speed-up over path tracing; the
-paper's conclusion states the same boundary. The method **ties on a single still**,
-**loses to Cycles** on the static-camera clip, and plain Monte-Carlo is **more accurate
-below ~262 k splats**. At 1024² our caustic's core is **saturated**: 2.2 % of the
+These timings compare specific jobs on one machine. The orbit clip is 1.35×
+faster than the Cycles version, the still is close, and the static-camera ripple
+clip is slower. In that ripple clip the measured caustic-region flicker is
+7.9× lower (`tools/clip_flicker.py`, EVIDENCE §§17, 86.7). In a separate synthetic
+test, geometric Monte Carlo has lower internal-reference RMSE at the two sampled
+budgets of about 65k and 262k splats (`tools/tail_study.py`, EVIDENCE §88).
+At 1024² the caustic core is saturated: 2.2 % of the
 receiver sits at the display ceiling and holds 65 % of the green channel's power, so the half-power
 area is 1.43× the brute-force trace's (80 %-power area 0.84×; no plateau at 4096²;
 EVIDENCE 61, 83).
 
+In the renderer control, adding the Airy profile to a flat band moved the
+half-power area closer to the geometric reference and the 80%-power area farther
+from it (`tools/breadth_study.py --bake --cycles`, EVIDENCE §88).
+
 ## Quickstart
 
-The solver and every number in the paper need **only a C++ compiler, CMake and Python**.
-There are no mandatory third-party dependencies.
+The core C++ solver builds with a compiler and CMake. To rescore the archived
+benchmark, use Python with NumPy, Pillow and Mitsuba's EXR reader.
 
 ```bash
 # Build the solver (8 targets, no external SDKs)
 cmake -S . -B build
 cmake --build build --config Release
 
-# The independent ground truth, then the three-way accuracy against it
+# In a fresh checkout, extract the scored renderer inputs to out/
+python -m zipfile -e docs/data/benchmark_inputs.zip .
+
+# Independent geometric trace and three-way quality comparison
 python tools/verify_ray_map.py
-python tools/accuracy_vs_ground_truth.py
+python tools/spmm_vs_groundtruth.py
 ```
 
 **Not needed to reproduce the paper:** only the two interactive 3D viewers want MuJoCo
@@ -371,9 +381,8 @@ One scene, one machine, no laboratory ground truth - this is a **computational
 evaluation** and physical-apparatus validation is deliberately out of scope. The shipped field is a **display redistribution, not radiometric**: it integrates to mean 0.271/0.274/0.276 (R/G/B) against the normalised geometric stage, i.e. about 73% of the geometric energy is removed by the Airy replacement, ceiling and display normalisation (EVIDENCE 14.5b, 86.3). The physical
 claim is one of *form* (finite fringes, chromatic ordering, no `1/√·` divergence), not
 absolute fringe width: for a glass this size the heuristic reference fringes are 6.8 µm wide
-(0.0068 mm) and a 0.53° sun blurs them away entirely, so a photograph would not show
-them however they are rendered. The efficiency claim is amortised against **one fixed
-geometry family**; change the optic and the solver needs new work.
+(0.0068 mm). The estimated footprint of a 0.53° source is much wider than that
+heuristic reference. The measured production costs apply to one geometry family.
 
 Further limits are itemised in **Section 8** of the paper. Two are worth stating here:
 
@@ -388,11 +397,10 @@ Further limits are itemised in **Section 8** of the paper. Two are worth stating
   needs roughly 35 minutes to build at 256². The generalisation is mathematically
   available and computationally is not, at least not this way — see
   `tools/pearcey_cusp.py`.
-- **The coherent limit is not the sun.** The source subtends 0.53°, a geometric blur of
-  ~925 µm at the receiver, against a heuristic reference width of 6.8 µm — about
-  136× smaller. A photograph of this scene under the sun would not show the fringe
-  structure this paper computes, and the figures should not be read as a prediction of
-  one.
+- **Source extent.** The estimated footprint of a 0.53° source at the receiver
+  is about 925 µm, roughly 136× the heuristic 6.8 µm width. The displayed fringe
+  spacing uses the operational settings. A physical visibility prediction needs
+  the local fold strength and the source and detector response (EVIDENCE §86.1).
 
 ## History
 
@@ -413,8 +421,8 @@ governed by the venue's terms, not by the MIT grant.
 
 ## Citation
 
-If you use this work, please cite the paper once it appears; the ORCID is stable in the
-meantime.
+The Zenodo badge points to the archived v1.0.0 release.
+To cite this preprint, use the following record.
 
 ```bibtex
 @misc{chetri2026lumenfold,
