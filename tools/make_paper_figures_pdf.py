@@ -431,9 +431,9 @@ def fig_dispersion():
 # ------------------------------------------------------------------- figure 9
 def fig_efficiency():
     """Synthetic resolution study from tail_study.py (EVIDENCE §88)."""
-    splats = [65000, 262000, 1000000, 4200000, 16800000]
+    splats = [256**2 * m for m in (1, 4, 16, 64, 256)]
     mc = [0.12294, 0.07838, 0.06445, 0.06101, 0.06013]
-    o_s = [65000, 262000, 1000000]
+    o_s = [n**2 for n in (256, 512, 1024)]
     o_r = [0.13738, 0.10455, 0.03914]
     fig, ax = plt.subplots(figsize=(COL, COL * 0.74))
     ax.plot(splats, mc, "s", color=palette.INK_SOFT, ms=4.2,
@@ -449,36 +449,29 @@ def fig_efficiency():
 
 # ------------------------------------------------------------------- figure 10
 def fig_ripple():
-    """The animating caustic, three methods, three phases."""
-    srcs = [("ours", "ours"), ("cycles", "Cycles"), ("spmm", "SPPM")]
-    phases = [0, 24, 48]
-    fig, axes = plt.subplots(3, 3, figsize=(FULL, FULL * 0.62))
-    ok = True
-    for i, (key, lab) in enumerate(srcs):
-        for j, f in enumerate(phases):
-            p = f"{OUT}/gif_src/{key}/f{f:04d}.png"
-            ax = axes[i][j]
-            if not os.path.exists(p):
-                ok = False
-                ax.text(0.5, 0.5, "missing", ha="center", fontsize=7)
-                ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
-                continue
-            from PIL import Image
-            a = np.asarray(Image.open(p).convert("RGB")).astype(float) / 255.0
-            ax.imshow(a ** 1.0, vmin=0, vmax=1)
-            ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
-            if j == 0:
-                ax.set_ylabel(lab, fontsize=7)
-            if i == 0:
-                ax.set_title(f"phase {f}/72", fontsize=7)
-    if ok:
-        fig.text(0.5, 0.005, "shared camera; our row operational 18x width; "
-                             "reference rows geometric",
-                 ha="center", fontsize=6.5)
-        save(fig, "fig10_ripple", "ripple, three methods")
-    else:
-        plt.close(fig)
-        print("  fig10 skipped: ripple frames not found")
+    """Read the comparison frames directly from the shipped clips."""
+    from PIL import Image
+    srcs = [("ours", "Airy bake"), ("cycles", "Cycles"), ("spmm", "SPPM")]
+    frames = (0, 24, 48)
+    fig, axes = plt.subplots(3, 3, figsize=(FULL, FULL * 0.62),
+                             layout="constrained")
+    for i, (key, label) in enumerate(srcs):
+        with Image.open(f"{ROOT}/docs/media/ripple_{key}.gif") as clip:
+            if clip.n_frames != 72:
+                raise ValueError(f"Expected 72 frames in ripple_{key}.gif")
+            for j, index in enumerate(frames):
+                clip.seek(index)
+                ax = axes[i, j]
+                ax.imshow(np.asarray(clip.convert("RGB")), interpolation="bilinear")
+                ax.set_xticks([])
+                ax.set_yticks([])
+                ax.grid(False)
+                if j == 0:
+                    ax.set_ylabel(label)
+                if i == 0:
+                    ax.set_title(f"Frame {index}")
+    save(fig, "fig10_ripple", "three methods, archived ripple frames")
+    plt.close(fig)
 
 
 def main():

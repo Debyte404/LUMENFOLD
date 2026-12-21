@@ -9,7 +9,7 @@ Four panels from the shipped clips, one medium variable changed at a time:
   clear  |  red water  |  red glass  |  both
 
 Sources are docs/media/ripple_{ours,water_red,glass_red,both_red}.gif -- the same
-animation, same camera, same operational Airy width (0.123 mm, 18x the physical
+animation, same camera, same operational Airy width (0.123 mm, 18x the heuristic reference
 6.8 um), so the only variable is the
 medium. Frames are read from the GIFs rather than re-rendered so the figure cannot
 disagree with the artefacts it shows.
@@ -62,20 +62,17 @@ PANELS = [
 
 
 def frame(path, which=36):
-    im = Image.open(path)
-    n = im.n_frames
-    im.seek(min(which, n - 1))
-    return np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    with Image.open(path) as im:
+        if im.n_frames != 72:
+            raise ValueError(f"Expected 72 frames in {path}, got {im.n_frames}")
+        im.seek(which)
+        return np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
 
 
 def main():
     fig, axes = plt.subplots(1, 4, figsize=(style.FULL_MM * style.MM, 32 * MM))
     for ax, (name, label) in zip(axes, PANELS):
         p = os.path.join(MEDIA, name)
-        if not os.path.exists(p):
-            ax.set_axis_off()
-            ax.set_title(label + " (missing)")
-            continue
         a = frame(p)
         ax.imshow(a, interpolation="bilinear")
         ax.set_xticks([])

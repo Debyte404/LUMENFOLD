@@ -6327,3 +6327,41 @@ Table V statistics in §87. `tools/make_all_figures.py` reports 12/12 pass.
 Both 28-page editions build with zero overfull boxes and pass the text
 overlap scan. `check_paper.py` reports `PAPER REFS OK`, and
 `check_dual_format.py` reports `DUAL-FORMAT OK`.
+
+## 90. Final caption and asset audit (2026-12-22)
+
+The identifiers below are asset names. LaTeX assigns figure numbers from
+their order in the shared manuscript. Both editions use the same sources.
+
+| Asset | Source and caption check |
+|---|---|
+| fig1_scene | `fig1_geometry.py`, `verify_ray_map.py`, §89. Axial flat-surface paths include the near and far interfaces. The receiver plan is a separate rippled-surface trace. The arrow is the projected incident direction. |
+| fig2_fold | `verify_ray_map.py`, §§87 and 89. The marked row passes through the highest-count bin. The image uses peak normalisation and exponent 0.4. The profile uses raw counts at bin centres. |
+| fig3_airy | `fix_fig3_airy.py`, §§14.1 and 89. The signed profile includes the shadow side. The cumulative panel uses the exact antiderivative and the unfitted square-root asymptote. |
+| fig4_field | `make_paper_figures_pdf.py`, §§83 and 89. RGB uses peak scaling and exponent 1/2.2. The profile averages native linear bake values over y. |
+| fig5_quality | `quality_bootstrap.py`, §§87–89. The four receiver tile sizes and the marginal 95% intervals come from the archived 4000-resample protocol. Horizontal offsets distinguish methods. |
+| fig6_fourpanel | `quality_bootstrap.py`, §§87–89. The four panels use the scored positive residuals before tiling, a common receiver extent, separate peak scales and exponent 0.45. |
+| fig7_cost | `bench.exe`, §5. The two component curves are single-thread measurements. The third is total time on eight threads. Time is logarithmic. |
+| fig8_dispersion | `make_paper_figures_pdf.py`, §§20.3, 83 and 86.5. The two sets of radial edges are 107/105/102 and 56/54/51 mm. Both red–blue differences are +5 mm. |
+| fig9_efficiency | `tail_study.py`, §§4 and 88. Display-space RMSE uses the synthetic reference. The plot uses exact counts (65536, 262144, 1048576, 4194304, 16777216). The caption rounds the first three. |
+| fig10_ripple | `ripple_gifs.py`, §14.5f. The panels now read frames 0, 24 and 48 directly from the three archived 72-frame clips. The projection check reports 0.0000 at four decimals after mirroring. The exposure calibration matches the PBRT table's 75th percentile to the Blender bake clip. |
+| fig11_colour | `colour_study.py`, `colour_results.json` and the `colour_experiments.py` orbit archive, §§14.5n, 83 and 86.1. Panels (a,b) are one-dimensional calculations at a 1.565 µm green scale. Panel (b) normalises colour independently at each position. Correcting two JSON keys restores the copper and tea strips. Panel (c) contains 80 swatches computed from three geometric ray maps. Only (d) is rendered at the 1.5 mm operational width. Its azimuth labels are relative to the first frame. |
+| fig12_red_media | `ripple_colour_gifs.py`, `make_red_media_figure.py`, §§14.5q and 86.7. All four panels use zero-based frame 36 of their 72-frame clips. The transmission vectors follow from the coefficients and representative path lengths. The glass-region RGB statistics in §14.5q are not attributed to these still panels. |
+
+The geometric core-colour calculation uses the 98th percentile of nonzero
+achromatic hits and includes ties. It uses the mean path lengths to estimate
+pixel attenuation, then combines mean core attenuation, total core hits and
+source weight in each channel. The swatch values and hue tallies are unchanged.
+No solver parameter or underlying reference changed.
+
+The source checks confirmed the plotted arrays, swatch inputs and exact GIF
+frame selections. The ray-map, quality, bootstrap, synthetic RMSE and wave
+checks reproduced the existing results. The figure generator passed lint for
+all 12 assets. Both 28-page PDFs contain all 12 numbered captions, with matching
+figure numbers across formats, zero overfull boxes and no colliding prose.
+`check_paper.py` and `check_dual_format.py` passed. `verify_refs.py` resolved all
+19 bibliographic DOI records.
+
+The independent audit passed 14/14 checks with no major findings or blockers
+(`out/audit/report_20261221T203640Z.md`, timestamp in UTC). Its formal gate
+ran `tools/check_lean.py`, which checked 45 theorems, 34 cited in the paper.

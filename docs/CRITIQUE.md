@@ -19,6 +19,11 @@ provenance are in EVIDENCE §§83, 86–88.
 
 ## Claim by claim
 
+The figure audit in EVIDENCE §90 corrects two descriptions in the media
+figures. The factorial swatches come from geometric ray traces with absorption
+and source weighting. The tinted-media panel uses a different frame selection
+from the three-method ripple comparison.
+
 ### C1. "17-18x less caustic noise than Cycles" — INFLATED. Downgrade.
 
 (Note: the *accuracy* half of this story is now independently supported — see C6.

@@ -21,8 +21,8 @@ is asserted without a measurement; currency is stated per file.
 |---|---|
 | `paper/` | The CGF LaTeX source: `main.tex`, `sections/`, `refs.bib`, `egpubl.cls` and the vector figures in `paper/figures/`. |
 | [`data/benchmark_inputs.zip`](data/benchmark_inputs.zip) | The scored bake and Cycles and SPPM images, plus the PBRT shape scenes and meshes. In a fresh checkout, run `python -m zipfile -e docs/data/benchmark_inputs.zip .` to populate `out/` for the three-way quality, bootstrap, and coverage scripts. The scripts use NumPy and Pillow, and the three-way and bootstrap tools use Mitsuba to read EXR files (EVIDENCE §88). |
-| `media/` | Presentation media. The ripple animation three ways — **`ripple_{ours,cycles,spmm}.gif`**, one verified camera — where our clip uses the operational 0.123 mm fringe width (18× the heuristic reference width 6.8 µm; EVIDENCE 14.5f) and the Cycles/SPPM rows are geometric references with no Airy band width; exposure-matched subject. Plus **`hero_comparison.gif`/`.png`**, **`no_exaggeration.png`**, and the colour set: **`colour_media_grid.png`** (20 rendered caustics, 4 glass × 5 water), **`colour_sun_orbit.gif`** (camera fixed, sun rotated a full turn), and **`ripple_{water,glass,both}_red.gif`** (one medium variable at a time). |
-| `data/` | Machine-readable artefacts: the baked caustic field (`caustic_wave.npy`), the efficiency study results, **`colour_results.json`** (the full 4×5×4 glass × water × source factorial — 80 caustic cases, 15 fringe cases), **`figure_data.json`** (the numbers `tools/make_paper_figures_pdf.py` plots), **`control_corpus.json`** (156 pre-2020 human control abstracts for stylometry and overlap baselines), and **`detector_results.json`** (chunked AI detector evaluations). |
+| `media/` | Presentation media. The ripple animation three ways — **`ripple_{ours,cycles,spmm}.gif`**, one verified camera — where our clip uses the operational 0.123 mm fringe width (18× the heuristic reference width 6.8 µm; EVIDENCE 14.5f) and the Cycles/SPPM rows are geometric references with no Airy band width. The PBRT table exposure is calibrated to the 75th percentile of the Blender bake clip (EVIDENCE §§14.5f, 90). Plus **`hero_comparison.gif`/`.png`**, **`no_exaggeration.png`**, and the colour set: **`colour_media_grid.png`** (20 rendered caustics, 4 glass × 5 water), **`colour_sun_orbit.gif`** (camera fixed, sun rotated a full turn), and **`ripple_{water,glass,both}_red.gif`** (one medium variable at a time). |
+| `data/` | Machine-readable artefacts: the baked caustic field (`caustic_wave.npy`), the efficiency study results, **`colour_results.json`** (the full 4×5×4 glass × water × source factorial — 80 caustic cases, 15 fringe cases), **`figure_data.json`** (archived quality and edge data), **`control_corpus.json`** (156 pre-2020 human control abstracts for stylometry and overlap baselines), and **`detector_results.json`** (chunked AI detector evaluations). |
 | `archive/` | Superseded material, kept for the record rather than deleted: `PAPER.md` and `PAPER_PLAN.md` (the markdown draft of the manuscript, and its planning document — both replaced by `paper/main.tex`) and `figures/` (the earlier raster figures, replaced by the vector PDFs in `paper/figures/`). |
 
 The generated `docs/PAPER.html` was removed rather than archived: it was a 2.1 MB
@@ -62,3 +62,8 @@ including the equal-area core coverage and the mixed flat-profile ablation.
 The revised figures use a separate axial ray section and receiver plan,
 marked measurement slices, and the same field preprocessing and tile
 intervals as the primary benchmark (EVIDENCE §89).
+
+The [final figure audit](EVIDENCE.md#90-final-caption-and-asset-audit-2026-12-22)
+lists all 12 assets, their generators and evidence. The colour panel separates
+computed swatches from rendered orbit frames. The comparison and tinted-media
+panels identify their frame selections from the archived clips.

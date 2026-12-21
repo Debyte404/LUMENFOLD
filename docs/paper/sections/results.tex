@@ -165,10 +165,9 @@ rest of the bright tail.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig7_cost.pdf}
-\caption{Bake cost by grid at one thread, with the eight-thread total alongside.
-The Airy term is roughly twice the quadrature pass at every grid, so about two
-thirds of a bake is the wave correction and that term is the obvious target for
-further work. Log scale on time.}
+\caption{Measured bake times by grid. The quadrature and Airy steps are
+shown separately at one thread, alongside the total at eight threads.
+The vertical axis is logarithmic (EVIDENCE~\S5, \texttt{bench.exe}).}
 \label{fig:cost}
 \end{figure}
 
@@ -241,7 +240,7 @@ appendix table lists every operational width):
       $\SI{320}{\milli\meter}$ receiver, $6.8\,\mu\text{m}$
       subtends $\approx 1/46$ of a pixel ($\approx 312.5\,\mu\text{m}/\text{px}$) and
       averages out into a smooth band. For visual demonstration in
-      Figures~\ref{fig:colour}(c,d), we set the operational display width to
+      Figure~\ref{fig:colour}(d), we set the operational display width to
       $w = \SI{1.5}{\milli\meter}$ to resolve diffraction ripples explicitly on
       coarse rasters.
 \end{enumerate}
@@ -251,23 +250,17 @@ peak positions, producing visible chromatic fringe borders in Figure~\ref{fig:co
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{figures/fig11_colour.pdf}
-\caption{Colour of the caustic and of its fringes. \textbf{(a)} the three channels
-peak at different positions because the band width goes as $\lambda^{2/3}$; the
-scale ratios are the analytic ones to four decimals. \textbf{(b)} the colour down
-the band: the fringes are coloured, and the medium decides which survive.
-\textbf{(c)} the complete factorial: every one of the $4\times5\times4=80$
-glass, water and source combinations, rendered from the traced ray map; the hue
-spread across them is red 20, green 18, yellow 15, blue 14, cyan 11, neutral 2.
-\textbf{(d)} the camera held fixed while the source is rotated about the glass: the
-caustic orbits the glass and the frame does not, which is what makes the motion
-visible; a following camera would cancel it. Panels (c) and (d) are ray-traced
-with the renderer's default fringe width of \SI{0.0015}{\meter}, which is
-$\approx 220\times$ the heuristic reference width $d \approx 6.8\,\mu\text{m}$ at
-550\,nm; at these resolutions a physical fringe would be deeply sub-pixel and
-would not be visible, so the width is deliberately exaggerated for visibility
-and the fringe count is not physical. Panels (a) and (b) are computed from the canonical 1D wave integral at
-unmagnified micro-scale ($w \approx 1.565\,\mu\text{m}$ at 550\,nm, scaling strictly as $\lambda^{2/3}$)
-to demonstrate the exact chromatic phase shift without artificial broadening.}
+\caption{Colour calculations and source rotation. \textbf{(a)} Peak-normalised
+channel intensities from the one-dimensional fold calculation, with scale
+\SI{1.565}{\micro\metre} at \SI{550}{\nano\metre}.
+\textbf{(b)} Channel colour for selected media and spectra, normalised at each
+position to show hue. \textbf{(c)} Normalised core colour for all $4\times5\times4$
+combinations. The swatches are computed by reweighting three geometric ray
+maps for absorption and source spectrum. \textbf{(d)} Frames from the
+fixed-camera source orbit at the operational width \SI{1.5}{\milli\meter},
+about $220\times$ the heuristic reference width. The angles are relative to
+the first frame. Sources: \texttt{tools/colour\_study.py},
+\texttt{tools/colour\_experiments.py}, EVIDENCE~\S14.5n, \S86.1, \S90.}
 \label{fig:colour}
 \end{figure*}
 
@@ -280,17 +273,17 @@ solar spectrum to \SI{3400}{\kelvin} shifts the core's normalised RGB by
 \num{0.620}, which is comparable to the shift from tinting the glass at all.
 
 \paragraph{The complete factorial.}
-Figure~\ref{fig:colour}(c) is the whole $4\times5\times4=80$ grid; no sampling was used. The sweep costs nothing beyond the three traced ray maps, because the
-geometry does not depend on the medium and every combination is only a reweighting
-of rays already traced. Across the 80 the hue spread is red 20, green 18, yellow
+Figure~\ref{fig:colour}(c) is the whole $4\times5\times4=80$ grid. The calculation reuses the three wavelength-specific ray maps for every combination. Across the 80 the hue spread is red 20, green 18, yellow
 15, blue 14, cyan 11 and neutral 2. The most saturated are cobalt glass with copper
 water under the cool source (chroma \num{0.987}) and amber glass with tea water
 under the warm one (\num{0.983}). The two neutral cases are clear glass with clear
 and faint water under the equal-energy source, which is the control. The
 per-metre coefficients used for Table~\ref{tab:colour} are, in R/G/B: glass
 clear $(0.10,0.08,0.07)$, cobalt $(300,30,8)$, amber $(12,60,300)$; water clear
-$(0.02,0.02,0.02)$, faint $(0.35,0.06,0.025)$, copper $(28,3,0.6)$, tea $(1.2,5,22)$; they are applied over
-the \SI{7}{\milli\meter} glass and \SI{90}{\milli\meter} water paths.
+$(0.02,0.02,0.02)$, faint $(0.35,0.06,0.025)$, copper $(28,3,0.6)$, tea $(1.2,5,22)$; the geometric calculation evaluates Beer--Lambert factors using mean path
+lengths in each illuminated core pixel. It combines the mean attenuation over
+the core with total core hits and the source weight in each channel
+(\texttt{tools/colour\_study.py}, EVIDENCE~\S90).
 
 \paragraph{A source that moves.}
 With the source rotating and the camera fixed (Figure~\ref{fig:colour}(d)), the experiment is different and needs a fixed frame. By default the camera follows the
@@ -307,12 +300,10 @@ that is a property of the refraction. Neither medium causes it.
 
 \begin{table}[tbp]
 \centering
-\caption{Colour of the caustic core: the brightest \SI{2}{\percent} of the
-achromatic trace, weighted by the source spectrum and the medium transmission.
-Values are normalised so the largest channel is 1. Source temperatures are Planck
-blackbodies (the equal-energy source is flat); the media are the Beer--Lambert
-coefficients listed in the text. The sun is not a backdrop: at 3400\,K the same clear scene
-gives a red caustic, at 10\,000\,K a blue one.}
+\caption{Computed colour of the core, selected at the 98th percentile of
+nonzero achromatic hit counts. The three values are normalised by the largest
+channel. Source temperatures denote Planck spectra and the equal-energy
+source is flat (\texttt{tools/colour\_study.py}, EVIDENCE~\S14.5n, \S90).}
 \label{tab:colour}
 \footnotesize
 \begin{tabular}{llccc}
@@ -359,17 +350,14 @@ Figure~\ref{fig:redmedia} renders each case in turn.
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig12_red_media.pdf}
-\caption{The tinted medium, one variable at a time. The same animation, camera,
-operational Airy width (\SI{0.123}{\milli\meter}, $18\times$ the heuristic
-reference width $6.8\,\mu$m) and frame as Figure~\ref{fig:ripple}; only the medium differs.
-The coefficients are per-metre Beer--Lambert experiment parameters, not measured materials:
-water $(1.17,21.0,38.9)$ over roughly \SI{90}{\milli\meter} transmits about
-$(0.900,0.151,0.030)$; glass $(30,344,721)$ over the \SI{3.5}{\milli\meter} wall
-transmits about $(0.900,0.300,0.080)$. Exposure is deliberately not
-re-solved per clip, so a tinted medium is genuinely darker; normalising each clip to
-its own brightness would remove the light loss the medium causes. Measured in the
-glass region, $R$ rises from \num{0.978} to \num{1.000} and $B$ falls from
-\num{1.000} to \num{0.955} against the clear clip.}
+\caption{Frame 36 (zero based) of each 72-frame clip from
+\texttt{tools/ripple\_colour\_gifs.py}. The four panels share a camera, exposure
+and \SI{0.123}{\milli\meter} operational Airy width. The imposed absorption
+coefficients in R/G/B are $(1.17,21.0,38.9)\,\mathrm{m}^{-1}$ for water and
+$(30,344,721)\,\mathrm{m}^{-1}$ for glass. The corresponding Beer--Lambert
+transmissions over representative paths of \SI{90}{\milli\meter} and
+\SI{3.5}{\milli\meter} are $(0.900,0.151,0.030)$ and $(0.900,0.300,0.080)$
+(EVIDENCE~\S14.5q, \S86.7, \S90).}
 \label{fig:redmedia}
 \end{figure*}
 
@@ -428,11 +416,11 @@ make the caustic numbers look better than they are.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig9_efficiency.pdf}
-\caption{RMSE against a synthetic wave-corrected reference by splat budget.
-Geometric Monte Carlo has lower RMSE at the sampled 65,000 and approximately
-262,000 splat budgets; our pass has lower RMSE at 1,000,000 splats. These are
-self-reference consistency measurements, not independent accuracy or speed
-results.}
+\caption{Display-space RMSE against the synthetic $2048^2$ corrected
+reference by splat count. Geometric Monte Carlo is closer to this reference
+at roughly \num{65000} and \num{262000} splats. The Airy-corrected pass is
+closer at roughly one million splats (\texttt{tools/tail\_study.py},
+EVIDENCE~\S88).}
 \label{fig:efficiency}
 \end{figure}
 
@@ -533,16 +521,14 @@ Table~\ref{tab:sensitivity} reports sensitivity across a $256^2$ grid at an oper
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig10_ripple.pdf}
-\caption{Three phases of the animating caustic, one row per method, taken from
-the supplementary clips. All three rows share one camera, verified identical by
-projecting known world points through both camera models to a disagreement of
-\num{0.0000}. Our row uses the operational fringe width of
-\SI{0.123}{\milli\meter}, which is $18\times$ the heuristic reference width
-$d\approx6.8\,\mu$m; the Cycles and SPPM rows are geometric references and have
-no Airy band width. The fringe \emph{count} in our row is therefore a display
-choice, not a physical prediction, and no physical fringe width is claimed. The
-colour shown is the measured dispersion at that operational width. The
-subject exposure is matched across rows; the SPPM background is black because the reference PBRT scene is bare. The black background is not an exposure choice.}
+\caption{Frames 0, 24 and 48 of the archived 72-frame ripple clips.
+The camera is shared, with a worst fractional projection difference of
+\num{0.0000} to the precision reported by \texttt{tools/cam\_projection\_check.py}
+after the PBRT horizontal mirror correction. The bake uses the operational
+\SI{0.123}{\milli\meter} Airy width. Both reference rows use geometric optics.
+The PBRT table exposure is matched to the Blender bake clip at its 75th
+percentile, and its scene has no environment lighting
+(EVIDENCE~\S14.5f, \S90).}
 \label{fig:ripple}
 \end{figure*}
 

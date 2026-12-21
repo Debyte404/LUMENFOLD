@@ -39,8 +39,6 @@ import os as _os, sys as _sys
 _HERE = _os.path.dirname(_os.path.abspath(__file__))
 if _HERE not in _sys.path:
     _sys.path.insert(0, _HERE)
-from colour_experiments import (AIRY_FACTOR, AIRY_PHYSICAL,   # noqa: E402
-                                AIRY_RENDER)
 from paper_figs import palette, style
 style.apply()
 
@@ -111,9 +109,9 @@ def main():
             ("clear|solar", "clear, solar"),
             ("clear|warm", "clear, warm sun"),
             ("cobalt|flat", "cobalt glass"),
-            ("clear|copper", "copper water"),
-            ("clear|tea", "tea water")]
-    keep = [(k, lab) for k, lab in rows if k in R["fringes"]]
+            ("copper|flat", "copper water"),
+            ("tea|flat", "tea water")]
+    keep = rows
     for i, (k, lab) in enumerate(keep):
         e = R["fringes"][k]
         xx = np.array(e["x_um"])
@@ -140,9 +138,7 @@ def main():
             media.append((g, w))
     for r, (g, w) in enumerate(media):
         for c, ill in enumerate(ions):
-            e = R["caustic"].get(f"{g}|{w}|{ill}")
-            if not e:
-                continue
+            e = R["caustic"][f"{g}|{w}|{ill}"]
             v = srgb(np.array(e["norm"]) / max(max(e["norm"]), 1e-9))
             y = len(media) - 1 - r
             ax.add_patch(Rectangle((c, y), 1, 0.92, linewidth=0.4,
@@ -155,20 +151,13 @@ def main():
     ax.set_yticklabels([f"{g} / {w}" for g, w in media],
                         fontsize=6.4)
     ax.tick_params(length=0)
-    # The fringe width here is the renderer default, i.e. EXAGGERATED. Say so, in the
-    # title so it cannot collide with it, and derive the factor from the two lengths
-    # rather than writing "12x" as a literal that could go stale.
-    ax.set_title("(c) all %d combinations: %d glasses x %d waters x %d sources\n"
-                 "fringes drawn %.4f m wide, $\\approx %.0f\\times$ the %.1f $\\mu$m heuristic reference"
-                 % (len(media) * len(ions), 4, 5, 4,
-                    AIRY_RENDER, AIRY_FACTOR, AIRY_PHYSICAL * 1e6), pad=3)
+    ax.set_title("(c) Geometric core colour: 4 glasses × 5 waters × 4 sources", pad=3)
 
     # ---- (d) fixed camera, rotating sun -----------------------------------
     ax = fig.add_subplot(gs[3, :])
     gif = _os.path.join(MEDIA, "colour_sun_orbit.gif")
-    if _os.path.exists(gif):
-        from PIL import Image
-        im = Image.open(gif)
+    from PIL import Image
+    with Image.open(gif) as im:
         n = im.n_frames
         picks = np.linspace(0, n - 1, 6).astype(int)
         for j, k in enumerate(picks):
@@ -178,15 +167,13 @@ def main():
             t = im.convert("RGB").resize((640, 400), Image.LANCZOS)
             ax.imshow(np.asarray(t), extent=[j, j + 1, 0, 1], aspect="auto",
                       interpolation="bilinear")
-            ax.text(j + 0.5, -0.13, "%d°" % int(round(360.0 * k / n)),
+            ax.text(j + 0.5, -0.13, "+%d°" % int(round(360.0 * k / n)),
                     ha="center", fontsize=6.2)
         ax.set_xlim(0, len(picks))
         ax.set_ylim(-0.28, 1)
         ax.set_xticks([])
         ax.set_yticks([])
-        ax.set_title("(d) camera fixed, sun rotated about the glass: the caustic "
-                     "orbits, the frame does not (fringes $\\approx %.0f\\times$ heuristic reference)"
-                     % AIRY_FACTOR, pad=4)
+        ax.set_title("(d) Fixed camera, rotating source (1.5 mm display width)", pad=4)
         for s in ("top", "right", "left", "bottom"):
             ax.spines[s].set_visible(False)
 

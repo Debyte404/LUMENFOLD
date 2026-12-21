@@ -69,13 +69,16 @@ Command & Produces & Command & Produces \\
 \end{table*}
 
 The three ripple animations referenced in the supplementary material are
-produced by \verb|tools/ripple_gifs.py|, which renders the same animating
-caustic through our estimator, Cycles and SPPM with one camera. The camera is
-identical across the three to a projected-point disagreement of \num{0.0000}, and our row uses the operational width \SI{0.123}{\milli\meter} ($18\times$ the heuristic reference width $d\approx6.8\,\mu$m); the Cycles and SPPM rows are geometric references. The Airy fringe structure therefore appears only in our row, its fringe count is a display choice, and the dispersion shown there is at the operational width; no physical fringe width is claimed.
+produced by \verb|tools/ripple_gifs.py| with one camera. The check in
+\texttt{tools/cam\_projection\_check.py} reports a worst fractional
+projection difference of \num{0.0000} to four decimals after the PBRT mirror
+correction. Our row uses a \SI{0.123}{\milli\meter} operational width
+($18\times$ the heuristic reference width $d\approx6.8\,\mu$m). Cycles and
+SPPM use geometric optics (EVIDENCE~\S14.5f, \S90).
 
-The subject exposure is
-matched across the three; the PBRT scene is bare, so its background is black
-where the Blender frames carry a lit environment, and that difference is a property of the reference scene; the estimators do not introduce it.
+The PBRT table exposure is calibrated to the 75th percentile of the Blender
+bake clip. The PBRT scene has no environment lighting, which gives it a
+black background in the comparison (EVIDENCE~\S14.5f).
 
 \section*{Acknowledgements and Disclosure}
 

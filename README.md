@@ -203,6 +203,9 @@ water × source, 80 combinations) in `docs/data/colour_results.json`, computed f
 traced ray maps: the geometry does not depend on the medium, so each combination is only a
 reweighting of rays already traced and the whole sweep is nearly free. Across the 80 the
 hue spread is red 20, green 18, yellow 15, blue 14, cyan 11, neutral 2.
+The paper shows these computed core colours as swatches. Its separate orbit
+panel shows rendered frames at the 1.5 mm operational width (EVIDENCE §90,
+`tools/make_colour_figure.py`).
 
 Two findings worth stating plainly, because they are easy to get backwards:
 
@@ -248,8 +251,9 @@ which is the opposite of what is happening. `--cam-fixed` locks the frame.
 ### Red medium, one variable at a time
 
 The same ripple animation as `ripple_ours.gif` — same camera, same operational Airy
-width (0.123 mm, 18× the heuristic reference 6.8 µm),
-same studio rig, same 72 frames — with only the medium changed:
+width (0.123 mm, 18× the heuristic reference 6.8 µm), studio rig, and 72 frames.
+Only the medium changes. The paper shows frame 36 from each clip
+(`tools/make_red_media_figure.py`, EVIDENCE §90).
 
 <p align="center">
   <img src="docs/media/ripple_water_red.gif" width="560" alt="Red water">
