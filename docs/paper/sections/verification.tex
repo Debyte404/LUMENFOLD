@@ -178,7 +178,7 @@ conventions are printed by the tool
 than buried, and the positive-part convention is used throughout this paper
 because it isolates the caustic.
 
-\subsection{An arbitrary mesh against a separately written tracer}
+\subsection{Glass dragon: internal-bounce verification}
 \label{sec:verify-mesh}
 
 The Blender add-on also bakes caustics for an arbitrary closed glass mesh. We
@@ -188,21 +188,57 @@ weighting, sun-disk sampling and binning are its own. Both launch
 \num{16777216} rays onto the same receiver frame, and the thresholds were fixed
 before either run. The reference follows the full Fresnel tree to 64 glass
 interfaces, which is converged: \SI{0.016}{\percent} of the power lands after
-more than 32. At its default of 15 interfaces the bake agrees with this
-reference to an energy ratio of $0.994$ (window $[0.85, 1.18]$). The band
-correlations are $r = 0.958$, $0.993$ and $0.997$ at \SIlist{11.5;23.1;46.1}{\milli\metre},
-against required values of $0.80$, $0.85$ and $0.85$ (EVIDENCE~\S59).
+more than 32 (\texttt{audit/referee\_dragon.py}, EVIDENCE~\S59).
+Figure~\ref{fig:dragon-transport} shows where internal bounces change the
+receiver field. The two-interface bake omits the bright structures near the
+left edge that appear in both the 15-interface bake and the reference.
+Table~\ref{tab:dragon-transport} compares the two bake depths on the full
+receiver window.
 
-The same check exposed a failure. An earlier bake that stopped after two
-interfaces missed every threshold (energy $0.810$; $r = 0.775$, $0.849$,
-$0.788$), because about \SI{29}{\percent} of this mesh's caustic power crosses more than
-two glass surfaces. A two-interface reference shared that truncation and had
-reported agreement (EVIDENCE~\S53, \S58).
+Paths with more than two interfaces carry about \SI{29}{\percent} of the
+reference power. The 15-interface bake passes all four thresholds. The
+two-interface bake misses all four, even though it had agreed with a
+reference that shared its truncation (EVIDENCE~\S53, \S58--59).
 
 This is simulation against simulation, on one mesh and one sun angle. It tests
 geometric transport only: at the \SI{2.9}{\milli\metre} texel of this check even
 the heuristic \SI{6.77}{\micro\metre} reference width is unresolved, so the wave
 correction is not exercised. It is independent of the water-surface results elsewhere in this paper.
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig13_dragon_transport.pdf}
+\caption{Glass dragon transport. (a,b) Perspective renders inject the two
+archived bake fields with the same camera, illumination and exposure. (c--e)
+The registered receiver fields used for the comparison in
+Table~\ref{tab:dragon-transport}. All three use the same reference-power
+scale and square-root display transform. The display ceiling is the
+99.5th percentile of nonzero reference texels
+(\texttt{tools/make\_dragon\_transport\_figure.py}, EVIDENCE~\S91).}
+\label{fig:dragon-transport}
+\end{figure*}
+
+\begin{table}[tbp]
+\centering
+\caption{Dragon bakes against the 64-interface reference. Power is the
+ratio of total in-frame power to the reference. The correlations $r$ are
+computed in spatial bands of the stated sizes. The last row gives the
+pre-registered acceptance thresholds
+(\texttt{audit/compare\_referee.py}, EVIDENCE~\S59).}
+\label{tab:dragon-transport}
+\footnotesize
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+ & & \multicolumn{3}{c}{Correlation $r$} & \\
+\cmidrule(lr){3-5}
+Interfaces & Power & \SI{11.5}{\milli\metre} & \SI{23.1}{\milli\metre} & \SI{46.1}{\milli\metre} & Verdict \\
+\midrule
+2 & 0.810 & 0.775 & 0.849 & 0.788 & Miss \\
+15 & 0.994 & 0.958 & 0.993 & 0.997 & Pass \\
+Threshold & 0.85--1.18 & 0.80 & 0.85 & 0.85 & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{The cusp case: the substitution transfers, the cost does not}
 \label{sec:verify-cusp}

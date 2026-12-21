@@ -46,6 +46,10 @@ instruments, none of which share code with the estimator:
   11.5 / 23.1 / 46.1 mm (`audit/referee_dragon.py`, `audit/compare_referee.py`;
   EVIDENCE 59, paper Sec. "An arbitrary mesh against a separately written
   tracer"). Geometric transport only.
+  Both editions include the matched dragon renders, the three receiver fields
+  and a table comparing the two-interface and 15-interface bakes. The
+  [archived receiver fields](data/dragon_transport.npz) back the figure
+  (EVIDENCE §§59, 91).
 - **Mitsuba 3 spectral** — independent measured index data for the dispersion order
   (`tools/mitsuba_reference.py`).
 - **Blender Cycles** — path-traced comparison, with its configuration audited and

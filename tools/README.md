@@ -155,7 +155,7 @@ against it, and the measurement gates the build.
     tools/paper_figs/palette.py    one meaning, one colour -- channels, methods,
                                    media, sources
     tools/figure_lint.py           measures every figure and fails if one is off spec
-    tools/make_all_figures.py      runs all five producers in order, then lints
+    tools/make_all_figures.py      runs all producers in order, then lints
 
 Producers (one writer per figure -- never two tools to the same file):
 
@@ -164,6 +164,7 @@ Producers (one writer per figure -- never two tools to the same file):
     fix_fig3_airy.py            fig 3   (signed Airy profile and exact cumulative intensity)
     make_colour_figure.py       fig 11  (colour: channels, medium, sun)
     make_red_media_figure.py    fig 12  (tinted-medium renders)
+    make_dragon_transport_figure.py fig 13 (dragon renders and measured receiver fields)
 
 ### What the lint checks, and why each one exists
 
@@ -254,6 +255,7 @@ The dragon rig is separate from the tumbler measurements and appears in
 | `check_directional.py` | Proves the directional injection term: Lambertian receiver (spec 0) with directional ON reads 0.2500/0.0500 for a 0.25/0.05 field; a polished plate (rough 0.05, F0 0.04) peaks ~7000x over its far field at the mirror direction while the specular-0 control stays 1.008. |
 | `dragon_addon_beauty.py` flags `--directional`, `--table-rough` | `--directional` turns on the GGX sun-direction response in the SURFACE injection; `--table-rough` overrides the receiver roughness (polished-table rig, recorded in the metrics sidecar). |
 | `make_dragon_beauty_figure.py` | The four-engine figure; refuses a non-16:9 panel instead of squashing it. |
+| `make_dragon_transport_figure.py` | Paper figure pairing matched scene renders with the original §59 receiver fields at 2, 15 and 64 interfaces. Rebuild through `make_all_figures.py`; inputs and display scaling are documented in EVIDENCE §91. |
 | `dragon_addon_beauty.py` flag `--max-interfaces` | Glass interfaces per light path. The default 2 reproduces the earlier renders; 15 is the addon's default since EVIDENCE 59 (internal bounces, re-entry, occlusion; BVHTREE only). |
 
 ### Referee and audit (`audit/`)

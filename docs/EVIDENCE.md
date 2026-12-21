@@ -6365,3 +6365,49 @@ figure numbers across formats, zero overfull boxes and no colliding prose.
 The independent audit passed 14/14 checks with no major findings or blockers
 (`out/audit/report_20261221T203640Z.md`, timestamp in UTC). Its formal gate
 ran `tools/check_lean.py`, which checked 45 theorems, 34 cited in the paper.
+
+## 91. Glass dragon presentation in both editions (2026-12-22)
+
+Plan: `docs/superpowers/plans/2026-12-22-dragon-in-paper.md`. The older dragon
+contact sheets combine different renderers, processing, and transport models.
+The 256-grid suite also uses a two-interface reference. They remain useful
+historical records, but are unsuitable for illustrating the §59 comparison.
+
+The table uses §59 and `audit/compare_referee.py` unchanged. The three source
+fields from `out/referee/dragon512k64` are supplied in
+`docs/data/dragon_transport.npz`. The six correlations recompute from those
+arrays to within 1e-12 using the original block bands and corner exclusions.
+The ratio of the two bake sums also matches the ratio of their recorded
+in-frame powers to within 1e-12. The fixed reference orientation is the
+transpose followed by a vertical flip. The plotted fields are placed in the
+same receiver frame, scaled by total reference power, and square-root mapped
+with a common ceiling at the reference's 99.5th percentile of nonzero texels.
+
+The two perspective panels render the archived, achromatic bake fields through
+the same Blender 5.3.0 scene (`out/dragon_clean.blend`, SHA-256
+`9d404923a6e845435fc260b2cd4fe4b9e57d23931d39c51e675b2236a94ea707`) with the
+same receiver UV transform and physical emission gain of 1. The first camera
+check exposed texture-edge streaks outside the recorded window. The final
+renders clip the texture to that window and use matched wider framing. Both
+were inspected together: the full dragon and main caustic lobe are legible in
+both images. The registered lower panels show the complete receiver window.
+The 16-bit injection textures round-trip within 0.0005 W/(m² sr) of the
+archived radiance. This quantisation affects the illustrative renders only.
+
+Fresh renders were produced with `tools/dragon_addon_beauty.py` for K = 2
+and K = 15 using `--blend out/dragon_clean.blend --archived-transport
+docs/data/dragon_transport.npz --res 512 --ray-mult 8 --frame FULL
+--achromatic --physical --sun-jitter --lens-scale 0.72 --shift-y=-0.10
+--w 1600 --h 900 --samples 192`, alongside `--max-interfaces K` and an
+absolute `--out` path. The camera lens is 36 mm. No glow was applied. The
+PNG outputs are archived as `docs/media/dragon_paper_k2.png` and
+`docs/media/dragon_paper_k15.png`. The figure builds from the PNGs and
+`docs/data/dragon_transport.npz` without another Blender run.
+
+Verification: `tools/make_all_figures.py` passed all 13 assets and the original
+12 figures matched their previous rendered pages. Both editions build at 29
+pages with zero overfull boxes. The dragon table is on page 22 and Figure 13
+is on page 23 in both PDFs. `check_paper.py`, `check_dual_format.py` and both
+prose-overlap scans passed. The independent audit passed 14/14, including the
+dragon reference verdict and the Lean check
+(`out/audit/report_20261221T205950Z.md`, UTC timestamp).

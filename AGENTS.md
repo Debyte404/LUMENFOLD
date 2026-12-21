@@ -99,7 +99,7 @@ resolve. `out/research/refs_verified.json` is a cache, not a source of truth.
 ## Figures and media
 
 * `tools/make_all_figures.py` is the only supported way to regenerate paper
-  figures. It runs the figure lint; all 12 must pass.
+  figures. It runs the figure lint; every referenced figure must pass.
 * Never hand-edit a generated PDF or PNG. Edit the generator and rebuild.
 * README media: `python tools/make_no_exaggeration_figure.py --force` and
   `python tools/ripple_gifs.py`. The left panel of `no_exaggeration.png` is the

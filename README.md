@@ -152,6 +152,11 @@ The Blender add-on's arbitrary-mesh bake (default 15 glass interfaces) matches a
 separately written full-transport tracer on a glass dragon: energy **0.994**,
 band correlation **0.958 / 0.993 / 0.997** at 11.5 / 23.1 / 46.1 mm (EVIDENCE 59).
 That covers geometric transport only, simulation against simulation, on one mesh.
+The paper's **Glass dragon: internal-bounce verification** subsection shows
+matched renders, the measured receiver fields and a table comparing the
+two-interface and 15-interface bakes (EVIDENCE §§59, 91,
+`audit/compare_referee.py`). The [receiver fields](docs/data/dragon_transport.npz)
+are available for reproducing the panel.
 
 <p align="center">
   <img src="docs/media/comparison_ours_vs_cycles.png" width="760"
@@ -364,7 +369,7 @@ python tools/colour_study.py              # caustic + fringe colour, full 80-com
 python tools/colour_experiments.py        # rendered media grid, sun orbit, source sweep
 python tools/ablation_profile_control.py  # Airy vs Gaussian vs box profile control
 python tools/parameter_sensitivity_study.py # parameter sensitivity sweep (width, threshold, ceiling)
-python tools/make_all_figures.py          # all 12 paper figures, in order
+python tools/make_all_figures.py          # all paper figures, in order
 python tools/figure_lint.py               # measure every figure against geometry and typography spec
 python tools/make_hero.py                 # the comparison animation at the top
 python tools/build_paper_pdf.py           # compile the CGF paper

@@ -21,3 +21,5 @@ authority, not this table.
 | C14 | cusp / fold divergence exponents | -0.3333 / -0.2434 | EVIDENCE 14.5l |
 | C15 | sampled budget with lower Monte Carlo RMSE against the synthetic wave reference | 262000 | EVIDENCE 4, 88 |
 | C16 | flat / Airy half-power area in the renderer control | 1.843 / 1.712 | EVIDENCE 88 |
+| C17 | dragon power and three band correlations, 2 interfaces | 0.810 / 0.775 / 0.849 / 0.788 | EVIDENCE 59 |
+| C18 | dragon power and three band correlations, 15 interfaces | 0.994 / 0.958 / 0.993 / 0.997 | EVIDENCE 59 |

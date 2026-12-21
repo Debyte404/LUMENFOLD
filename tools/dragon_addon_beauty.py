@@ -61,6 +61,9 @@ def parse_args():
                     help="glass interfaces per light path; 2 reproduces the "
                          "earlier renders, 15 is the addon default (EVIDENCE "
                          "59; BVHTREE only)")
+    ap.add_argument("--archived-transport",
+                    help="render the matching 2- or 15-interface field from "
+                         "docs/data/dragon_transport.npz on the benchmark scene")
     ap.add_argument("--exr", action="store_true",
                     help="write linear OpenEXR instead of PNG (measurement; "
                          "bypasses the display transform)")
@@ -76,6 +79,10 @@ def parse_args():
                          "recorded in the metrics sidecar)")
     ap.add_argument("--w", type=int, default=2560)
     ap.add_argument("--h", type=int, default=1440)
+    ap.add_argument("--lens-scale", type=float, default=1.0,
+                    help="scale the beauty camera focal length")
+    ap.add_argument("--shift-y", type=float,
+                    help="override vertical framing on the beauty camera")
     ap.add_argument("--samples", type=int, default=1024)
     ap.add_argument("--out", default=os.path.join(
         _ROOT, "out", "dragon_suite", "addon_ours_2560_framed.png"))
@@ -88,6 +95,28 @@ def load_addon():
     spec.loader.exec_module(mod)
     mod.register()
     return mod
+
+
+def load_archived_bake(mod, props, args):
+    """Place the scored radiance field in its original receiver frame."""
+    import numpy as np
+
+    if (args.max_interfaces not in (2, 15) or not args.physical
+            or not args.achromatic or args.frame != "FULL"):
+        raise ValueError("Archived transport needs K=2 or 15 with physical, achromatic, FULL settings")
+    with np.load(args.archived_transport) as data:
+        radiance = data[f"bake_k{args.max_interfaces}"]
+        rect = tuple(data["frame_m"])
+    if radiance.shape != (args.res, args.res) or not np.isfinite(radiance).all():
+        raise ValueError("Invalid archived transport field for the requested resolution")
+    if radiance.min() < 0 or radiance.max() > 64:
+        raise ValueError("Archived transport would be clipped by the injection image")
+    props.frame_rect = rect
+    props.frame_uv = mod._uv_rect_for_world_rect(props.target, rect)
+    path = os.path.splitext(args.out)[0] + "_field.png"
+    mod._write_bake_image(np.repeat(radiance[..., None], 3, axis=2), path)
+    props.image_path = path
+    props.status = f"Archived geometric transport, {args.max_interfaces} interfaces"
 
 
 def main():
@@ -134,8 +163,10 @@ def main():
         p.gain = 1.0  # physical radiance must not be scaled twice
 
     t0 = time.time()
-    r = bpy.ops.caustic.bake_mesh()
-    if r != {"FINISHED"}:
+    if a.archived_transport:
+        os.makedirs(os.path.dirname(a.out), exist_ok=True)
+        load_archived_bake(mod, p, a)
+    elif bpy.ops.caustic.bake_mesh() != {"FINISHED"}:
         raise SystemExit(f"bake failed: {p.status}")
     bake_s = time.time() - t0
     print("BAKE_STATUS", p.status)
@@ -143,6 +174,13 @@ def main():
     t1 = time.time()
     if bpy.ops.caustic.inject() != {"FINISHED"}:
         raise SystemExit("inject failed")
+    if a.archived_transport:
+        # The archived field is defined only on its recorded receiver window.
+        # Extending a boundary texel outside it produces streaks on the table.
+        for material in p.target.data.materials:
+            texture = material.node_tree.nodes.get("CAUSTIC_img")
+            if texture is not None:
+                texture.extension = "CLIP"
     inject_s = time.time() - t1
 
     sc = bpy.context.scene
@@ -172,6 +210,11 @@ def main():
     except Exception as e:
         print("DEVICE_FALLBACK", e)
     sc.camera = bpy.data.objects["CAM_beauty"]
+    if a.lens_scale <= 0:
+        raise ValueError("Camera lens scale must be positive")
+    sc.camera.data.lens *= a.lens_scale
+    if a.shift_y is not None:
+        sc.camera.data.shift_y = a.shift_y
     if a.glow:
         # display effect only: Fog Glow makes the emission read as light on a
         # surface instead of a pasted texture. Labelled in the figure/EVIDENCE.
@@ -210,6 +253,9 @@ def main():
         "denoiser": a.denoiser, "glow": a.glow,
         "inject_mode": a.inject_mode, "directional": a.directional,
         "sun_jitter": a.sun_jitter, "max_interfaces": a.max_interfaces,
+        "archived_transport": a.archived_transport,
+        "lens_mm": sc.camera.data.lens,
+        "shift_y": sc.camera.data.shift_y,
         "table_rough": a.table_rough, "exr": a.exr,
         "out_size": [a.w, a.h], "bake_s": round(bake_s, 1),
         "inject_s": round(inject_s, 1), "render_s": round(render_s, 1),

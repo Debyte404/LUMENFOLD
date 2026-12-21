@@ -1,6 +1,6 @@
 """make_all_figures.py -- regenerate every paper figure, then lint them.
 
-FIVE producers write the figures. Several of them exist as separate scripts only
+Six producers write the figures. Several of them exist as separate scripts only
 because their predecessors were wrong in ways that were easier to fix in a dedicated
 script than to patch in place:
 
@@ -9,6 +9,7 @@ script than to patch in place:
   tools/fix_fig3_airy.py            fig 3  (the Airy profile and its divergence)
   tools/make_colour_figure.py       fig 11 (colour: channels, medium, sun)
   tools/make_red_media_figure.py    fig 12 (tinted-medium renders)
+  tools/make_dragon_transport_figure.py fig 13 (dragon renders and measured fields)
 
 This driver owns the order, so the set is never rebuilt out of order: when two tools
 write the same file, whichever runs last is what gets published, and that is not a
@@ -39,6 +40,7 @@ STEPS = [
     ("tools/fix_fig3_airy.py",          "figure 3 (Airy)"),
     ("tools/make_colour_figure.py",     "figure 11 (colour)"),
     ("tools/make_red_media_figure.py",  "figure 12 (tinted media)"),
+    ("tools/make_dragon_transport_figure.py", "figure 13 (dragon transport)"),
 ]
 
 

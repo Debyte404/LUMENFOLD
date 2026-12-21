@@ -19,6 +19,11 @@ provenance are in EVIDENCE §§83, 86–88.
 
 ## Claim by claim
 
+The paper's glass-dragon figure and table pair the two bake depths with the
+same 64-interface reference (EVIDENCE §§59, 91). The perspective renders
+illustrate the scene. The registered receiver fields support the comparison
+of power and band correlations.
+
 The figure audit in EVIDENCE §90 corrects two descriptions in the media
 figures. The factorial swatches come from geometric ray traces with absorption
 and source weighting. The tinted-media panel uses a different frame selection
