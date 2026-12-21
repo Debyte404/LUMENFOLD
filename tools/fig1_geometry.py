@@ -25,9 +25,9 @@ because they made the figure silently wrong rather than visibly broken:
     wall is the vertical pair x = +/-R_OUT spanning z in [0, H_GLASS]. The circle
     only reaches z = +/-35 mm, so every ray was rejected for entering too low.
 
-Rays are parametrised by the perpendicular impact parameter. This computes the
-in-plane sun direction, the landing map, and the fold as the stationary points of
-that map -- the definition of the fold used everywhere else in the paper.
+Rays are parametrised by the perpendicular impact parameter. The axial section
+has a one-dimensional landing map. The full scene's fold depends on the
+two-dimensional map and is evaluated separately.
 """
 import numpy as np
 
@@ -62,8 +62,8 @@ def path(b_par, ripple=0.0):
     """Polyline for the cavity-path ray with impact parameter b_par.
 
     ripple=0 draws the flat surface; ripple=s draws a schematic sinusoid of
-    amplitude s and the scene's own 42 mm wavelength, which is what makes the
-    caustic. Returns (points, landing_r) or (points, None).
+    amplitude s and a 42 mm wavelength. Returns (points, landing_r) or
+    (points, None). Figure 1 uses only the flat surface.
     """
     p = -0.30 * D + b_par * NPERP
     d = D.copy()
@@ -99,6 +99,19 @@ def path(b_par, ripple=0.0):
         p = p + t * d
         pts.append(tuple(p))
         d = refract(d, np.array([0.0, 1.0]), 1.0 / N_WATER)
+        if d is None:
+            return pts, None
+    # A ray can leave through the far wall before it reaches the receiver.
+    # Stop at each vertical interface only if that hit precedes z = 0.
+    for wall, eta in ((R_IN, N_WATER / N_GLASS), (R_OUT, N_GLASS)):
+        if d[0] <= 0 or d[1] >= 0:
+            break
+        t_wall = (wall - p[0]) / d[0]
+        if not 0 < t_wall < -p[1] / d[1]:
+            break
+        p = p + t_wall * d
+        pts.append(tuple(p))
+        d = refract(d, np.array([-1.0, 0.0]), eta)
         if d is None:
             return pts, None
     # -> receiver

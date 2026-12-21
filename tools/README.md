@@ -160,8 +160,8 @@ against it, and the measurement gates the build.
 Producers (one writer per figure -- never two tools to the same file):
 
     make_paper_figures_pdf.py   figs 2, 4, 5, 6, 7, 8, 9, 10
-    make_fig1_scene.py          fig 1   (scene section, geometry, light path; uses fig1_geometry.py)
-    fix_fig3_airy.py            fig 3   (Airy profile and its divergence)
+    make_fig1_scene.py          fig 1   (flat-surface ray section and independent rippled receiver trace)
+    fix_fig3_airy.py            fig 3   (signed Airy profile and exact cumulative intensity)
     make_colour_figure.py       fig 11  (colour: channels, medium, sun)
     make_red_media_figure.py    fig 12  (tinted-medium renders)
 

@@ -229,30 +229,37 @@ def decade_ticks(ax, which="x", values=None):
 
 
 # ------------------------------------------------------------------- figure 2
+def receiver_coordinates(n, extent_mm=160):
+    pitch = 2 * extent_mm / n
+    return -extent_mm + (np.arange(n) + 0.5) * pitch
+
+
 def fig_fold_optics():
-    """The ray map and its Jacobian: where the fold is and why it matters."""
+    """Show the location of the sampled row and use true bin centers."""
     import verify_ray_map as V
-    X, Y = V.trace(n_side=700)[:2]
-    g = V.to_grid(X, Y)
-    g = np.asarray(g, dtype=float)
+    g = V.to_grid(*V.trace()[:2])
+    n = g.shape[0]
+    xy = receiver_coordinates(n)
+    row, _ = np.unravel_index(g.argmax(), g.shape)
+    y = -xy[row]
+    fig, (image, cut) = plt.subplots(
+        1, 2, figsize=(FULL, FULL * 0.38),
+        gridspec_kw={"width_ratios": [1, 1.55], "wspace": 0.38})
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.90, bottom=0.16)
 
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, FULL * 0.36),
-                             gridspec_kw={"wspace": 0.40},
-                             layout="constrained")
-    im = axes[0].imshow(g ** 0.4, cmap="inferno",
-                        extent=[-160, 160, -160, 160], origin="upper")
-    axes[0].set_title("(a) brute-force ray density (independent trace)")
-    axes[0].set_xlabel(r"$x$ (mm)"); axes[0].set_ylabel(r"$y$ (mm)")
-    axes[0].grid(False)
-    cb = fig.colorbar(im, ax=axes[0], fraction=0.046, pad=0.02)
-    cb.set_label(r"counts, $\gamma=0.4$ for display", fontsize=7)
-
-    prof = g[g.shape[0] // 2]
-    axes[1].plot(np.linspace(-160, 160, prof.size), prof, color="black", lw=0.8)
-    axes[1].set_title("(b) horizontal profile through the fold")
-    axes[1].set_xlabel(r"$x$ (mm)")
-    axes[1].set_ylabel("ray counts (unnormalised)")
-    save(fig, "fig2_fold", "ray map and its profile")
+    image.imshow((g / g.max()) ** 0.4, cmap=palette.RAMP_FIELD,
+                 extent=[-160, 160, -160, 160], interpolation="nearest")
+    image.axhline(y, color="white", lw=0.8, ls="--")
+    image.set(title="(a) Independent ray hits", xlabel="$x$ (mm)", ylabel="$y$ (mm)")
+    image.set_xticks([-160, -80, 0, 80, 160])
+    image.set_yticks([-160, -80, 0, 80, 160])
+    image.grid(False)
+    cut.step(xy, g[row], where="mid", color=palette.METHOD["ours"], lw=0.90)
+    cut.set(title=f"(b) Receiver slice at $y={y:.1f}$ mm", xlabel="$x$ (mm)",
+            ylabel="Hits per bin", xlim=(-160, 160), ylim=(0, None))
+    style.polish(cut)
+    save(fig, "fig2_fold", "independent hit map and marked row")
+    plt.close(fig)
 
 
 # ------------------------------------------------------------------- figure 3
@@ -299,103 +306,80 @@ def read_png16(path):
     return out.astype(np.float32) / 65535.0 * 16.0
 
 
-def _lum(path):
-    from PIL import Image
 
-    return np.asarray(Image.open(path).convert("L"), dtype=np.float32)
-
-
-def load_all():
-    """Ground truth, ours, SPPM and Cycles, all resampled onto one grid."""
-    import sys as _sys
-    from PIL import Image
-
-    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import verify_ray_map as V
-
-    gt = V.to_grid(*V.trace()[:2])
-    H, W = gt.shape
-    field = read_png16(f"{OUT}/caustic_wavy.png")
-    ours = np.asarray(Image.fromarray(field.mean(axis=2).astype(np.float32),
-                                     mode="F").resize((W, H), Image.BOX))
-    d = ((np.load(f"{OUT}/npy/spmm_optics.npy").astype(np.float64) -
-          np.load(f"{OUT}/npy/spmm_nooptics.npy").astype(np.float64)).mean(axis=2))[:, ::-1]
-    sp = np.asarray(Image.fromarray(d.astype(np.float32), mode="F").resize((W, H), Image.BOX))
-    cyc = np.clip(_lum(f"{OUT}/ortho_glass.png") - _lum(f"{OUT}/ortho_nocaustic.png"),
-                  0, None)
-    cyc = np.asarray(Image.fromarray(cyc.astype(np.float32), mode="F").resize((W, H), Image.BOX))
-    return gt, ours, sp, cyc, field
 
 
 # ------------------------------------------------------------------- figure 4
 def fig_field():
-    """Our baked field, with the per-channel profile."""
-    try:
-        field = read_png16(f"{OUT}/caustic_wavy.png")
-    except Exception as e:
-        print("  fig4 skipped:", e)
-        return
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, FULL * 0.34))
+    """Draw the RGB bake and show how each profile is aggregated."""
+    field = read_png16(f"{OUT}/caustic_wavy.png")
+    xy = receiver_coordinates(field.shape[1])
+    fig, (image, cut) = plt.subplots(
+        1, 2, figsize=(FULL, FULL * 0.38),
+        gridspec_kw={"width_ratios": [1, 1.55], "wspace": 0.38})
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.90, bottom=0.16)
     disp = np.clip(field / field.max(), 0, 1) ** (1 / 2.2)
-    axes[0].imshow(disp, origin="upper")
-    axes[0].set_title("(a) our baked field")
-    axes[0].set_xlabel("grid $x$ (1024 px)"); axes[0].set_ylabel("grid $y$ (1024 px)")
-    axes[0].grid(False)
-    axes[0].text(0.02, 0.96, r"normalised to field max, $\gamma=2.2$",
-                 transform=axes[0].transAxes, fontsize=6.5, va="top")
-    for c, ch in enumerate("RGB"):
-        axes[1].plot(field[:, :, c].mean(axis=0), color=CH_COLOUR[c], lw=0.9,
-                     ls=CH_STYLE[c], label=CH_NAME[c])
-    axes[1].set_title("(b) horizontal profile, per channel")
-    axes[1].set_xlabel("grid $x$ (1024 px)")
-    axes[1].set_ylabel(r"intensity, linear (cap $\times$ mean)")
-    axes[1].legend(loc="upper right")
-    save(fig, "fig4_field", "baked field and profile")
+    image.imshow(disp, extent=[-160, 160, -160, 160], interpolation="nearest")
+    image.set(title="(a) Baked RGB field", xlabel="$x$ (mm)", ylabel="$y$ (mm)")
+    image.set_xticks([-160, -80, 0, 80, 160])
+    image.set_yticks([-160, -80, 0, 80, 160])
+    image.grid(False)
+
+    for c in range(3):
+        cut.plot(xy, field[:, :, c].mean(axis=0), color=CH_COLOUR[c], lw=1.0,
+                 ls=CH_STYLE[c], label=CH_NAME[c])
+    cut.set(title="(b) Mean along $y$ for each channel", xlabel="$x$ (mm)",
+            ylabel="Linear bake value", xlim=(-160, 160), ylim=(0, None))
+    cut.legend(loc="upper left", frameon=False)
+    style.polish(cut)
+    save(fig, "fig4_field", "metric receiver coordinates and row-averaged profiles")
+    plt.close(fig)
 
 
-# ------------------------------------------------------------------- figure 5
-def fig_quality():
-    """Correlation against the independent ground truth, by tile size."""
-    d = json.load(open(f"{ROOT}/docs/data/figure_data.json"))
-    tiles = d["tiles_mm"]
-    q = d["quality"]
-    fig, ax = plt.subplots(figsize=(COL, COL * 0.72))
-    marks = {"ours": ("o", "black", "ours"), "SPPM": ("s", "0.45", "SPPM"),
-             "Cycles": ("^", "0.7", "Cycles")}
-    for k, (m, c, lab) in marks.items():
-        ax.plot(tiles, q[k], marker=m, color=c, ms=3.2, label=lab)
-    ax.set_xscale("log")
-    decade_ticks(ax, "x", tiles)
-    ax.set_xlabel("tile size (mm)")
-    ax.set_ylabel("Pearson $r$ vs independent trace")
-    ax.set_ylim(0.35, 1.0)
-    ax.legend(loc="lower right", frameon=False)
-    ax.text(0.03, 0.94, "caustic = positive part;\nsame estimator for all",
-            transform=ax.transAxes, fontsize=6.5, va="top", ha="left")
-    save(fig, "fig5_quality", "quality vs trace")
+def fig_quality(fields):
+    """Show point estimates alongside the same intervals tabulated in the paper."""
+    from quality_bootstrap import quality_rows
+    rows = list(quality_rows(fields))
+    fig, ax = plt.subplots(figsize=(COL, COL * 0.86))
+    fig.subplots_adjust(left=0.26, right=0.96, bottom=0.17, top=0.83)
+    methods = [("ours", "Bake", "o", -0.20),
+               ("SPPM", "SPPM", "s", 0), ("Cycles", "Cycles", "^", 0.20)]
+    tiles = sorted({mm for mm, *_ in rows})
+    for key, label, marker, offset in methods:
+        data = sorted((mm, r, lo, hi) for mm, name, r, lo, hi in rows if name == key)
+        _, r, lo, hi = np.asarray(data).T
+        ax.errorbar(np.arange(len(tiles)) + offset, r, yerr=[r - lo, hi - r],
+                    fmt=marker, ms=3.2, color=palette.METHOD[key.lower()],
+                    capsize=2, elinewidth=0.75, label=label)
+    ax.set_xticks(np.arange(len(tiles)), labels=tiles)
+    ax.set(xlim=(-0.47, len(tiles) - 0.53), ylim=(0.3, 1.01),
+           xlabel="Tile size (mm, octaves)", ylabel="Pearson correlation")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3,
+              frameon=False, columnspacing=0.75, handletextpad=0.35)
+    style.polish(ax)
+    save(fig, "fig5_quality", "point estimates with marginal tile intervals")
+    plt.close(fig)
 
 
-# ------------------------------------------------------------------- figure 6
-def fig_fourpanel():
-    """The same caustic four ways."""
-    try:
-        gt, ours, sp, cyc, _ = load_all()
-    except Exception as e:
-        print("  fig6 skipped:", e)
-        return
-    fig, axes = plt.subplots(1, 4, figsize=(FULL, FULL * 0.35),
-                             layout="constrained")
-    for ax, img, t in zip(axes, (gt, ours, sp, cyc),
-                          ("ground truth\n(brute-force trace)", "ours\n(wave-corrected)",
-                           "PBRT-v4 SPPM", "Blender Cycles")):
-        v = np.asarray(img, dtype=float)
-        v = v / (v.max() if v.max() > 0 else 1)
-        ax.imshow(np.clip(v, 0, 1) ** 0.45, cmap="inferno")
-        ax.set_title(t, fontsize=7)
-        ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
-    fig.text(0.5, 0.05, "each panel normalised to its own maximum, $\\gamma=0.45$",
-             ha="center", fontsize=6.5)
-    save(fig, "fig6_fourpanel", "four-way comparison")
+def fig_fourpanel(fields):
+    """Display the same registered positive residuals that the scoring tool uses."""
+    fig, axes = plt.subplots(1, 4, figsize=(FULL, FULL * 0.31))
+    fig.subplots_adjust(left=0.045, right=0.99, bottom=0.17, top=0.87, wspace=0.11)
+    panels = [("reference", "(a) Explicit rays"), ("ours", "(b) Airy bake"),
+              ("SPPM", "(c) PBRT-v4 SPPM"), ("Cycles", "(d) Blender Cycles")]
+    for i, (ax, (name, title)) in enumerate(zip(axes, panels)):
+        field = fields[name]
+        ax.imshow((field / field.max()) ** 0.45, cmap=palette.RAMP_FIELD,
+                  extent=[-160, 160, -160, 160], interpolation="nearest")
+        ax.set_title(title)
+        ax.set_xticks([-120, 0, 120])
+        ax.set_yticks([-120, 0, 120] if i == 0 else [])
+        ax.set_xlabel("$x$ (mm)")
+        if i == 0:
+            ax.set_ylabel("$y$ (mm)")
+        ax.grid(False)
+    save(fig, "fig6_fourpanel", "co-registered benchmark fields on the same receiver")
+    plt.close(fig)
 
 
 # ------------------------------------------------------------------- figure 7
@@ -404,13 +388,12 @@ def fig_cost():
     grids = [256, 512, 1024, 2048]
     geom = [7.00, 28.68, 108.25, 425.04]
     wave = [12.72, 49.81, 202.12, 781.75]
-    t1 = [g + w for g, w in zip(geom, wave)]
     t8 = [16.46, 36.22, 117.82, 449.47]
     x = np.arange(len(grids))
     fig, ax = plt.subplots(figsize=(COL, COL * 0.72))
-    ax.bar(x - 0.26, geom, 0.24, color="0.85", ec="black", lw=0.5, label="quadrature")
-    ax.bar(x, wave, 0.24, color="0.45", ec="black", lw=0.5, label="Airy term")
-    ax.bar(x + 0.26, t8, 0.24, color="black", ec="black", lw=0.5, label="total, 8 threads")
+    ax.plot(x, geom, "s--", color=palette.INK_SOFT, label="Quadrature, 1 thread")
+    ax.plot(x, wave, "^:", color=palette.INK, label="Airy step, 1 thread")
+    ax.plot(x, t8, "o-", color=palette.METHOD["ours"], label="Full bake, 8 threads")
     ax.set_yscale("log")
     decade_ticks(ax, "y")
     ax.set_xticks(x); ax.set_xticklabels([f"{g}\u00b2" for g in grids])
@@ -422,49 +405,27 @@ def fig_cost():
 
 # ------------------------------------------------------------------- figure 8
 def fig_dispersion():
-    """Edge radius per channel, both methods."""
-    fig, ax = plt.subplots(figsize=(COL, COL * 0.72))
-    ch = ["R\n650 nm", "G\n550 nm", "B\n450 nm"]
-    ours = [107, 105, 102]
+    """Show absolute edge radii and the gap between the two measured fields."""
+    baked = [107, 105, 102]
     sppm = [56, 54, 51]
-    x = np.arange(3)
-    # Channel identity is the x category, so colour the bars by channel and
-    # separate the two methods by solid fill versus light hatch. Previously both
-    # methods were grey and the channel only lived in the tick labels.
-    from matplotlib.patches import Patch
-    for i, nm in enumerate(("R", "G", "B")):
-        col = CH_COLOUR[i]
-        ax.bar(i - 0.19, ours[i], 0.36, color=col, ec="black", lw=0.5)
-        # White fill plus a SOLID edge, with the "dashed" signal carried by the top edge
-        # only. bar(ls="--") dashes all four sides, so every SPPM bar dropped a
-        # horizontal dashed segment along the baseline -- which reads as a stray rule,
-        # not as a bar outline.
-        ax.bar(i + 0.19, sppm[i], 0.36, color="white", ec=col, lw=0.8)
-        ax.plot([i + 0.01, i + 0.37], [sppm[i], sppm[i]], color=col, lw=1.7, ls="--",
-                solid_capstyle="butt", zorder=5)
-    ax.legend(handles=[Patch(facecolor="0.55", edgecolor="black", label="ours, filled"),
-                       Patch(facecolor="white", edgecolor="0.35", ls="--",
-                             label="SPPM, dashed")],
-              frameon=False, loc="lower center", ncol=2,
-              bbox_to_anchor=(0.5, 1.005), columnspacing=1.8,
-              handlelength=1.5, handletextpad=0.5, fontsize=7)
-    # Labels sit clear of the bar tops. The SPPM bar's dashed top edge is a coloured
-    # stroke, so a label 2 units above it leaves under 0.3pt of gap -- tight enough to
-    # read as touching, and enough to fail the text-over-stroke check.
-    for xi, v in zip(x - 0.19, ours):
-        ax.text(xi, v + 5, str(v), ha="center", fontsize=6.5)
-    for xi, v in zip(x + 0.19, sppm):
-        ax.text(xi, v + 5, str(v), ha="center", fontsize=6.5)
-    ax.set_xticks(x); ax.set_xticklabels(ch)
-    ax.set_ylabel("edge radius (mm)")
-    ax.set_ylim(0, 122)
-    # The split note goes in the clear strip above the value labels. At (0.02, 0.06) it
-    # ran straight across the R bars -- the bars reach 107 and the text was at data
-    # y ~ 7, so it was drawn over them. Above the labels (which top out at 112) the
-    # full width is empty, and the legend sits outside the axes so there is no clash.
-    ax.text(0.5, 0.988, "red$-$blue split $+5.0$ mm, the same in both methods",
-            transform=ax.transAxes, ha="center", va="top", fontsize=6.5)
-    save(fig, "fig8_dispersion", "dispersion ordering")
+    fig, ax = plt.subplots(figsize=(COL, COL * 0.70))
+    fig.subplots_adjust(left=0.22, right=0.96, bottom=0.20, top=0.80)
+    for y, nm, r_bake, r_sppm in zip((2, 1, 0), (650, 550, 450), baked, sppm):
+        col = palette.CHANNEL[nm]
+        ax.plot([r_sppm, r_bake], [y, y], color=palette.RULE, lw=0.65)
+        ax.plot(r_sppm, y, marker="s", ms=4.5, mfc="white", mec=col)
+        ax.plot(r_bake, y, marker="o", ms=4.5, color=col)
+        ax.text(r_sppm - 2.7, y, str(r_sppm), ha="right", va="center")
+        ax.text(r_bake + 2.7, y, str(r_bake), ha="left", va="center")
+    ax.plot([], [], "o", color=palette.INK, ms=4, label="Bake")
+    ax.plot([], [], "s", mfc="white", mec=palette.INK, ms=4, label="SPPM")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), frameon=False, ncol=2)
+    ax.set_yticks([2, 1, 0], labels=["R 650 nm", "G 550 nm", "B 450 nm"])
+    ax.set(xlabel="Edge radius (mm)", xlim=(42, 118), ylim=(-0.6, 2.6))
+    ax.set_xticks([50, 70, 90, 110])
+    style.polish(ax, grid="x", spines=("bottom",))
+    save(fig, "fig8_dispersion", "labeled absolute edge radii")
+    plt.close(fig)
 
 
 # ------------------------------------------------------------------- figure 9
@@ -475,12 +436,12 @@ def fig_efficiency():
     o_s = [65000, 262000, 1000000]
     o_r = [0.13738, 0.10455, 0.03914]
     fig, ax = plt.subplots(figsize=(COL, COL * 0.74))
-    ax.plot(splats, mc, marker="s", color="0.45", ms=3.2,
-            label="geometric MC (M samples/cell)")
-    ax.plot(o_s, o_r, marker="o", color="black", ms=3.2, label="Airy-corrected pass")
+    ax.plot(splats, mc, "s", color=palette.INK_SOFT, ms=4.2,
+            label="Geometric Monte Carlo")
+    ax.plot(o_s, o_r, "o", color=palette.METHOD["ours"], ms=4.2, label="Airy-corrected pass")
     ax.set_xscale("log")
     decade_ticks(ax, "x")
-    ax.set_xlabel("splats (log scale)")
+    ax.set_xlabel("Splat count (log scale)")
     ax.set_ylabel("RMSE vs synthetic wave reference")
     ax.legend(frameon=False, loc="upper right")
     save(fig, "fig9_efficiency", "synthetic resolution study")
@@ -524,8 +485,10 @@ def main():
     print(f"writing vector PDFs to {FIG}")
     fig_fold_optics()
     fig_field()
-    fig_quality()
-    fig_fourpanel()
+    from quality_bootstrap import scored_fields
+    fields = scored_fields()
+    fig_quality(fields)
+    fig_fourpanel(fields)
     fig_cost()
     fig_dispersion()
     fig_efficiency()

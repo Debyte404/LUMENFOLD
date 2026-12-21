@@ -26,7 +26,6 @@ import spmm_vs_groundtruth as S
 OUT = f"{_ROOT}/out"
 TILES = [(64, 40), (32, 20), (16, 10), (8, 5)]
 NBOOT = 4000
-RNG = np.random.default_rng(20261216)
 
 
 def tile_pairs(a, b, size):
@@ -44,13 +43,13 @@ def corr_tiles(x, y):
     return float((x * y).sum() / d) if d > 0 else 0.0
 
 
-def bootstrap(a, b, size):
+def bootstrap(a, b, size, rng):
     x, y = tile_pairs(a, b, size)
     n = x.size
     pt = corr_tiles(x, y)
     vals = np.empty(NBOOT)
     for i in range(NBOOT):
-        idx = RNG.integers(0, n, n)
+        idx = rng.integers(0, n, n)
         vals[i] = corr_tiles(x[idx], y[idx])
     lo, hi = np.percentile(vals, [2.5, 97.5])
     return pt, float(lo), float(hi)
@@ -90,7 +89,7 @@ def lum(p):
     return srgb_to_linear(np.asarray(Image.open(p).convert("RGB")).astype(np.float32) / 255.0).mean(axis=2)
 
 
-def main():
+def scored_fields():
     w = S.exr(f"{OUT}/pbrt/pbrt_shape_optics.exr")
     o = S.exr(f"{OUT}/pbrt/pbrt_shape_nooptics.exr")
     d = ((w - o).mean(axis=2))[:, ::-1]
@@ -103,16 +102,23 @@ def main():
     cyc = np.clip(lum(f"{OUT}/ortho_glass.png") - lum(f"{OUT}/ortho_nocaustic.png"), 0, None)
     cyc = np.asarray(Image.fromarray(cyc.astype(np.float32), mode="F").resize((W, H), Image.BOX))
 
-    gt_p = np.clip(gt - np.median(gt), 0, None)
-    sp_p = np.clip(sp - np.median(sp), 0, None)
-    ours_p = np.clip(ours - np.median(ours), 0, None)
-    cyc_p = np.clip(cyc - np.median(cyc), 0, None)
+    fields = {"reference": gt, "ours": ours, "SPPM": sp, "Cycles": cyc}
+    return {name: np.clip(field - np.median(field), 0, None)
+            for name, field in fields.items()}
 
-    print(f"tile    method   r      95% tile-bootstrap CI")
+
+def quality_rows(fields):
+    rng = np.random.default_rng(20261216)
+    reference = fields["reference"]
     for size, mm in TILES:
-        for name, m in (("ours", ours_p), ("SPPM", sp_p), ("Cycles", cyc_p)):
-            r, lo, hi = bootstrap(gt_p, m, size)
-            print(f"{mm:>3} mm  {name:6s}  {r:.3f}  [{lo:.3f}, {hi:.3f}]")
+        for name in ("ours", "SPPM", "Cycles"):
+            yield mm, name, *bootstrap(reference, fields[name], size, rng)
+
+
+def main():
+    print("tile    method   r      95% tile-bootstrap CI")
+    for mm, name, r, lo, hi in quality_rows(scored_fields()):
+        print(f"{mm:>3} mm  {name:6s}  {r:.3f}  [{lo:.3f}, {hi:.3f}]")
     return 0
 
 

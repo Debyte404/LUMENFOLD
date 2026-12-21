@@ -6291,3 +6291,39 @@ formal check passed with 45 theorems checked and 34 cited. The independent
 audit passed 14/14 checks (`out/audit/report_20261221T152958Z.md`). The DataCite
 record for the existing project DOI identifies the earlier Zenodo release
 v1.0.0.
+
+## 89. Figure audit: geometry, registration and uncertainty (2026-12-21)
+
+Figure 1 separates the flat-surface axial Snell construction from the
+rippled-surface receiver trace. The section computes far-wall refraction
+whenever a ray exits the water or glass before reaching the receiver.
+The plan arrow uses the projected horizontal
+components of the incident ray. Figure 2 uses the §87 scoring trace and marks
+the receiver row that supplies its count profile; the abscissas are bin
+centers. A finite count peak is not evidence of pointwise divergence by itself.
+
+Figure 3 uses the signed canonical Airy profile to distinguish the shadow
+side from the branch used by the unsigned benchmark bake. Its cumulative
+curve uses the exact antiderivative of Ai(x)^2, x Ai(x)^2 - Ai'(x)^2,
+evaluated at ±L. Differentiation and the Airy equation give Ai(x)^2.
+The asymptotic comparison curve has no fitted offset.
+
+Figure 4 describes the channel profiles as means over y and uses receiver
+millimetres. Figures 5 and 6 share the scored field preprocessing from
+quality_bootstrap.py, including linearizing the Cycles images before
+subtraction and reading the archived SPPM shape renders. Figure 5 shows the
+existing marginal tile intervals. Figure 6 uses common receiver coordinates,
+with separate peak normalization for display. Figure 8 labels the measured
+absolute edge radii without equating them with physical fold widths. Figure
+9 plots only the measured splat-count samples. Figure 7 uses lines for the
+sampled timing series instead of length encodings on a log axis. Figure 11
+labels its operational width against the heuristic reference, as in §86.1.
+No renderer was retuned.
+
+Verification: the three section rays cross both far-wall interfaces and
+reach z = 0. The Airy antiderivative agrees with independent adaptive
+quadrature at L = 1, 10 and 50. `tools/quality_bootstrap.py` reproduces the
+Table V statistics in §87. `tools/make_all_figures.py` reports 12/12 pass.
+Both 28-page editions build with zero overfull boxes and pass the text
+overlap scan. `check_paper.py` reports `PAPER REFS OK`, and
+`check_dual_format.py` reports `DUAL-FORMAT OK`.

@@ -159,7 +159,7 @@ def main():
     # title so it cannot collide with it, and derive the factor from the two lengths
     # rather than writing "12x" as a literal that could go stale.
     ax.set_title("(c) all %d combinations: %d glasses x %d waters x %d sources\n"
-                 "fringes drawn %.4f m wide, $\\approx %.0f\\times$ the physical %.1f $\\mu$m"
+                 "fringes drawn %.4f m wide, $\\approx %.0f\\times$ the %.1f $\\mu$m heuristic reference"
                  % (len(media) * len(ions), 4, 5, 4,
                     AIRY_RENDER, AIRY_FACTOR, AIRY_PHYSICAL * 1e6), pad=3)
 
@@ -185,7 +185,7 @@ def main():
         ax.set_xticks([])
         ax.set_yticks([])
         ax.set_title("(d) camera fixed, sun rotated about the glass: the caustic "
-                     "orbits, the frame does not (fringes $\\approx %.0f\\times$ physical)"
+                     "orbits, the frame does not (fringes $\\approx %.0f\\times$ heuristic reference)"
                      % AIRY_FACTOR, pad=4)
         for s in ("top", "right", "left", "bottom"):
             ax.spines[s].set_visible(False)

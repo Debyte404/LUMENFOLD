@@ -43,11 +43,13 @@ Channels                  & \SI{650}{} / \SI{550}{} / \SI{450}{\nano\meter} & R/
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_scene.pdf}
-\caption{The test scene drawn to scale. The glass body, water column, wall
-thickness, fill height and receiver are shown at true relative size with
-dimension lines; the ray path is traced through the actual geometry of Section~\ref{sec:scene} at the central channel index; it is not a sketch. The
-shaded band on the receiver is the fold, marked with its measured extent. All
-lengths in millimetres.}
+\caption{The cylinder scene in two views. (a) A scale section along the illumination
+azimuth, with central-channel Snell refraction through the wall, air cavity
+and flat water surface. (b) A separate plan view of the receiver from
+\texttt{tools/verify\_ray\_map.py} with the rippled surface. The circle marks
+the cylinder footprint and the arrow shows the incident ray direction
+projected onto the table. Hit counts are shown after peak normalisation and
+a display exponent of $0.4$ (EVIDENCE~\S89).}
 \label{fig:scene}
 \end{figure*}
 
@@ -231,10 +233,12 @@ of Section~\ref{sec:estimators} exist to avoid.
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_fold.pdf}
-\caption{The ray map of \eqref{eq:raymap}, computed by the independent brute-force trace of Section~\ref{sec:results-quality}; the solver did not produce it. The density in (a) is the caustic; the bright ridge is where
-$|\detJ| \to 0$. Panel (b) cuts through it in raw ray counts. The sharpness of
-that peak is the pointwise divergence that Lemma~\ref{lem:diverge} bounds only
-after pixel integration or band regularization.}
+\caption{Receiver hits from the independent geometric trace
+(\texttt{tools/verify\_ray\_map.py}, EVIDENCE~\S89).
+(a) Peak-normalised hit counts with display exponent $0.4$. (b) Raw counts
+along the marked receiver row through the highest-count bin. The finite
+histogram shows a concentration of rays. Lemma~\ref{lem:diverge} describes
+the divergence of the continuous density separately.}
 \label{fig:fold}
 \end{figure*}
 
@@ -474,12 +478,12 @@ mean tail intensity                 & $(2\pi\sqrt{u})^{-1}$ & Lemma~\ref{lem:not
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_airy.pdf}
-\caption{Panel (a): the fold intensity $|\Ai(-u)|^2$ used by the correction
-\eqref{eq:profile}, computed with \texttt{scipy.special.airy}. The profile is bounded,
-peaks at $u = 1.0188$ \emph{beside} the fold; the fold itself is not the peak, and its
-oscillations tighten away from the fold. Panel (b): the same function's normalising
-integral over $[-L,L]$ fails to converge, growing as $\pi^{-1}\sqrt{L}$.
-Lemma~\ref{lem:notl1} explains why the correction is a discrete band ratio \eqref{eq:kstar}; a constant is impossible.}
+\caption{(a) Canonical fold intensity on both sides of the fold. The benchmark bake
+uses the illuminated branch at unsigned distance. (b) The integral over
+$[-L,L]$ grows with the leading term $\sqrt{L}/\pi$. The solid curve uses the
+Airy antiderivative $x\Ai(x)^2-\Ai'(x)^2$ evaluated at the two limits
+(\texttt{tools/fix\_fig3\_airy.py}, EVIDENCE~\S89). The finite-band ratio used
+by the bake is defined in \eqref{eq:kstar}.}
 \label{fig:airy}
 \end{figure*}
 

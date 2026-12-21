@@ -58,3 +58,7 @@ differential caustic, and the tile-size-vs-tile-count naming collision.
 The splat-budget figure uses `tools/tail_study.py` and a synthetic reference
 from the same model family. The current renderer scores are in EVIDENCE §§87–88,
 including the equal-area core coverage and the mixed flat-profile ablation.
+
+The revised figures use a separate axial ray section and receiver plan,
+marked measurement slices, and the same field preprocessing and tile
+intervals as the primary benchmark (EVIDENCE §89).

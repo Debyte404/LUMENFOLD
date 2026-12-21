@@ -1,102 +1,58 @@
-"""fix_fig3_airy.py -- three defects in the Airy figure, all visible on the page.
-
-  1. The panel (b) title carried `$\\int_{-L}^{80}$` and matplotlib's mathtext set
-     the limits badly, so the integral sign printed with its bounds collapsed onto
-     the glyph. The integral is moved to the axis label, where the same
-     expression has room to set.
-  2. The legend hardcoded "(Lemma 1)". LaTeX owns that number and it is not 1 --
-     the figure was asserting a cross-reference it cannot know. The legend now
-     says "predicted", which is true whatever the numbering is.
-  3. The computed curve was jagged because `quad` was called 300 times on a
-     slowly-converging oscillatory integrand, each call reaching its subdivision
-     limit and contributing its own error. Integrating ONCE on a fine cumulative
-     grid and reading the curve off it removes the artefact by construction
-     instead of tuning an integrator until the noise looks small.
-"""
-import re
-import sys
+"""Figure 3: signed canonical Airy profile and cumulative intensity."""
+from pathlib import Path
 
 import numpy as np
 from scipy.special import airy
 
+from paper_figs import palette, style
 
-# Repo root, derived rather than hardcoded: this file lives one level down.
-import os as _os
-_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+style.apply()
+import matplotlib.pyplot as plt
 
-FIG = _ROOT + "/docs/paper/figures"
+
+def cumulative_airy_intensity(x):
+    """Antiderivative of Ai(x)^2, using Ai''(x) = x Ai(x)."""
+    ai, derivative, _, _ = airy(x)
+    return x * ai**2 - derivative**2
 
 
 def main():
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from paper_figs import palette, style
-    style.apply()
+    fig, (profile, tail) = plt.subplots(
+        1, 2, figsize=(style.FULL_MM * style.MM, 61 * style.MM))
+    fig.subplots_adjust(left=0.09, right=0.98, bottom=0.16, top=0.76, wspace=0.40)
+    u = np.linspace(-4, 8, 2401)
+    intensity = airy(-u)[0] ** 2
+    peak = 1.01879297
+    profile.axvspan(-4, 0, color=palette.PANEL)
+    profile.axvline(0, color=palette.RULE, lw=0.75, ls=":")
+    profile.plot(u[u <= 0], intensity[u <= 0], color=palette.INK_SOFT, ls="--")
+    profile.plot(u[u >= 0], intensity[u >= 0], color=palette.METHOD["ours"])
+    profile.plot(peak, airy(-peak)[0] ** 2, "o", color=palette.METHOD["ours"])
+    profile.text(-3.8, 0.32, "Shadow")
+    profile.text(3.7, 0.32, "Illuminated")
+    profile.annotate("First maximum", xy=(peak, airy(-peak)[0] ** 2), xytext=(2.8, 0.258),
+                     arrowprops={"arrowstyle": "-", "lw": 0.55})
+    profile.set_title("(a) Canonical profile", y=1.22)
+    profile.set(xlabel="Signed fold coordinate $u$",
+                ylabel=r"$|\mathrm{Ai}(-u)|^2$", xlim=(-4, 8), ylim=(0, 0.36))
 
-    MM = 1.0 / 25.4
-    FULL = style.FULL_MM * style.MM
-
-    u = np.linspace(0, 8, 2000)
-    I = airy(-u)[0] ** 2
-    peak_u, peak_h = 1.01879297, 0.286928
-
-    # cumulative integral on a fine grid: one integration, no per-point solver error
-    x = np.arange(-5000.0, 5000.0 + 0.0025, 0.005)
-    ai2 = airy(x)[0] ** 2
-    cum = np.concatenate([[0.0], np.cumsum(0.5 * (ai2[1:] + ai2[:-1]) * np.diff(x))])
-
-    L = np.linspace(1, 5000, 400)
-    idx_lo = np.searchsorted(x, -L)
-    idx_hi = np.searchsorted(x, L)
-    vals = cum[idx_hi] - cum[idx_lo]
-    pred = np.sqrt(L) / np.pi
-
-    # the asymptotic mean is (2 pi sqrt(u))^-1, so the integral carries a constant
-    # offset; fit only the constant, never the exponent
-    const = float(np.mean(vals - pred))
-    print(f"fitted constant offset {const:.4f}  (exponent taken as 1/2, not fitted)")
-
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, FULL * 0.33))
-
-    axes[0].plot(u, I, color="black", lw=0.9)
-    axes[0].plot([peak_u], [peak_h], "o", ms=2.8, color="black", zorder=5)
-    axes[0].annotate(r"peak at $u = 1.0188$, beside the fold",
-                     xy=(peak_u, peak_h), xytext=(2.5, 0.255), fontsize=7,
-                     arrowprops=dict(arrowstyle="->", lw=0.6, color="black"))
-    axes[0].axvline(0, color="0.65", lw=0.5, ls=":")
-    axes[0].set_title(r"(a) fold intensity $|\mathrm{Ai}(-u)|^{2}$")
-    axes[0].set_xlabel(r"$u$ (canonical fold coordinate, dimensionless)")
-    axes[0].set_ylabel(r"$|\mathrm{Ai}(-u)|^{2}$")
-
-    # the integrand and its symmetric interval are stated in the caption
-    axes[1].plot(L, vals, color="black", lw=0.9, label="computed")
-    axes[1].plot(L, pred + const, color="0.45", lw=0.9, ls="--",
-                 label=r"$\pi^{-1}\sqrt{L}$  (predicted)")
-    axes[1].set_title(r"(b) the normalising integral does not converge")
-    axes[1].set_xlabel(r"truncation $L$ (dimensionless)")
-    axes[1].set_ylabel("integral (dimensionless)")
-    axes[1].legend(loc="upper left", frameon=True, framealpha=1.0, edgecolor="black",
-                   fancybox=False)
-
-    p = f"{FIG}/fig3_airy.pdf"
+    limit = np.geomspace(1, 5000, 450)
+    integral = cumulative_airy_intensity(limit) - cumulative_airy_intensity(-limit)
+    tail.plot(limit, integral, color=palette.METHOD["ours"], label="Airy integral")
+    tail.plot(limit, np.sqrt(limit) / np.pi, color=palette.INK, ls="--",
+              label=r"Asymptote $\sqrt{L}/\pi$")
+    tail.set_title("(b) Cumulative intensity", y=1.22)
+    tail.set(xlabel="$L$ (symmetric truncation)",
+             ylabel="Integral over $[-L,L]$", xscale="log", yscale="log")
+    tail.legend(loc="lower center", bbox_to_anchor=(0.5, 1.015),
+                ncol=2, frameon=False, columnspacing=1.0)
+    style.polish(tail)
     style.fit(fig)
-    style.save(fig, p, width_mm=style.FULL_MM)
+    output = Path(__file__).resolve().parents[1] / "docs/paper/figures/fig3_airy.pdf"
+    style.save(fig, str(output), width_mm=style.FULL_MM)
     plt.close(fig)
-
-    # byte-length-preserving alpha flatten (a PDF xref stores absolute offsets)
-    d0 = open(p, "rb").read()
-
-    def repl(m):
-        key, val = m.group(1), m.group(2).decode()
-        new = ("1." + "0" * (len(val) - 2)) if "." in val else "1"
-        return b"/" + key + b" " + new.encode()
-
-    d1 = re.sub(rb"/(ca|CA) ([0-9]*\.?[0-9]+)", repl, d0)
-    if len(d1) == len(d0):
-        open(p, "wb").write(d1)
-    print(f"wrote {p}")
+    print(f"wrote {output}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -47,11 +47,10 @@ isolate which differences in the rendering protocols contribute to that decline.
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_field.pdf}
-\caption{Our baked field. Panel (a) is normalised to its own maximum and shown
-at $\gamma = 2.2$; the normalisation is stated because the absolute level is not
-meaningful without it. Panel (b) is a horizontal cut per channel at the linear
-level. The channels separate because \eqref{eq:sellmeier} and
-\eqref{eq:perchannel} give them different indices and widths. We added no effect on top.}
+\caption{(a) Baked RGB field on the receiver, normalised to its peak and displayed
+with exponent $1/2.2$. (b) Linear values averaged over all $y$ rows at
+each $x$, independently in each channel. The curves use the unmodified
+bake values (\texttt{tools/make\_paper\_figures\_pdf.py}, EVIDENCE~\S89).}
 \label{fig:field}
 \end{figure*}
 
@@ -66,11 +65,11 @@ axis, the pair of results would have been evidence of a shared error somewhere.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig5_quality.pdf}
-\caption{Correlation against the independent brute-force trace by tile size,
-all three methods on one axis with one estimator. The numerical order flips at
-10 and 5 mm, both within the 0.01 tie tolerance; at that scale the statistic
-measures grain. Structure is not resolved at that scale. Log
-axis on tile size.}
+\caption{Correlation with the independent geometric trace at four tile sizes.
+Whiskers show marginal $95\%$ intervals from \num{4000} tile resamples,
+as in Table~\ref{tab:threeway}. Markers are offset horizontally within
+each octave for legibility (\texttt{tools/quality\_bootstrap.py},
+EVIDENCE~\S87, \S89).}
 \label{fig:quality}
 \end{figure}
 
@@ -120,11 +119,12 @@ and a separate geometric trace for the quality comparison.
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig6_fourpanel.pdf}
-\caption{The same caustic four ways: the independent brute-force trace, our
-wave-corrected field, PBRT-v4 SPPM at the budget of Table~\ref{tab:cost}, and
-Blender Cycles. Each panel is normalised to its own maximum at $\gamma = 0.45$,
-so the comparison is of structure rather than of absolute level. The fold is where the
-four differ, and it is the feature all four are trying to show.}
+\caption{The independent geometric trace and the three scored fields on the
+same receiver coordinates. The panels use the positive residuals
+from Table~\ref{tab:threeway}'s preprocessing, each normalised to its
+own peak and displayed with exponent $0.45$. The common coordinates
+show placement and shape. Peak normalisation removes absolute brightness
+from the comparison (\texttt{tools/quality\_bootstrap.py}, EVIDENCE~\S89).}
 \label{fig:fourpanel}
 \end{figure*}
 
@@ -201,10 +201,10 @@ Section~\ref{sec:estimators}.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig8_dispersion.pdf}
-\caption{Edge radius per channel for both methods, using the estimator of
-Section~\ref{sec:estimators}. Both order $R > G > B$ and both show the same
-$+\SI{5.0}{\milli\meter}$ red--blue split, which is what the measured indices
-predict. The methods disagree on the absolute extent, which is a fold-width disagreement. They agree on dispersion.}
+\caption{Edge radii from the estimator in Section~\ref{sec:estimators}
+(EVIDENCE~\S20.3, \S86.5, \S89). Both methods place the red edge outside
+the green and blue edges, with a \SI{5.0}{\milli\meter} red--blue
+difference. The absolute radii differ between the methods.}
 \label{fig:dispersion}
 \end{figure}
 
