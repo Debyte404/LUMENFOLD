@@ -97,6 +97,54 @@ In the renderer control, adding the Airy profile to a flat band moved the
 half-power area closer to the geometric reference and the 80%-power area farther
 from it (`tools/breadth_study.py --bake --cycles`, EVIDENCE §88).
 
+### Glass-dragon internal transport
+
+The closed-mesh bake was checked on one 87,130-triangle glass dragon against an
+independently written tracer that follows paths to 64 glass interfaces. The
+bake and reference used the same mesh and a 512² receiver, with 16,777,216 ray
+origins per RGB channel; the reference's remaining power after interface 32 is below
+0.017% in each channel (EVIDENCE §93; `audit/referee_dragon.py --rgb`,
+`audit/compare_referee_rgb.py`). Here, `K` is the maximum number of
+glass-interface interactions included in a bake; it controls transport depth,
+not image resolution. The 2-interface bake misses registered gates, while the
+15-interface bake passes all of them in the clear-glass RGB run.
+
+| Run | K=2 power ratio | K=15 power ratio | Gate result |
+|---|---:|---:|---|
+| Achromatic scalar | 0.810 | 0.994 | K=2 misses; K=15 passes |
+| Clear BK7 RGB, 650/550/450 nm | 0.812 / 0.810 / 0.807 | 0.994 / 0.994 / 0.993 | K=2 misses all; K=15 passes all |
+| Illustrative absorption, R/G/B | 0.975 / 0.843 / 0.817 | 1.000 / 0.998 / 0.994 | K=2 passes red only; K=15 passes all |
+
+Each bake is scored against its matching independent K=64 reference. The
+registered power interval is [0.85, 1.18], with spatial-band correlation gates
+of 0.80 / 0.85 / 0.85. At K=2, the path omits later internal bounces and its
+visibility check does not reject every ray that passes through the dragon, so
+its receiver map also lacks the projected zero-power regions seen with K=15
+and K=64. Measurements and scoring details are in EVIDENCE §§59, 93 and 95
+(`audit/compare_referee.py`, `audit/compare_referee_rgb.py`).
+
+<p align="center">
+  <img src="docs/media/dragon_tinted_paper_k2.png" width="48%"
+       alt="Cycles scene illustration with the dragon's two-interface caustic bake">
+  <img src="docs/media/dragon_tinted_paper_k15.png" width="48%"
+       alt="Cycles scene illustration with the dragon's 15-interface caustic bake">
+  <br>
+  <em>Same Cycles scene and camera, with the corresponding RGB bake injected on
+  the receiver. The teal absorption is illustrative, not a measured property of
+  the source glass. These are scene renders; the scores above come from receiver
+  fields compared with the independent tracer (EVIDENCE §95;
+  <code>tools/dragon_addon_beauty.py</code>).</em>
+</p>
+
+The clear RGB fields are in
+[`docs/data/dragon_transport_rgb.npz`](docs/data/dragon_transport_rgb.npz), and
+the separate illustrative absorption fields are in
+[`docs/data/dragon_transport_rgb_tinted.npz`](docs/data/dragon_transport_rgb_tinted.npz).
+The dragon check covers geometric transport on one mesh and one sun angle. Its
+receiver grid does not resolve the heuristic Airy width, so the experiment does
+not test the wave correction (EVIDENCE §93; `tools/make_dragon_transport_figure.py`,
+`tools/fringe_scale.py`).
+
 ## Quickstart
 
 The core C++ solver builds with a compiler and CMake. To rescore the archived
@@ -150,23 +198,11 @@ combination and its constants; the cosine-integral ODE and its identification
 with the classical `Ai`; the asymptotics and zeros; the Pearcey values; and
 every renderer or measurement number (Appendix "Machine-checked results").
 
-The closed-mesh bake path (default 15 glass interfaces) matches a separately
-written full-transport tracer on one glass dragon: the achromatic run gives
-energy **0.994** and band correlation **0.958 / 0.993 / 0.997** at 11.5 / 23.1 /
-46.1 mm (EVIDENCE 59). A matched RGB rerun evaluates clear BK7 dispersion at
-650/550/450 nm. Its 15-interface bake passes in all three bands (energy ratios
-0.994/0.994/0.993); the two-interface bake misses, with ratios
-0.812/0.810/0.807 (EVIDENCE 93, `audit/compare_referee_rgb.py`). This is a
-simulation-against-simulation geometric transport check on one mesh. The
-current Figure 13 adds a separate illustrative teal-absorption medium with
-per-path Beer-Lambert attenuation and a matched K=64 RGB reference (EVIDENCE
-95). Those coefficients are visualization assumptions, not measurements of
-the clear glass in the source Blender file. The clear RGB fields remain in
-[`docs/data/dragon_transport_rgb.npz`](docs/data/dragon_transport_rgb.npz);
-the tinted fields are in
-[`docs/data/dragon_transport_rgb_tinted.npz`](docs/data/dragon_transport_rgb_tinted.npz).
-A
-separate exact-sphere control misses its one-texel core criterion by 0.35 texel
+The closed-mesh dragon test and its clear-glass and illustrative-absorption
+results are summarized in [Glass-dragon internal transport](#glass-dragon-internal-transport).
+It checks geometric transport on one mesh and does not exercise the Airy
+correction. A separate exact-sphere control misses its one-texel core criterion
+by 0.35 texel
 at a measured 1.14-texel truth-noise scale (EVIDENCE 56, 92).
 
 <p align="center">
