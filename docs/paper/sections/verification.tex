@@ -181,64 +181,128 @@ because it isolates the caustic.
 \subsection{Glass dragon: internal-bounce verification}
 \label{sec:verify-mesh}
 
-The Blender add-on also bakes caustics for an arbitrary closed glass mesh. We
-checked that path on a glass dragon of \num{87130} triangles against a tracer
-written separately. It shares only Blender's BVH library: refraction, Fresnel
-weighting, sun-disk sampling and binning are its own. Both launch
-\num{16777216} rays onto the same receiver frame, and the thresholds were fixed
-before either run. The reference follows the full Fresnel tree to 64 glass
-interfaces, which is converged: \SI{0.016}{\percent} of the power lands after
-more than 32 (\texttt{audit/referee\_dragon.py}, EVIDENCE~\S59).
-Figure~\ref{fig:dragon-transport} shows where internal bounces change the
-receiver field. The two-interface bake omits the bright structures near the
-left edge that appear in both the 15-interface bake and the reference.
-Table~\ref{tab:dragon-transport} compares the two bake depths on the full
-receiver window.
+The Blender add-on also has a bake path for closed glass meshes. It requires a
+closed mesh and rejects roughness above 0.05; it reads the material IOR and a
+linked Volume Absorption node when present (EVIDENCE~\S27). We checked that path
+on one glass dragon of \num{87130} triangles against a tracer written
+separately. It shares only Blender's BVH library: refraction, Fresnel weighting,
+sun-disk sampling and binning are its own. At each RGB band, both launch
+\num{16777216} ray origins onto the same receiver frame. The acceptance
+thresholds were fixed before the RGB runs (EVIDENCE~\S59, \S93). The scalar
+reference follows the full Fresnel tree to 64 glass interfaces; only
+\SI{0.016}{\percent} of its power lands after more than 32
+(\texttt{audit/referee\_dragon.py}, EVIDENCE~\S59). The RGB reference's tail is
+below \SI{0.017}{\percent} in every channel (EVIDENCE~\S93).
+Figure~\ref{fig:dragon-transport} pairs receiver-injected RGB scene
+illustrations with the three receiver-plane fields. The lower panels show why
+the short path differs: the two-interface path omits internal bounces and its
+legacy visibility test does not reject all exit rays that pass through the
+dragon, whereas the 15-interface bake and independent reference show zero-power
+bins in the projected occluded regions (EVIDENCE~\S58, \S93).
+Table~\ref{tab:dragon-transport} compares the two bake depths against their
+matched references, in the earlier achromatic run and in the new RGB run.
 
 Paths with more than two interfaces carry about \SI{29}{\percent} of the
-reference power. The 15-interface bake passes all four thresholds. The
-two-interface bake misses all four, even though it had agreed with a
-reference that shared its truncation (EVIDENCE~\S53, \S58--59).
+reference power. This path-share is not the complement of the two-interface
+bake's \num{0.810} power ratio in Table~\ref{tab:dragon-transport}: the old
+two-interface path also counted some exit rays that pass through the dragon
+without an occlusion check (EVIDENCE~\S58). In the RGB run, its three energy
+ratios are \num{0.812}, \num{0.810} and \num{0.807}; all three channels miss at
+least one registered gate. The 15-interface bake passes all four gates in each
+channel, with energy ratios from \num{0.993} to \num{0.994}
+(\texttt{audit/compare\_referee\_rgb.py}, EVIDENCE~\S93).
 
-This is simulation against simulation, on one mesh and one sun angle. It tests
-geometric transport only: at the \SI{2.9}{\milli\metre} texel of this check even
+To show how absorption colour reaches the caustic, we ran a separate tinted
+medium illustration. Its Beer--Lambert coefficients are
+$(\SI{4.2}{\per\metre},\SI{0.42}{\per\metre},\SI{0.112}{\per\metre})$
+at 650/550/450\,nm (R/G/B), applied to
+the measured path length inside the dragon at each band. These are declared
+visualisation parameters, not measured constants for the Blender asset. A
+\SI{0.5}{\metre} path transmits \SI{12.2}{\percent}, \SI{81.1}{\percent},
+and \SI{94.6}{\percent} in R/G/B. The
+independent reference applies the same per-segment attenuation, and the
+tinted bakes are scored separately from the clear-glass RGB result above
+(\texttt{audit/compare\_referee\_rgb.py}, EVIDENCE~\S95).
+
+The tinted K=64 reference's power after interface 32 is below
+\SI{0.012}{\percent} in all three bands. K=2 passes the registered gates only
+in red; it misses green and blue. K=15 passes all three bands, with energy
+ratios \num{1.000}, \num{0.998}, and \num{0.994} and band correlations above
+\num{0.952} (\texttt{audit/compare\_referee\_rgb.py}, EVIDENCE~\S95).
+
+The dragon result is a simulation-against-simulation check on one mesh and one
+sun angle. It evaluates geometric transport only: at the
+\SI{2.9}{\milli\metre} texel of this check even
 the heuristic \SI{6.77}{\micro\metre} reference width is unresolved, so the wave
-correction is not exercised. It is independent of the water-surface results elsewhere in this paper.
+correction is not exercised. It does not test moving surfaces or all Blender
+material and light configurations. The earlier achromatic run displayed scalar
+bakes as receiver emission. Figure~\ref{fig:dragon-transport} injects the
+tinted RGB bake into the receiver; Cycles supplies scene shading and matching
+volume absorption, but does not independently solve wavelength-dependent
+transport. The source asset itself still has zero encoded absorption. These
+illustrations are not apparatus validation or a claim that the assumed tint
+characterises the asset (EVIDENCE~\S93, \S95).
+
+The independent mesh-free sphere control is more mixed. At $512^2$, the bake
+passes total power and all three noise-normalised spatial bands, but misses its
+pre-registered one-texel bright-core criterion by \num{0.35} texel. Truth against
+truth varies by \num{1.14} texels at the bake's hit count, so the miss is
+consistent with the measured estimator noise; it remains a miss
+(EVIDENCE~\S56, \texttt{audit/compare\_sphere\_ceiling.py}). This is a separate
+two-interface sphere test, not evidence about the dragon's internal bounces.
 
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig13_dragon_transport.pdf}
-\caption{Glass dragon transport. (a,b) Perspective renders inject the two
-archived bake fields with the same camera, illumination and exposure. (c--e)
-The registered receiver fields used for the comparison in
-Table~\ref{tab:dragon-transport}. All three use the same reference-power
-scale and square-root display transform. The display ceiling is the
-99.5th percentile of nonzero reference texels
-(\texttt{tools/make\_dragon\_transport\_figure.py}, EVIDENCE~\S91).}
+\caption{Glass dragon transport with an illustrative teal absorption model.
+(a,b) Cycles scene illustrations use the same camera and exposure and inject
+the tinted RGB bake on the receiver. The bake evaluates R/G/B at
+650/550/450\,nm using BK7-anchored dispersion and Beer--Lambert coefficients
+$(\SI{4.2}{\per\metre},\SI{0.42}{\per\metre},\SI{0.112}{\per\metre})$; Cycles
+supplies scene shading and the
+matching volume absorption but does not independently solve spectral
+transport. The absorption values are a declared visualisation assumption, not
+measured properties of the source asset. (c--e) False-colour maps show total
+RGB radiance (the sum of the three bands) on the $512^2$ receiver plane for
+K=2, K=15 and the independent K=64 reference. Coordinates are in metres
+relative to the receiver-frame centre. Black texels have zero binned power;
+the dark projected occlusion regions are absent in the K=2 map because that
+path does not reject all through-mesh exit rays. All maps use one square-root
+scale, with the reference's 99.5th percentile mapped to 1 and larger values
+clipped. The measurements are compared in Table~\ref{tab:dragon-transport}
+(\texttt{tools/make\_dragon\_transport\_figure.py}, EVIDENCE~\S95).}
 \label{fig:dragon-transport}
 \end{figure*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
-\caption{Dragon bakes against the 64-interface reference. Power is the
-ratio of total in-frame power to the reference. The correlations $r$ are
-computed in spatial bands of the stated sizes. The last row gives the
-pre-registered acceptance thresholds
-(\texttt{audit/compare\_referee.py}, EVIDENCE~\S59).}
+\caption{Dragon bakes against matched 64-interface references. The first two
+rows are the earlier achromatic comparison; the RGB rows score the illustrative
+tinted-medium bake at each wavelength against its same-wavelength reference.
+Power is the ratio of total in-frame power to reference power. The correlations
+$r$ are computed in the stated spatial bands. The final row gives the
+pre-registered acceptance thresholds (\texttt{audit/compare\_referee.py},
+\texttt{audit/compare\_referee\_rgb.py}, EVIDENCE~\S59, \S95).}
 \label{tab:dragon-transport}
 \footnotesize
 \begin{tabular}{@{}lrrrrl@{}}
 \toprule
- & & \multicolumn{3}{c}{Correlation $r$} & \\
+Bake / band & Power & \multicolumn{3}{c}{Correlation $r$} & Verdict \\
 \cmidrule(lr){3-5}
-Interfaces & Power & \SI{11.5}{\milli\metre} & \SI{23.1}{\milli\metre} & \SI{46.1}{\milli\metre} & Verdict \\
+ & & \SI{11.5}{\milli\metre} & \SI{23.1}{\milli\metre} & \SI{46.1}{\milli\metre} & \\
 \midrule
-2 & 0.810 & 0.775 & 0.849 & 0.788 & Miss \\
-15 & 0.994 & 0.958 & 0.993 & 0.997 & Pass \\
+2 / scalar & 0.810 & 0.775 & 0.849 & 0.788 & Miss \\
+15 / scalar & 0.994 & 0.958 & 0.993 & 0.997 & Pass \\
+2 / tinted R (650\,nm) & 0.975 & 0.802 & 0.882 & 0.868 & Pass \\
+2 / tinted G (550\,nm) & 0.843 & 0.790 & 0.863 & 0.809 & Miss \\
+2 / tinted B (450\,nm) & 0.817 & 0.780 & 0.851 & 0.791 & Miss \\
+15 / tinted R (650\,nm) & 1.000 & 0.953 & 0.992 & 0.997 & Pass \\
+15 / tinted G (550\,nm) & 0.998 & 0.959 & 0.993 & 0.997 & Pass \\
+15 / tinted B (450\,nm) & 0.994 & 0.959 & 0.993 & 0.997 & Pass \\
 Threshold & 0.85--1.18 & 0.80 & 0.85 & 0.85 & \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{The cusp case: the substitution transfers, the cost does not}
 \label{sec:verify-cusp}
@@ -289,31 +353,36 @@ approaches on which the geometric estimator diverges.
 
 \begin{table}[tbp]
 \centering
-\caption{Divergence, measured by approaching each stratum. The fold is entered
-from its lit side; the shadow side is flat (not tabulated). The corrected
-column is Pearcey $|\mathrm{Pe}|^2$ on the same points, bounded everywhere; the
-fold rows evaluate Pearcey at a generic fold point of the cusp normal form, not
-the Airy fold correction.}
+\caption{Geometric divergence and Pearcey intensity near the fold and cusp of
+the cusp normal form. Fold rows use the Pearcey function, not the renderer's
+Airy fold correction.}
 \label{tab:cusp}
 \footnotesize
-\begin{tabular}{rrrr}
-\hline
-$\delta$ & geometric amplitude & geometric intensity & $|\mathrm{Pe}|^2$ \\
-\hline
-\multicolumn{4}{c}{\emph{fold}, approached transversally} \\
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+parameter & \shortstack{geometric\\amplitude} &
+\shortstack{geometric\\intensity} & \shortstack{Pearcey\\intensity} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Fold: transverse approach from lit side ($\delta$)}} \\
+\addlinespace[2pt]
 $10^{-2}$ & $1.5120$ & $2.2861$ & $0.4550$ \\
 $10^{-3}$ & $2.6240$ & $6.8853$ & $0.4194$ \\
 $10^{-4}$ & $4.6013$ & $21.1723$ & $0.4160$ \\
 $10^{-5}$ & $8.1176$ & $65.8957$ & $0.4156$ \\
- & \multicolumn{3}{r}{fitted exponent $-0.2434$ vs analytic $-1/4$} \\
-\hline
-\multicolumn{4}{c}{\emph{cusp}, approached along $x=0$} \\
+\addlinespace[2pt]
+\multicolumn{4}{r}{\footnotesize fitted amplitude exponent: $-0.2434$ (analytic $-1/4$)} \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{Cusp: along $x=0$; parameter $y\to0^+$}} \\
+\addlinespace[2pt]
 $10^{-1}$ & $0.9873$ & $0.9747$ & $3.2784$ \\
 $10^{-2}$ & $2.1270$ & $4.5240$ & $3.2862$ \\
 $10^{-3}$ & $4.5824$ & $20.9987$ & $3.2863$ \\
 $10^{-4}$ & $9.8726$ & $97.4673$ & $3.2863$ \\
- & \multicolumn{3}{r}{fitted exponent $-0.3333$ vs analytic $-1/3$} \\
-\hline
+\addlinespace[2pt]
+\multicolumn{4}{r}{\footnotesize fitted amplitude exponent: $-0.3333$ (analytic $-1/3$)} \\
+\bottomrule
 \end{tabular}
 \end{table}
 

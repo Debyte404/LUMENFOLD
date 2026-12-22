@@ -148,15 +148,24 @@ combination and its constants; the cosine-integral ODE and its identification
 with the classical `Ai`; the asymptotics and zeros; the Pearcey values; and
 every renderer or measurement number (Appendix "Machine-checked results").
 
-The Blender add-on's arbitrary-mesh bake (default 15 glass interfaces) matches a
-separately written full-transport tracer on a glass dragon: energy **0.994**,
-band correlation **0.958 / 0.993 / 0.997** at 11.5 / 23.1 / 46.1 mm (EVIDENCE 59).
-That covers geometric transport only, simulation against simulation, on one mesh.
-The paper's **Glass dragon: internal-bounce verification** subsection shows
-matched renders, the measured receiver fields and a table comparing the
-two-interface and 15-interface bakes (EVIDENCE §§59, 91,
-`audit/compare_referee.py`). The [receiver fields](docs/data/dragon_transport.npz)
-are available for reproducing the panel.
+The closed-mesh bake path (default 15 glass interfaces) matches a separately
+written full-transport tracer on one glass dragon: the achromatic run gives
+energy **0.994** and band correlation **0.958 / 0.993 / 0.997** at 11.5 / 23.1 /
+46.1 mm (EVIDENCE 59). A matched RGB rerun evaluates clear BK7 dispersion at
+650/550/450 nm. Its 15-interface bake passes in all three bands (energy ratios
+0.994/0.994/0.993); the two-interface bake misses, with ratios
+0.812/0.810/0.807 (EVIDENCE 93, `audit/compare_referee_rgb.py`). This is a
+simulation-against-simulation geometric transport check on one mesh. The
+current Figure 13 adds a separate illustrative teal-absorption medium with
+per-path Beer-Lambert attenuation and a matched K=64 RGB reference (EVIDENCE
+95). Those coefficients are visualization assumptions, not measurements of
+the clear glass in the source Blender file. The clear RGB fields remain in
+[`docs/data/dragon_transport_rgb.npz`](docs/data/dragon_transport_rgb.npz);
+the tinted fields are in
+[`docs/data/dragon_transport_rgb_tinted.npz`](docs/data/dragon_transport_rgb_tinted.npz).
+A
+separate exact-sphere control misses its one-texel core criterion by 0.35 texel
+at a measured 1.14-texel truth-noise scale (EVIDENCE 56, 92).
 
 <p align="center">
   <img src="docs/media/comparison_ours_vs_cycles.png" width="760"

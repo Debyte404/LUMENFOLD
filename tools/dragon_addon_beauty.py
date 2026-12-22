@@ -61,6 +61,9 @@ def parse_args():
                     help="glass interfaces per light path; 2 reproduces the "
                          "earlier renders, 15 is the addon default (EVIDENCE "
                          "59; BVHTREE only)")
+    ap.add_argument("--glass-absorb", default="0,0,0",
+                    help="illustrative or measured Beer-Lambert coefficients "
+                         "per metre at 650/550/450 nm, R/G/B")
     ap.add_argument("--archived-transport",
                     help="render the matching 2- or 15-interface field from "
                          "docs/data/dragon_transport.npz on the benchmark scene")
@@ -84,6 +87,12 @@ def parse_args():
     ap.add_argument("--shift-y", type=float,
                     help="override vertical framing on the beauty camera")
     ap.add_argument("--samples", type=int, default=1024)
+    ap.add_argument("--seed", type=int, default=20261117,
+                    help="seed for launch and Fresnel-path sampling")
+    ap.add_argument("--field-out",
+                    help="save the physical linear bake field as a NumPy array")
+    ap.add_argument("--ref-frame",
+                    help="NPZ export whose receiver frame the fresh bake must match")
     ap.add_argument("--out", default=os.path.join(
         _ROOT, "out", "dragon_suite", "addon_ours_2560_framed.png"))
     return ap.parse_args(argv)
@@ -121,18 +130,109 @@ def load_archived_bake(mod, props, args):
 
 def main():
     a = parse_args()
+    a.glass_absorb = tuple(float(v) for v in a.glass_absorb.split(","))
+    if len(a.glass_absorb) != 3 or any(v < 0 for v in a.glass_absorb):
+        raise ValueError("--glass-absorb must be three nonnegative R,G,B values")
     a.out = os.path.abspath(a.out)  # Blender resolves relative render paths
     # against the .blend's directory, not the process CWD
     bpy.ops.wm.open_mainfile(filepath=a.blend)
     mod = load_addon()
+    # The add-on's default temp PNG is shared by Blender processes. Give each
+    # reproducible driver run its own directory so parallel K=2/K=15 renders
+    # cannot overwrite one another's injected texture.
+    run_tag = os.path.splitext(os.path.basename(a.out))[0]
+    mod.TMP_DIR = os.path.join(os.path.dirname(a.out),
+                               f".{run_tag}_caustic_tmp")
+    field_out = os.path.abspath(a.field_out) if a.field_out else None
+    reference_frame = None
+    reference_vertices = None
+    reference_faces = None
+    if a.ref_frame:
+        if a.archived_transport:
+            raise ValueError("--ref-frame requires a fresh bake")
+        import numpy as np
+        with np.load(os.path.abspath(a.ref_frame)) as source:
+            reference_frame = tuple(float(v) for v in source["frame_rect"])
+            reference_vertices = np.asarray(source["verts"], dtype=float)
+            reference_faces = np.asarray(source["tris"], dtype=np.int64)
+        if len(reference_frame) != 3 or reference_frame[2] <= 0:
+            raise ValueError("reference frame must be (cx, cy, positive half-width)")
+        original_resolve_target = mod._resolve_target
+
+        def resolve_target_in_reference_frame(target):
+            receiver = dict(original_resolve_target(target))
+            receiver["cx"], receiver["cy"], receiver["half"] = reference_frame
+            return receiver
+
+        mod._resolve_target = resolve_target_in_reference_frame
+
+    original_mesh_tris = mod._mesh_tris
+    mesh_vertex_max_abs_diff = None
+    mesh_faces_match = None
+
+    def world_mesh_tris(obj, depsgraph):
+        nonlocal mesh_vertex_max_abs_diff, mesh_faces_match
+        import numpy as np
+        verts, faces, normals = original_mesh_tris(obj, depsgraph)
+        matrix = np.asarray(obj.matrix_world, dtype=float)
+        verts = np.asarray(verts, dtype=float) @ matrix[:3, :3].T + matrix[:3, 3]
+        normals = np.asarray(normals, dtype=float) @ np.linalg.inv(matrix[:3, :3])
+        normals /= np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-12)
+        faces = np.asarray(faces, dtype=np.int64)
+        if reference_vertices is not None:
+            mesh_faces_match = bool(np.array_equal(faces, reference_faces))
+            if verts.shape != reference_vertices.shape:
+                raise ValueError(
+                    f"world mesh vertices {verts.shape} do not match reference "
+                    f"{reference_vertices.shape}")
+            mesh_vertex_max_abs_diff = float(
+                np.max(np.abs(verts - reference_vertices)))
+            if not mesh_faces_match or mesh_vertex_max_abs_diff > 1e-5:
+                raise ValueError(
+                    "world mesh does not match referee export: "
+                    f"faces_match={mesh_faces_match}, "
+                    f"max_vertex_error={mesh_vertex_max_abs_diff:.3e}")
+        return verts, faces, normals
+
+    mod._mesh_tris = world_mesh_tris
+    field_summary = None
+    if field_out or reference_frame is not None:
+        if a.archived_transport:
+            raise ValueError("field capture and frame matching require a fresh bake")
+        import numpy as np
+        original_bake_field = mod._bake_field
+
+        def capture_bake_field(*args, **kwargs):
+            nonlocal field_summary
+            kwargs["jitter_seed"] = a.seed
+            result = original_bake_field(*args, **kwargs)
+            if field_out:
+                os.makedirs(os.path.dirname(field_out), exist_ok=True)
+                np.save(field_out, result[0])
+                field_summary = {
+                    "shape": list(result[0].shape),
+                    "channel_sums": [float(result[0][..., c].sum())
+                                     for c in range(result[0].shape[-1])],
+                    "channel_maxima": [float(result[0][..., c].max())
+                                       for c in range(result[0].shape[-1])],
+                }
+                print("FIELD_SAVED", field_out, field_summary)
+            if reference_frame is not None:
+                return result[0], result[1], reference_frame
+            return result
+
+        mod._bake_field = capture_bake_field
     p = bpy.context.scene.caustic
     p.bake_source = "MESH"
     p.mesh_object = bpy.data.objects["dragon"]
     p.target = bpy.data.objects["Plane"]
+    dg = bpy.context.evaluated_depsgraph_get()
+    _, mesh_faces, _ = mod._mesh_tris(p.mesh_object, dg)
+    mesh_triangles = int(len(mesh_faces))
     p.mesh_resolution = a.res
     p.mesh_airy = a.airy
     p.gain = a.gain
-    p.glass_absorb = (0.0, 0.0, 0.0)  # neutral medium, per EVIDENCE 25
+    p.glass_absorb = a.glass_absorb
     if hasattr(p, "mesh_ray_mult"):
         p.mesh_ray_mult = a.ray_mult
     if hasattr(p, "mesh_frame"):
@@ -161,6 +261,15 @@ def main():
                     n.inputs["Roughness"].default_value = float(a.table_rough)
     if a.physical:
         p.gain = 1.0  # physical radiance must not be scaled twice
+
+    if any(v > 0.0 for v in a.glass_absorb):
+        for mat in p.mesh_object.data.materials:
+            if mat and mat.use_nodes:
+                mod._absorb_into_material(mat, a.glass_absorb)
+    material = mod._resolve_material(p.mesh_object)
+    from mesh_caustic import trace as MT
+    bake_ior = (float(material["ior"]) if a.achromatic
+                else list(MT.ior_rgb(material["ior"])))
 
     t0 = time.time()
     if a.archived_transport:
@@ -198,6 +307,7 @@ def main():
     sc.cycles.diffuse_bounces = 4
     sc.cycles.glossy_bounces = 4
     sc.cycles.transmission_bounces = 12
+    sc.cycles.volume_bounces = 8 if any(v > 0.0 for v in a.glass_absorb) else 0
     sc.cycles.sample_clamp_indirect = 0.0
     sc.cycles.use_adaptive_sampling = False
     try:
@@ -253,7 +363,18 @@ def main():
         "denoiser": a.denoiser, "glow": a.glow,
         "inject_mode": a.inject_mode, "directional": a.directional,
         "sun_jitter": a.sun_jitter, "max_interfaces": a.max_interfaces,
+        "glass_absorb_requested_per_m": list(a.glass_absorb),
         "archived_transport": a.archived_transport,
+        "seed": a.seed, "field_out": field_out,
+        "reference_frame_rect": list(reference_frame)
+        if reference_frame is not None else None,
+        "field_summary": field_summary, "material_ior_550": float(material["ior"]),
+        "mesh_triangles": mesh_triangles,
+        "mesh_faces_match": mesh_faces_match,
+        "mesh_vertex_max_abs_diff": mesh_vertex_max_abs_diff,
+        "ior_rgb": bake_ior,
+        "absorption_per_m": list(material["absorb"] or p.glass_absorb),
+        "receiver_albedo": list(mod._target_albedo(p.target)),
         "lens_mm": sc.camera.data.lens,
         "shift_y": sc.camera.data.shift_y,
         "table_rough": a.table_rough, "exr": a.exr,

@@ -6411,3 +6411,234 @@ is on page 23 in both PDFs. `check_paper.py`, `check_dual_format.py` and both
 prose-overlap scans passed. The independent audit passed 14/14, including the
 dragon reference verdict and the Lean check
 (`out/audit/report_20261221T205950Z.md`, UTC timestamp).
+
+## 92. Final dragon scope and visual audit (2026-12-22)
+
+The read-only OpenCode inventory found the dragon work and the later Lean and
+paper-review sessions. The full-transport dragon result in §59 is now in the
+main paper. The separate sphere result in §56 had only been recorded here; the
+verification text now states its outcome: the bake passes total power and the
+three noise-normalised spatial bands but misses the one-texel bright-core
+criterion by 0.35 texel. At the bake's hit count, independent exact-truth fields
+vary by 1.14 texels. The miss remains a miss and is described as consistent with
+that measured noise (`audit/compare_sphere_ceiling.py`).
+
+The earlier multi-renderer beauty study remains documented in §§28--31. It is
+not used as a current accuracy or performance comparison: §30 records corrected
+pose and camera errors, and the renderer budgets and transport models differ.
+The final dragon claim is limited to the pre-registered geometric transport
+comparison in §59. The mesh path's closed-mesh and roughness limits are stated
+in the manuscript; the experiment does not establish support for every Blender
+material, light, or animated surface.
+
+Figure 13's receiver maps now use labelled x/y coordinates in metres relative
+to the receiver-frame centre and a shared false-colour square-root scale. Black
+texels have zero binned power; the common ceiling is the 99.5th percentile of
+nonzero 64-interface reference texels. The perspective panels still use the
+archived scalar fields repeated across RGB as receiver-surface emission. They
+are achromatic scene illustrations, not re-traced tinted-caustic or photorealism
+evidence. No colour has been invented for the archived fields.
+
+The Lean inventory remains 45 registered theorems; 34 theorem names are cited
+in the paper. The appendix presents the named results by the claims they
+support; the remaining registered declarations are proof-supporting steps.
+The local OpenCode Lean request does not reveal a later unregistered result.
+
+The verification text now distinguishes the 28.76% reference-power share on
+paths with more than two interfaces from the K = 2 bake's 0.810 total-power
+ratio. They are not complements: the old K = 2 path also counted exit rays
+passing through the dragon without an occlusion check (EVIDENCE §58).
+
+Verification after the edits: `tools/make_all_figures.py` passed 13/13 figure
+lint checks; both PDF builds report 29 pages and zero overfull boxes. The dragon
+table is on page 22 and Figure 13 is on page 23 in both editions. `check_paper.py`
+and `check_dual_format.py` passed (`DUAL-FORMAT OK`), all 19 DOI records resolved,
+and `check_lean.py` passed with 45 theorems checked and 34 cited in the paper.
+`fringe_scale.py`, `verify_wave_correction.py`, `verify_ray_map.py`,
+`accuracy_vs_ground_truth.py` and `spmm_vs_groundtruth.py` also exited 0.
+The fresh independent audit returned ACCEPT with 14 passes and no minor, major,
+or blocker findings (`out/audit/report_20261221T214850Z.md`).
+
+## 93. RGB glass-dragon transport and scene illustrations (2026-12-22)
+
+### Material and pre-registered comparison
+
+The Blender 5.3.0 scene `out/dragon_clean.blend` has SHA-256
+`9d404923a6e845435fc260b2cd4fe4b9e57d23931d39c51e675b2236a94ea707`. Its
+dragon material has Base Color (1, 1, 1), Transmission Weight 1, roughness 0,
+IOR 1.525, and no linked Volume Absorption node. The separate non-transmissive
+blue material is not assigned to the dragon. The receiver Base Color is
+(0.328456, 0.530432, 0.800016). Therefore these results use clear-glass BK7
+dispersion with zero absorption; they do not model teal absorption.
+
+The RGB plan was recorded in
+`docs/superpowers/plans/2026-12-22-dragon-rgb-render.md` before the registered
+full runs. It retained the §59 power interval [0.85, 1.18] and correlation
+thresholds 0.80 / 0.85 / 0.85 at 11.5 / 23.1 / 46.1 mm. A K=15 bake passes only
+if every channel passes all four gates. K=2 is a control and its misses are
+retained. The RGB bands are R/G/B at 650/550/450 nm, each with equal source
+energy. The IORs are 1.520997921 / 1.525000000 / 1.531797115 from the
+BK7-anchored Sellmeier model in `audit/referee_dragon.py`.
+
+### Geometry, sampling, and measurements
+
+Both bake depths and the independent tracer used the evaluated 87,130-triangle
+mesh from `out/dragon_clean.blend`, the same 1.475625 m square receiver window,
+and 16,777,216 ray origins per channel at 512 x 512 receiver resolution. The
+driver and comparer verify identical face indices, zero maximum world-space
+vertex difference, and matching receiver-frame coordinates. The independent
+K=64 reference used seed 20261117. Its residual power after interface 32 was
+0.01354%, 0.01536%, and 0.01608% for R, G, and B, respectively, below the 1%
+convergence limit (`audit/referee_dragon.py --rgb`,
+`audit/compare_referee_rgb.py`).
+
+The comparison results are below. Correlations are listed in spatial-band
+order 11.5 / 23.1 / 46.1 mm; each channel is compared with its same-wavelength
+reference. Values are from the JSON outputs in `out/review/`.
+
+| Bake | Band | Energy ratio | Correlations r | Verdict |
+|---|---|---:|---|---|
+| K=2 | R, 650 nm | 0.811904 | 0.7812 / 0.8523 / 0.7928 | MISS |
+| K=2 | G, 550 nm | 0.809864 | 0.7801 / 0.8525 / 0.7873 | MISS |
+| K=2 | B, 450 nm | 0.807041 | 0.7767 / 0.8469 / 0.7843 | MISS |
+| K=15 | R, 650 nm | 0.993986 | 0.9587 / 0.9928 / 0.9972 | PASS |
+| K=15 | G, 550 nm | 0.993868 | 0.9589 / 0.9928 / 0.9972 | PASS |
+| K=15 | B, 450 nm | 0.993113 | 0.9588 / 0.9926 / 0.9972 | PASS |
+
+The K=2 bake misses the power threshold in each channel and fails at least one
+spatial-band gate in each. The K=15 bake passes all twelve channel-specific
+gates. The comparison scripts are
+`audit/compare_referee_rgb.py --require-pass` for the K=15 gate and
+`audit/package_dragon_rgb.py` for the archived figure data. These are
+simulation-against-simulation observations on one mesh and one sun angle, not
+physical validation.
+
+### Figure 13 and render limits
+
+The RGB fields are archived in `docs/data/dragon_transport_rgb.npz`. Its K=2
+and K=15 arrays are un-denoised physical bake outputs; its K=64 array converts
+the independent histogram into receiver radiance using the recorded source
+energy, cell area, and receiver albedo. The lower figure panels sum the three
+RGB radiance bands and apply one square-root display map. The shared ceiling is
+the 99.5th percentile of nonzero summed K=64 reference radiance; values above
+the ceiling clip to one. Coordinates are centred on the recorded receiver
+frame. Black texels mean zero binned power. The K=2 map lacks the projected
+zero-power regions visible in K=15 and K=64 because that path does not reject
+all through-mesh exit rays, as recorded in §58.
+
+The perspective panels use the measured RGB fields injected on the receiver in
+the same Cycles scene and camera for K=2 and K=15. Render settings are 2560 x
+1440 pixels, 512 samples, OpenImageDenoise on the scene render, and no glow.
+Cycles supplies the scene shading; it is not an independent wavelength-resolved
+caustic solve. Denoising applies only to the perspective scene PNGs, not to the
+scored fields or lower receiver maps. Because the scene's glass has no
+absorption data, the render cannot claim teal absorption. The bake's chromatic
+caustic derives from per-channel IOR and the receiver albedo. Three bands are a
+representative RGB approximation, not a full spectral rendering.
+
+The displayed maps are geometric power/radiance fields at 2.9 mm texel pitch;
+the heuristic 6.77 micrometre Airy width remains unresolved. This dragon result
+does not exercise the wave correction and is not apparatus validation. Figure
+generation is through `tools/make_dragon_transport_figure.py` and
+`tools/make_all_figures.py` only.
+
+### Final build and audit
+
+After the RGB figure and caption edits, `tools/make_all_figures.py` regenerated
+the full set and figure lint passed 13/13. `tools/figure_overlap_check.py`
+reported zero figure text problems, and `tools/check_text_overlap.py` found no
+paper prose collisions. The CGF build is 29 pages with zero overfull boxes; the
+IEEE build is 30 pages with zero overfull boxes. Figure 13 is on page 23 in
+both. Table 13 is on page 24 in CGF and page 23 in IEEE. `tools/check_paper.py`
+and `tools/check_dual_format.py` passed (`DUAL-FORMAT OK`); all 19 DOI records
+resolved. `fringe_scale.py`, `verify_wave_correction.py`, `verify_ray_map.py`,
+`accuracy_vs_ground_truth.py`, and `spmm_vs_groundtruth.py` exited 0.
+`tools/check_lean.py` passed with 45 theorems checked and 34 cited.
+`audit/run_audit.py` returned ACCEPT with 14 passes and no findings
+(`out/audit/report_20261222T004929Z.md`). The independent RGB scorer returned
+MISS for K=2 and PASS for K=15 across all three registered channels.
+
+## 94. Recent wave-optics and caustic-sampling literature (2026-12-22)
+
+The related-work section and references were checked against three directly
+relevant recent graphics papers. Steinberg et al., *A Generalized Ray
+Formulation For Wave-Optical Light Transport* (ACM TOG 43(6), 2024,
+10.1145/3687902), formulates backward wave-optical transport with generalized
+rays and reports complex-scene rendering across coherence and spectral states.
+Steinberg et al., *A Free-Space Diffraction BSDF* (ACM TOG 43(4), 2024,
+10.1145/3658166), treats edge diffraction on general meshes. Hong et al.,
+*Sample Space Partitioning and Spatiotemporal Resampling for Specular Manifold
+Sampling* (SIGGRAPH Asia 2025, 10.1145/3757377.3763927), extends specular
+manifold caustic sampling for interactive settings.
+
+The old blanket phrase that global wave solvers have a prohibitive cost was
+removed. This paper has not benchmarked against the generalized-ray or
+free-space-diffraction methods, or against the 2025 SMS extension, and makes no
+cost or quality superiority claim over them. Its narrower contribution is the
+local Airy fold correction integrated with geometric photon splatting. The
+free-space edge-diffraction work is cited as a different wave-optical target;
+the 2025 SMS work is cited as a complementary caustic-sampling method.
+Bibliography keys added are `steinberg2024generalized`,
+`steinberg2024diffraction`, and `hong2025`.
+
+## 95. Illustrative teal glass transport (2026-12-22)
+
+The source `out/dragon_clean.blend` still contains the inspected clear
+transmissive material with no linked Volume Absorption node. To produce a
+coloured caustic for the figure, a separate explicitly illustrative medium is
+used; its coefficients are not a characterization of that source material.
+The declared Beer-Lambert coefficients are 4.2, 0.42, and 0.112 per metre at
+650/550/450 nm (R/G/B). At an interior path length of 0.5 m, these transmit
+12.2%, 81.1%, and 94.6%, respectively.
+
+The same coefficients are applied segment-by-segment in the K=2 and K=15
+addon bakes, the independently written K=64 referee, and the Cycles volume
+shader used for the scene illustrations. The clear-glass RGB fields in §93
+remain separate. The reference uses the same exported 87,130-triangle mesh,
+receiver frame, BK7-anchored dispersion, RGB wavelengths, and registered ray
+budget as the bake. K=64 convergence and K=2/K=15 comparisons are recorded
+below after their independent full-budget runs.
+
+The render does not validate a real teal glass material, the Blender asset's
+actual absorption, or an apparatus. It visualizes a transparent scenario with
+stated coefficients. The dragon transport remains a geometric-bake test and
+does not exercise the Airy correction at the unresolved 2.9 mm receiver texel.
+Generation uses `tools/dragon_addon_beauty.py`, `audit/referee_dragon.py`,
+`audit/compare_referee_rgb.py`, `audit/package_dragon_rgb.py`, and
+`tools/make_dragon_transport_figure.py`.
+
+The full tinted run used a $512^2$ receiver and 16,777,216 origins per RGB
+band. The K=64 reference had post-interface-32 power tails of
+0.0000071%, 0.004295%, and 0.011332% (R/G/B), all below the registered 1%
+limit. K=2 energy ratios were 0.975129, 0.842863, and 0.816791; their
+correlations at 11.5/23.1/46.1 mm were 0.8022/0.8818/0.8680,
+0.7898/0.8632/0.8089, and 0.7801/0.8506/0.7908. Red passes and green/blue
+miss. K=15 energy ratios were 1.000221, 0.997671, and 0.994429; correlations
+were 0.9528/0.9918/0.9971, 0.9589/0.9928/0.9973, and
+0.9589/0.9927/0.9972. It passes in all channels. These use the existing
+energy interval [0.85, 1.18] and spatial thresholds 0.80/0.85/0.85;
+`audit/compare_referee_rgb.py` also refuses a bake/reference absorption,
+frame, or mesh mismatch.
+
+The K=2 and K=15 Cycles illustrations use 2560 x 1440 pixels, 1024 samples,
+OpenImageDenoise, and no glow. The displayed raw receiver fields are not
+denoised. The corresponding settings and field arrays are
+`out/review/dragon_rgb_tinted_k{2,15}_metrics.json` and
+`out/review/dragon_rgb_tinted_k{2,15}_field.npy`; the packaged figure data are
+`docs/data/dragon_transport_rgb_tinted.npz`. The scene images are
+`docs/media/dragon_tinted_paper_k2.png` and
+`docs/media/dragon_tinted_paper_k15.png`. The Figure 13 false-colour maps use
+the same square-root scale and its K=64 reference's 99.5th percentile ceiling.
+
+Final verification after this update: `tools/make_all_figures.py` passed all
+13 figure lints; `tools/figure_overlap_check.py` found zero figure-text
+problems; `tools/check_text_overlap.py` found no prose collisions in 30 pages.
+The CGF and IEEE builds each report 30 pages and zero overfull boxes. Figure
+13 is on page 23 in both editions; Table 13 is on page 24 in CGF and page 23
+in IEEE. `tools/check_paper.py` and `tools/check_dual_format.py` passed
+(`DUAL-FORMAT OK`); all 22 DOI records resolved. `tools/fringe_scale.py`,
+`tools/verify_wave_correction.py`, `tools/verify_ray_map.py`,
+`tools/accuracy_vs_ground_truth.py`, and `tools/spmm_vs_groundtruth.py` exited
+0. `tools/check_lean.py` passed with 45 theorems checked and 34 cited. The
+fresh independent audit returned ACCEPT with 14 passes and no findings:
+`out/audit/report_20261222T015851Z.md`.

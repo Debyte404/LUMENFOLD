@@ -166,14 +166,16 @@ unbiased for the pixel integral, cheap for direct &
 geometric weight $\propto |\detJ|^{-1}$ diverges &
 extreme variance near fold \\
 \addlinespace
-Manifold sampling \cite{hanika2015,zeltner2020} &
+Manifold sampling \cite{hanika2015,zeltner2020,hong2025} &
 designed for mirror/specular manifolds &
 solves on the manifold; care needed at degenerate folds &
 scope here is specular paths; not evaluated in our comparison \\
 \addlinespace
-Wave-optical BRDF \cite{yan2018,cuypers2012,stam1999} &
-changes surface diffraction model & models surface microgeometry, not a refractive fold caustic &
-not designed for refractive fold caustics; not evaluated here \\
+Wave-optical scattering and diffraction
+\cite{yan2018,cuypers2012,stam1999,steinberg2024diffraction} &
+models surface microgeometry or edge diffraction &
+refractive fold transport is a different target &
+not evaluated here \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -189,7 +191,7 @@ what photon mapping estimates by density \cite{jensen1996}, what progressive
 variants estimate with a shrinking radius \cite{hachisuka2008,hachisuka2009},
 and what bidirectional and vertex-connection methods estimate by connecting vertices \cite{veach1997}. Path-guiding and
 manifold methods attack the same integral by changing \emph{where} the samples
-go \cite{muller2017,hanika2015,zeltner2020}. Our correction changes none of
+go \cite{muller2017,hanika2015,zeltner2020,hong2025}. Our correction changes none of
 the sampling machinery outside the band. It modifies the singular integrand inside a detected
 narrow band, regularizing the distribution before splatting.
 
@@ -201,16 +203,19 @@ degenerate geometric term. The central design stance is to treat the degeneracy 
 The third is \emph{physical and catastrophe optics}. The wave-optical regularisation of
 fold caustics, specifically the canonical Airy integral and the $\lambda^{2/3}$ scaling
 law, is classical wave theory \cite{airy1838,berry1980,nye1999,kouyoumjian1974}. In computer graphics,
-wave theory has traditionally been applied either to diffraction shaders and microfacet
-reflectance \cite{stam1999,cuypers2012,yan2018} or to general wave-equation propagation
-solvers \cite{musbach2013,steinberg2021}. Steinberg and Yan \cite{steinberg2021} developed
-a rigorous general framework for physical light transport, formulating wave phenomena
-along paths. 
+wave theory has been applied to diffraction shaders and microfacet reflectance
+\cite{stam1999,cuypers2012,yan2018}, general physical light transport
+\cite{musbach2013,steinberg2021}, and edge diffraction on general meshes
+\cite{steinberg2024diffraction}. Steinberg et al. \cite{steinberg2024generalized}
+later formulated generalized rays for backward wave-optical transport, including
+complex scenes and arbitrary coherence and spectral states. These methods address
+broader wave-optical transport or different scattering phenomena than the local
+refractive-fold correction studied here.
 
-The underlying catastrophe optics is classical.
-Our contribution is a \textbf{hybrid rendering pipeline}: a fast, band-local wave
-correction that detects fold singularities on-the-fly and replaces the diverging
-geometric flux with a flux-conserving Airy profile over standard photon splats
-(unclipped in the conservation lemma; the shipped display field is clipped and
-non-radiometric). The result keeps structure-level caustic boundaries and
-diffractive dispersion without the prohibitive cost of global wave solvers.
+The underlying catastrophe optics is classical. Our contribution is a
+\textbf{hybrid rendering pipeline}: a band-local Airy correction detects fold
+singularities on-the-fly and replaces the diverging geometric flux with a
+flux-conserving profile over standard photon splats (unclipped in the conservation
+lemma; the shipped display field is clipped and non-radiometric). The work targets
+that integration into a geometric estimator; it does not claim lower cost than,
+or replacement of, general wave-optical transport methods.

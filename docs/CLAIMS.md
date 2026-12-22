@@ -23,3 +23,7 @@ authority, not this table.
 | C16 | flat / Airy half-power area in the renderer control | 1.843 / 1.712 | EVIDENCE 88 |
 | C17 | dragon power and three band correlations, 2 interfaces | 0.810 / 0.775 / 0.849 / 0.788 | EVIDENCE 59 |
 | C18 | dragon power and three band correlations, 15 interfaces | 0.994 / 0.958 / 0.993 / 0.997 | EVIDENCE 59 |
+| C19 | RGB dragon K=2 energy ratios, R / G / B | 0.812 / 0.810 / 0.807 | EVIDENCE 93 |
+| C20 | RGB dragon K=15 energy ratios, R / G / B | 0.994 / 0.994 / 0.993 | EVIDENCE 93 |
+| C21 | illustrative teal dragon K=2 energy ratios, R / G / B | 0.975 / 0.843 / 0.817 | EVIDENCE 95 |
+| C22 | illustrative teal dragon K=15 energy ratios, R / G / B | 1.000 / 0.998 / 0.994 | EVIDENCE 95 |

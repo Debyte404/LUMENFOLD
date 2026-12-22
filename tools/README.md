@@ -240,8 +240,9 @@ called physical.
 
 ## Complex geometry: the glass dragon
 
-The dragon rig is separate from the tumbler measurements and appears in
-`docs/EVIDENCE.md` sections 24-30, never in the paper.
+The dragon rig is separate from the tumbler measurements. Its closed-mesh
+transport checks appear in the verification section and in EVIDENCE §§59, 92,
+and 93.
 
 | Tool | Purpose |
 |---|---|
@@ -249,21 +250,23 @@ The dragon rig is separate from the tumbler measurements and appears in
 | `dragon_export.py` | Export the shared OBJ and `receiver.json`; `--dump-camera` also writes `cam_beauty.json` (camera matrix, lens, and the dragon world bbox). The OBJ is written with `up_axis='Z'` so every engine gets Blender's world coordinates. |
 | `dragon_trace.py` | Independent triangle-mesh tracer: the referee. |
 | `dragon_suite.py` | Engine runners and the append-only CSV. `--check` covers the metric and the FOV conversions. |
-| `dragon_addon_beauty.py` | Reproducible driver for the ours-injected panel: addon mesh bake (fan-framed receiver, `mesh_frame`/`mesh_ray_mult` props), inject through the target's affine UV fit, render CAM_beauty with the spike settings; writes a JSON metrics sidecar. `--accel BVHTREE` uses Blender's compiled C++ BVH (default; ~460x the numpy tracer), `--accel NUMPY` is the parity reference. Render paths must be absolute — Blender resolves relative `render.filepath` against the .blend's directory. |
+| `dragon_addon_beauty.py` | Reproducible addon bake, inject and Cycles render. `--field-out` saves the raw physical linear bake; `--ref-frame` uses the referee NPZ's receiver window and verifies world-space vertices and faces against that export. `--glass-absorb` applies matching per-channel Beer-Lambert absorption to the bake and the Cycles volume shader. Writes a JSON settings and mesh sidecar. The clear RGB run uses zero absorption; the separate illustrative tinted run is recorded in EVIDENCE §95. |
 | `check_dragon_framing.py` | Reconstructs the Cycles, PBRT and Mitsuba cameras from their own scene files, projects the dragon bbox, and fails unless all three agree and the OBJ pose matches the blend world bbox. |
 | `check_card_transport.py` | Proves the light-card injection transports a field: a 2x2 diffuse plate under a card carrying a synthetic 0.25/0.05 field must read exactly that, and a camera render with the plate hidden must be black. Catches UV-folding and albedo-scale regressions. |
 | `check_directional.py` | Proves the directional injection term: Lambertian receiver (spec 0) with directional ON reads 0.2500/0.0500 for a 0.25/0.05 field; a polished plate (rough 0.05, F0 0.04) peaks ~7000x over its far field at the mirror direction while the specular-0 control stays 1.008. |
 | `dragon_addon_beauty.py` flags `--directional`, `--table-rough` | `--directional` turns on the GGX sun-direction response in the SURFACE injection; `--table-rough` overrides the receiver roughness (polished-table rig, recorded in the metrics sidecar). |
 | `make_dragon_beauty_figure.py` | The four-engine figure; refuses a non-16:9 panel instead of squashing it. |
-| `make_dragon_transport_figure.py` | Paper figure pairing matched scene renders with the original §59 receiver fields at 2, 15 and 64 interfaces. Rebuild through `make_all_figures.py`; inputs and display scaling are documented in EVIDENCE §91. |
+| `make_dragon_transport_figure.py` | Figure 13 pairs the illustrative tinted RGB scene renders with false-colour maps of total RGB radiance from the 2-interface bake, 15-interface bake and matched 64-interface reference. The receiver maps share coordinates and one square-root scale. Rebuild through `make_all_figures.py`; inputs and mapping are documented in EVIDENCE §95. |
 | `dragon_addon_beauty.py` flag `--max-interfaces` | Glass interfaces per light path. The default 2 reproduces the earlier renders; 15 is the addon's default since EVIDENCE 59 (internal bounces, re-entry, occlusion; BVHTREE only). |
 
 ### Referee and audit (`audit/`)
 
 | script | what it does |
 |---|---|
-| `referee_dragon.py` | Independent mesh tracer (shares only `mathutils.bvhtree`). `--max-interfaces K` samples the full Fresnel tree; `--seed`, `--npz`, `--out`. |
+| `referee_dragon.py` | Independent mesh tracer (shares only `mathutils.bvhtree`). `--max-interfaces K` samples the full Fresnel tree; `--absorb-rgb` applies per-channel Beer-Lambert path attenuation; `--seed`, `--npz`, `--out`. |
 | `compare_referee.py` | Bake vs referee on one frame: energy and band correlations against the pre-registered thresholds. `--max-interfaces`, `--no-sun-jitter`, `--seed`, `--blend`, `--npz`, `--out-name` (only `compare.json` is the C11 verdict). |
+| `compare_referee_rgb.py` | Scores R/G/B at 650/550/450 nm separately against the RGB K=64 reference. It checks matched absorption, receiver frame and mesh before reporting energy and three spatial bands. |
+| `package_dragon_rgb.py` | Packages matched raw RGB bake fields, converted reference radiance and comparison metrics. `--tag` and `--out` select the clear or tinted run; Figure 13 uses `docs/data/dragon_transport_rgb_tinted.npz`. |
 | `referee_cores.py` | Brightest-texel world positions and band-shift search for a referee run. |
 | `sphere_truth.py` | Mesh-free exact glass-sphere tracer (numpy only); `--max-interfaces` for the bounce study. |
 | `compare_sphere.py`, `compare_sphere_ceiling.py` | Sphere scoring: fixed thresholds (EVIDENCE 55), and against the exact tracer's own noise ceiling (EVIDENCE 56). |

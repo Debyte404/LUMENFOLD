@@ -58,6 +58,13 @@
 \newblock Manifold next event estimation.
 \newblock \emph{Computer Graphics Forum 34}, 4 (2015), 87--97.
 
+\bibitem[HDW{\etalchar{*}}25]{hong2025}
+\textsc{Hong P., Duan M., Wang B., Yuksel C., Zeltner T., Lin D.}:
+\newblock Sample space partitioning and spatiotemporal resampling for specular
+  manifold sampling.
+\newblock In \emph{Proceedings of the SIGGRAPH Asia 2025 Conference Papers}
+  (2025).
+
 \bibitem[HJ09]{hachisuka2009}
 \textsc{Hachisuka T., Jensen H.~W.}:
 \newblock Stochastic progressive photon mapping.
@@ -124,6 +131,18 @@
 \textsc{Silverman B.~W.}:
 \newblock \emph{Density Estimation for Statistics and Data Analysis}.
 \newblock Chapman and Hall, London, 1986.
+
+\bibitem[SRB{\etalchar{*}}24a]{steinberg2024generalized}
+\textsc{Steinberg S., Ramamoorthi R., Bitterli B., d'Eon E., Yan L.-Q., Pharr
+  M.}:
+\newblock A generalized ray formulation for wave-optical light transport.
+\newblock \emph{ACM Transactions on Graphics 43}, 6 (2024), 241:1--241:15.
+
+\bibitem[SRB{\etalchar{*}}24b]{steinberg2024diffraction}
+\textsc{Steinberg S., Ramamoorthi R., Bitterli B., Mollazainali A., d'Eon E.,
+  Pharr M.}:
+\newblock A free-space diffraction bsdf.
+\newblock \emph{ACM Transactions on Graphics 43}, 4 (2024), 113:1--113:15.
 
 \bibitem[Sta99]{stam1999}
 \textsc{Stam J.}:

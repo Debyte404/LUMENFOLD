@@ -40,16 +40,20 @@ instruments, none of which share code with the estimator:
   (`tools/analytic_caustic.py`).
 - **PBRT-v4 SPPM** — the reference conforming caustic solver
   (`tools/pbrt_reference.py`, `tools/spmm_vs_groundtruth.py`).
-- **separately written mesh tracer** - for the add-on's arbitrary-mesh bake
-  only: full Fresnel tree to 64 interfaces on a glass dragon. The bake at its
-  default 15 interfaces gives energy 0.994 and r = 0.958 / 0.993 / 0.997 at
-  11.5 / 23.1 / 46.1 mm (`audit/referee_dragon.py`, `audit/compare_referee.py`;
-  EVIDENCE 59, paper Sec. "An arbitrary mesh against a separately written
-  tracer"). Geometric transport only.
-  Both editions include the matched dragon renders, the three receiver fields
-  and a table comparing the two-interface and 15-interface bakes. The
-  [archived receiver fields](data/dragon_transport.npz) back the figure
-  (EVIDENCE §§59, 91).
+- **separately written mesh tracer** - for the add-on's closed-mesh bake path
+  only: full Fresnel tree to 64 interfaces on one glass dragon. In the
+  achromatic run, the 15-interface bake gives energy 0.994 and r = 0.958 / 0.993
+  / 0.997 at 11.5 / 23.1 / 46.1 mm (EVIDENCE 59). The matched RGB run uses clear
+  BK7 dispersion at 650/550/450 nm: K=15 passes in all channels, while K=2
+  misses all three (EVIDENCE 93, `audit/compare_referee_rgb.py`). This is a
+  simulation-against-simulation geometric check on one mesh. Figure 13 adds a
+  separate illustrative teal-absorption medium with per-path Beer-Lambert
+  attenuation and a matched K=64 RGB reference (EVIDENCE 95). These coefficients
+  are visualization assumptions, not measurements of the clear glass in the
+  source asset. The [clear RGB fields](data/dragon_transport_rgb.npz) and
+  [tinted fields](data/dragon_transport_rgb_tinted.npz) remain separate. The
+  exact-sphere control misses its one-texel core criterion
+  by 0.35 texel at a 1.14-texel measured truth-noise scale (EVIDENCE 56, 92).
 - **Mitsuba 3 spectral** — independent measured index data for the dispersion order
   (`tools/mitsuba_reference.py`).
 - **Blender Cycles** — path-traced comparison, with its configuration audited and

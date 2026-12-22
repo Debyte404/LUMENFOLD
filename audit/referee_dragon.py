@@ -46,6 +46,26 @@ RZ = float(d["receiver_z"])
 CX, CY, HALF = [float(x) for x in d["frame_rect"]]
 ALBEDO = d["albedo"].astype(float)
 IOR = float(d["ior"])
+RGB = "--rgb" in argv
+IOR550 = (float(argv[argv.index("--ior550") + 1])
+          if "--ior550" in argv else IOR)
+ABSORB_RGB = (tuple(float(v) for v in argv[argv.index("--absorb-rgb") + 1].split(","))
+              if "--absorb-rgb" in argv else (0.0, 0.0, 0.0))
+if len(ABSORB_RGB) != 3 or any(v < 0.0 for v in ABSORB_RGB):
+    raise ValueError("--absorb-rgb must be three nonnegative R,G,B values")
+
+
+def bk7_n(wl_um):
+    """Independent Sellmeier evaluation for the representative RGB bands."""
+    B = (1.03961212, 0.231792344, 1.01046945)
+    C = (0.00600069867, 0.0200179144, 103.560653)
+    l2 = float(wl_um) ** 2
+    return math.sqrt(1.0 + sum(b * l2 / (l2 - c)
+                               for b, c in zip(B, C)))
+
+
+IOR_RGB = tuple(IOR550 + bk7_n(w) - bk7_n(0.55)
+                for w in (0.65, 0.55, 0.45))
 
 print("REFEREE tris", len(tris), "res", RES, "sun-sub", SUB,
       "frame", (round(CX, 3), round(CY, 3), round(HALF, 3)))
@@ -107,16 +127,16 @@ def shade_normal(hit_index, loc, fallback):
     return nrm / ln if ln > 1e-12 else np.asarray(fallback, float)
 
 
-def trace_one(origin, direction):
+def trace_one(origin, direction, ior=IOR, absorb=0.0):
     """Return (x, y, T) or None."""
     loc, nor, idx, dist = bvh.ray_cast(Vector(origin), Vector(direction))
     if loc is None:
         return None
     n = shade_normal(int(idx), loc, nor)
-    t, cosi = refract_vec(np.asarray(direction, float), n, 1.0, IOR)
+    t, cosi = refract_vec(np.asarray(direction, float), n, 1.0, ior)
     if t is None:
         return None
-    T1 = fresnel_T_amplitudes(cosi, 1.0, IOR)
+    T1 = fresnel_T_amplitudes(cosi, 1.0, ior)
     p = np.asarray(loc, float) + t * 1e-6
     loc2, nor2, idx2, _ = bvh.ray_cast(Vector(p), Vector(t))
     tries = 0
@@ -127,10 +147,10 @@ def trace_one(origin, direction):
     if loc2 is None or int(idx2) == int(idx):
         return None
     n2 = shade_normal(int(idx2), loc2, nor2)
-    t2, cosi2 = refract_vec(t, n2, IOR, 1.0)
+    t2, cosi2 = refract_vec(t, n2, ior, 1.0)
     if t2 is None or abs(t2[2]) < 1e-9:
         return None
-    T2 = fresnel_T_amplitudes(cosi2, IOR, 1.0)
+    T2 = fresnel_T_amplitudes(cosi2, ior, 1.0)
     q0 = np.asarray(loc2, float)
     s = (RZ - q0[2]) / t2[2]
     if s <= 0.0:
@@ -138,7 +158,8 @@ def trace_one(origin, direction):
     q = q0 + s * t2
     if abs(q[0] - CX) > HALF or abs(q[1] - CY) > HALF:
         return None
-    return (float(q[0]), float(q[1]), T1 * T2)
+    path_length = float(np.linalg.norm(np.asarray(loc2, float) - np.asarray(loc, float)))
+    return (float(q[0]), float(q[1]), T1 * T2 * math.exp(-absorb * path_length))
 
 
 def _cast_skip(p, d, skip):
@@ -155,16 +176,19 @@ def _cast_skip(p, d, skip):
     return loc, nor, idx
 
 
-def trace_multi(origin, direction, kmax):
+def trace_multi(origin, direction, kmax, ior=IOR, path_rng=None, absorb=0.0):
     """Full Fresnel tree, sampled (K > 2): reflect with probability R (always
     on TIR), else transmit; weight 1. An air ray that meets the mesh again
     re-enters it (occlusion and re-entry are modelled, unlike K = 2). Returns
     (x, y, 1.0, interfaces) or None."""
     p = np.asarray(origin, float)
     d = np.asarray(direction, float)
+    if path_rng is None:
+        path_rng = rng2
     inside = False
     skip = -1
     count = 0
+    weight = 1.0
     while True:
         if skip < 0:
             loc, nor, idx, _ = bvh.ray_cast(Vector(p), Vector(d))
@@ -181,17 +205,20 @@ def trace_multi(origin, direction, kmax):
             q = p + s * d
             if abs(q[0] - CX) > HALF or abs(q[1] - CY) > HALF:
                 return None
-            return (float(q[0]), float(q[1]), 1.0, count)
+            return (float(q[0]), float(q[1]), weight, count)
         if count >= kmax:
             return None
         count += 1
         idx = int(idx)
+        if inside:
+            weight *= math.exp(-absorb * float(np.linalg.norm(
+                np.asarray(loc, float) - p)))
         n = shade_normal(idx, loc, nor)
-        n1, n2 = (IOR, 1.0) if inside else (1.0, IOR)
+        n1, n2 = (ior, 1.0) if inside else (1.0, ior)
         t, cosi = refract_vec(d, n, n1, n2)
         T = 0.0 if t is None else fresnel_T_amplitudes(cosi, n1, n2)
         p = np.asarray(loc, float)
-        if t is not None and rng2.random() < T:
+        if t is not None and path_rng.random() < T:
             d = t / np.linalg.norm(t)
             inside = not inside
         else:
@@ -225,6 +252,7 @@ rng = np.random.default_rng(SEED)
 KMAX = int(argv[argv.index("--max-interfaces") + 1]) if "--max-interfaces" in argv else 2
 rng2 = np.random.default_rng(SEED + 1_000_003)
 hits = []
+hits_rgb = [[], [], []]
 total = 0
 for gx in grid:
     for gy in grid:
@@ -246,29 +274,75 @@ for gx in grid:
                 aa = 2.0 * math.pi * ((dj + rng.random()) / SUB)
                 dd = sun_dir + rr * (math.cos(aa) * right + math.sin(aa) * up)
                 dd /= np.linalg.norm(dd)
-                r = trace_one(o, dd) if KMAX <= 2 else trace_multi(o, dd, KMAX)
-                if r is not None:
-                    hits.append(r)
+                if RGB:
+                    for c, eta in enumerate(IOR_RGB):
+                        r = (trace_one(o, dd, eta, ABSORB_RGB[c]) if KMAX <= 2 else
+                             trace_multi(o, dd, KMAX, eta, rng2, ABSORB_RGB[c]))
+                        if r is not None:
+                            hits_rgb[c].append(r)
+                else:
+                    r = (trace_one(o, dd, absorb=ABSORB_RGB[1]) if KMAX <= 2
+                         else trace_multi(o, dd, KMAX, absorb=ABSORB_RGB[1]))
+                    if r is not None:
+                        hits.append(r)
 
-print("REFEREE rays", total, "hits", len(hits))
-h = np.asarray(hits, float) if hits else np.zeros((0, 3 if KMAX <= 2 else 4))
-
-field = np.zeros((RES, RES), dtype=np.float64)
-if len(h):
-    field, _, _ = np.histogram2d(h[:, 0], h[:, 1], bins=RES,
-                                 weights=h[:, 2],
-                                 range=[[CX - HALF, CX + HALF],
-                                        [CY - HALF, CY + HALF]])
+if RGB:
+    print("REFEREE RGB rays/channel", total,
+          "hits", [len(x) for x in hits_rgb],
+          "IOR", [round(x, 9) for x in IOR_RGB])
+    h_rgb = [np.asarray(x, float) if x else
+             np.zeros((0, 3 if KMAX <= 2 else 4)) for x in hits_rgb]
+    field = np.zeros((3, RES, RES), dtype=np.float64)
+    for c, h_c in enumerate(h_rgb):
+        if len(h_c):
+            field[c], _, _ = np.histogram2d(
+                h_c[:, 0], h_c[:, 1], bins=RES, weights=h_c[:, 2],
+                range=[[CX - HALF, CX + HALF], [CY - HALF, CY + HALF]])
+    h = None
+else:
+    print("REFEREE rays", total, "hits", len(hits))
+    h = np.asarray(hits, float) if hits else np.zeros((0, 3 if KMAX <= 2 else 4))
+    field = np.zeros((RES, RES), dtype=np.float64)
+    if len(h):
+        field, _, _ = np.histogram2d(h[:, 0], h[:, 1], bins=RES,
+                                     weights=h[:, 2],
+                                     range=[[CX - HALF, CX + HALF],
+                                            [CY - HALF, CY + HALF]])
 os.makedirs(OUTDIR, exist_ok=True)
 np.save(os.path.join(OUTDIR, "referee_field.npy"), field)
-stats = {"res": RES, "sub": SUB, "rays": total, "hits": int(len(h)),
-         "frame": [CX, CY, HALF], "sum": float(field.sum()),
-         "max": float(field.max()) if field.size else 0.0,
+stats = {"res": RES, "sub": SUB, "rays": total,
+         "hits": (sum(len(x) for x in h_rgb) if RGB else int(len(h))),
+         "frame": [CX, CY, HALF],
          "origin_cell_area": float(cell * cell), "seed": SEED}
+if RGB:
+    stats["rgb"] = True
+    stats["wavelength_nm"] = [650, 550, 450]
+    stats["ior_550"] = IOR550
+    stats["ior_rgb"] = list(IOR_RGB)
+    stats["absorption_per_m"] = list(ABSORB_RGB)
+    stats["hits_by_channel"] = [int(len(x)) for x in h_rgb]
+    stats["sum_by_channel"] = [float(x.sum()) for x in field]
+    stats["tail_33_64_pct_by_channel"] = []
+    stats["weight_by_interfaces_by_channel"] = []
+    if KMAX > 2:
+        for h_c in h_rgb:
+            weights = {str(int(c)): float(h_c[h_c[:, 3] == c, 2].sum())
+                       for c in np.unique(h_c[:, 3])}
+            total_w = sum(weights.values())
+            tail_w = sum(v for k, v in weights.items()
+                         if 33 <= int(k) <= 64)
+            stats["weight_by_interfaces_by_channel"].append(weights)
+            stats["tail_33_64_pct_by_channel"].append(
+                100.0 * tail_w / max(total_w, 1e-30))
+else:
+    stats["sum"] = float(field.sum())
+    stats["max"] = float(field.max()) if field.size else 0.0
 if KMAX > 2:
     stats["max_interfaces"] = KMAX
-    stats["weight_by_interfaces"] = {
-        str(int(c)): float(h[h[:, 3] == c, 2].sum()) for c in np.unique(h[:, 3])}
+    if not RGB:
+        stats["weight_by_interfaces"] = {
+            str(int(c)): float(h[h[:, 3] == c, 2].sum())
+            for c in np.unique(h[:, 3])}
 with open(os.path.join(OUTDIR, "referee_stats.json"), "w") as f:
     json.dump(stats, f, indent=2)
 print("REFEREE_STATS", json.dumps(stats))

@@ -93,6 +93,11 @@ B.~W. Silverman, \emph{Density Estimation for Statistics and Data
   Analysis}.\hskip 1em plus 0.5em minus 0.4em\relax London: Chapman and Hall,
   1986.
 
+\bibitem{hong2025}
+P.~Hong, M.~Duan, B.~Wang, C.~Yuksel, T.~Zeltner, and D.~Lin, ``Sample space
+  partitioning and spatiotemporal resampling for specular manifold sampling,''
+  in \emph{Proceedings of the SIGGRAPH Asia 2025 Conference Papers}, 2025.
+
 \bibitem{yan2018}
 L.-Q. Yan, M.~Ha{\v{s}}an, B.~Walter, S.~Marschner, and R.~Ramamoorthi,
   ``Rendering specular microgeometry with wave optics,'' \emph{ACM Transactions
@@ -107,6 +112,11 @@ T.~Cuypers, T.~Haber, P.~Bekaert, S.~B. Oh, and R.~Raskar, ``Reflectance model
 J.~Stam, ``Diffraction shaders,'' in \emph{Proceedings of the 26th Annual
   Conference on Computer Graphics and Interactive Techniques}, ser. SIGGRAPH
   '99, 1999, pp. 101--110.
+
+\bibitem{steinberg2024diffraction}
+S.~Steinberg, R.~Ramamoorthi, B.~Bitterli, A.~Mollazainali, E.~d'Eon, and
+  M.~Pharr, ``A free-space diffraction bsdf,'' \emph{ACM Transactions on
+  Graphics}, vol.~43, no.~4, pp. 113:1--113:15, 2024.
 
 \bibitem{muller2017}
 T.~M{\"u}ller, M.~Gross, and J.~Nov{\'a}k, ``Practical path guiding for
@@ -127,6 +137,11 @@ A.~Musbach, G.~W. Meyer, F.~Reitich, and S.~B. Oh, ``Full wave modelling of
 S.~Steinberg and L.-Q. Yan, ``A generic framework for physical light
   transport,'' \emph{ACM Transactions on Graphics}, vol.~40, no.~4, pp.
   139:1--139:20, 2021.
+
+\bibitem{steinberg2024generalized}
+S.~Steinberg, R.~Ramamoorthi, B.~Bitterli, E.~d'Eon, L.-Q. Yan, and M.~Pharr,
+  ``A generalized ray formulation for wave-optical light transport,'' \emph{ACM
+  Transactions on Graphics}, vol.~43, no.~6, pp. 241:1--241:15, 2024.
 
 \bibitem{pharr2023}
 M.~Pharr, W.~Jakob, and G.~Humphreys, \emph{Physically Based Rendering: From

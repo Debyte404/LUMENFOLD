@@ -29,6 +29,31 @@ figures. The factorial swatches come from geometric ray traces with absorption
 and source weighting. The tinted-media panel uses a different frame selection
 from the three-method ripple comparison.
 
+**Final dragon figure and scope (2026-12-22, EVIDENCE §92).** The receiver
+panels now have receiver-plane coordinates, a shared false-colour square-root
+legend, and an explicit zero-power interpretation. The perspective panels are
+labelled as achromatic scene illustrations, not colour or photorealism
+evidence. The body also includes the exact-sphere bake's pre-registered core
+miss and measured noise scale. The mesh result is scoped to one closed glass
+dragon at one sun angle; it does not establish support for all Blender
+materials, lights or animated surfaces.
+
+**RGB dragon update (2026-12-22, EVIDENCE §§93, 95).** The source glass asset
+has no volume absorption node. Figure 13 now includes a separate illustrative
+teal-absorption medium, with the same declared Beer-Lambert coefficients in the
+bake, independent reference, and Cycles volume shader. Those values are not
+measurements of the source asset. K=2 and K=15 are compared to a matched,
+converged K=64 RGB reference; the receiver maps use a shared display scale.
+The scene render is an injected illustration, not an independent
+wavelength-dependent Cycles transport solve or apparatus validation.
+
+**Literature positioning (2026-12-22, EVIDENCE §94).** The earlier draft's
+claim that global wave solvers have a prohibitive cost was too broad in light
+of the 2024 generalized-ray wave-transport framework. Recent edge-diffraction
+and 2025 specular-manifold caustic methods are also now cited. The paper states
+its contribution as a local Airy fold correction on geometric photon splats
+and does not claim a cost or quality advantage over those unevaluated methods.
+
 ### C1. "17-18x less caustic noise than Cycles" — INFLATED. Downgrade.
 
 (Note: the *accuracy* half of this story is now independently supported — see C6.
