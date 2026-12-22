@@ -3,7 +3,7 @@
 ### Wave-corrected caustics over photon splatting
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)](LICENSE)
-[![Zenodo v1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.23377366.svg)](https://doi.org/10.5281/zenodo.23377366)
+[![Zenodo v1.1.0+cgf](https://zenodo.org/badge/DOI/10.5281/zenodo.25539671.svg)](https://doi.org/10.5281/zenodo.25539671)
 [![Paper](https://img.shields.io/badge/paper-PDF-B31B1B.svg)](docs/paper/main.pdf)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0004--2672--3503-A6CE39.svg)](https://orcid.org/0009-0004-2672-3503)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--0549--4727-A6CE39.svg)](https://orcid.org/0000-0003-0549-4727)
@@ -31,6 +31,8 @@ applies a display ceiling afterward.
 
 - 📄 **[Read the paper (CGF edition)](docs/paper/main.pdf)** — official Eurographics /
   *Computer Graphics Forum* class (`egpubl.cls`). Section 11 is the full reproduction list.
+- 📦 **[CGF preprint on Zenodo](https://doi.org/10.5281/zenodo.25539671)** — version
+  `v1.1.0+cgf`; this record previews the CGF/Eurographics PDF only.
 - 📄 **[IEEEtran edition](docs/paper-ieee/main.pdf)** — two columns, numbered citations, shared body and claims.
 - 🔬 **[Every number, traced](docs/EVIDENCE.md)** — the measurement log, including the
   results that went against us.
@@ -361,6 +363,11 @@ Two index files carry the detail: **[`tools/README.md`](tools/README.md)** group
 harnesses by what they measure, and **[`docs/README.md`](docs/README.md)** indexes the
 paper, the evidence log and the media.
 
+`main` is the default branch and holds the current repository line. The source release
+is tagged `v1.1.0`; short-lived topic branches are merged into `main` and removed once
+their commits are reachable there. The latest Zenodo paper version is `v1.1.0+cgf` and
+contains the CGF/Eurographics PDF only.
+
 ## Reproducing the results
 
 The paper's own reproduction list is **Section 11**. The core harnesses:
@@ -439,8 +446,8 @@ governed by the venue's terms, not by the MIT grant.
 
 ## Citation
 
-The Zenodo badge points to the archived v1.0.0 release.
-To cite this preprint, use the following record.
+The latest Zenodo paper record is `v1.1.0+cgf` and contains the CGF/Eurographics
+edition only. To cite this preprint, use the following record.
 
 ```bibtex
 @misc{chetri2026lumenfold,
@@ -448,7 +455,9 @@ To cite this preprint, use the following record.
   author      = {Chetri, Ankit and Chauhan, Vaishali},
   institution = {Manipal University Jaipur},
   year        = {2026},
+  version     = {v1.1.0+cgf},
+  doi         = {10.5281/zenodo.25539671},
   note        = {ORCID: 0009-0004-2672-3503, 0000-0003-0549-4727},
-  url         = {https://github.com/Debyte404/LUMENFOLD}
+  url         = {https://doi.org/10.5281/zenodo.25539671}
 }
 ```
